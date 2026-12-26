@@ -29,3 +29,7 @@ pnpm-debug.log*
 service_account.json
 *.pem
 .superpowers/
+
+# Test output
+test-results/
+playwright-report/

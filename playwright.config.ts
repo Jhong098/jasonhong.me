@@ -1,0 +1,39 @@
+import { defineConfig, devices } from '@playwright/test';
+
+// Not Astro's default port, so a dev server you have open is never tested by mistake.
+const PORT = 4329;
+const baseURL = `http://127.0.0.1:${PORT}`;
+
+export default defineConfig({
+  testDir: 'tests/e2e',
+  forbidOnly: !!process.env.CI,
+  reporter: 'list',
+  use: { baseURL },
+  projects: [
+    {
+      name: 'chromium',
+      use: {
+        ...devices['Desktop Chrome'],
+        // The full browser, not the headless shell: the prototype was checked with it.
+        channel: 'chromium',
+        launchOptions: {
+          // WebGL without a graphics card. Slow: never judge smoothness from these runs.
+          args: [
+            '--use-gl=angle',
+            '--use-angle=swiftshader',
+            '--enable-unsafe-swiftshader',
+            '--ignore-gpu-blocklist'
+          ]
+        }
+      }
+    }
+  ],
+  webServer: {
+    // --ignore-lock keeps Astro in the foreground. When an AI agent runs it, Astro
+    // otherwise detaches the server and Playwright cannot wait for it or stop it.
+    command: `pnpm build && pnpm preview --ignore-lock --host 127.0.0.1 --port ${PORT}`,
+    url: baseURL,
+    reuseExistingServer: false,
+    timeout: 120_000
+  }
+});
