@@ -54,8 +54,8 @@ Everything the owner edits is in `src/content/landing/`, as Astro content collec
 | `backdrops/cafe/` | The room: `room.ts` (drawings), `toys.ts` (feather and mouse), `pen.ts`, `index.ts` (places them in 3D) | `world-cafe.js` | 8 | Here |
 | `sections/painter/` | `studio.ts` (which canvas stands where, painting), `board.ts` (ink that turns into the picture), `brushwork.ts`, `easels.ts`, `hands.ts` (brush, palette, leaning), `view.ts` (camera), `viewer.ts` (full size). Loads after Engineer | `studio.js`, `avatar-scroll.js`, `viewer.js` | 9 | Here |
 | `backdrops/layers.ts`, `backdrops/atelier.ts`, `backdrops/trip.ts` | What the layered backdrops share; his studio behind Painter; the trip behind Traveller | `world-studio.js`, `world-trip.js` | 10 | Here |
-| `sections/traveller/` | Shows the trip. Loads during Painter | `avatar-scroll.js` | 10 | Here |
-| `sections/passport.ts`, `sections/diary.ts`, `scene/trolley.ts` | Traveller, loaded late | `passport.js`, `diary.js`, `trolley.js` | 10 | |
+| `sections/traveller/` | `passport.ts` (the book), `diary.ts` (the dialog), `gear.ts` (cap, camera, backpack, sunglasses), `trolley.ts` (suitcase) with `stickers.ts`. The gear loads with the first movement, the rest during Painter | `passport.js`, `diary.js`, `trolley.js`, `scroll-gear.js` | 10 | Here |
+| `diary/` | Turns a stop's blog post into the diary while building: `structure.ts` (days, rows of photos), `photos.ts` (small copies) | `make_diary.py` | 10 | Here |
 
 ## Models
 
@@ -63,6 +63,7 @@ Everything the owner edits is in `src/content/landing/`, as Astro content collec
 |---|---|---|
 | `models/avatar.glb` | 62,080 | Copied |
 | `models/cat.glb` | 15,827 | Copied from `cat-rig.glb` |
+| `models/travel.glb` | 34,626 | Copied: cap, camera and suitcase |
 | `models/headphones.glb` | 9,999 | Reduced in Blender from 39,904 (collapse, sharp edges at 38 degrees) |
 
 `scene/hair-tuck.ts` repeats the cap's inner shape in the shader. If `travel.py` makes a new cap, copy the numbers it prints there and into `tests/unit/landing-hair.test.ts`.
@@ -113,6 +114,14 @@ Two stops can share a landmark: `'taipei-again':'taipei'`.
 
 **A new picture for the easel** needs nothing here: the studio is mixed from the picture's `wall` colour. Pick one that is light enough for the dark shapes to stand out.
 
+## Passport and diary
+
+- The passport has one spread per stop: photos left, stamp right. It is built in the browser from the list in `Traveller.astro`, which keeps the headings and links for screen readers and the keyboard. One, two and more photos each have a layout.
+- **The diary is the blog post.** `diary/post.astro` renders the post named in `stops.yaml`, starts a part at every heading, and puts photos that follow each other side by side. Nothing is copied by hand, and `landing-traveller.spec.ts` checks that no text or photo is lost. Days need headings like `Day 9 - Taichung`; any other heading becomes a chapter.
+- A click on a photo opens the diary at the photo with the same file name. `#diary-<stop id>` opens it from a link.
+- A stop without a post has no link and its pages cannot be clicked. If the diary cannot be fetched, the link leads to the blog post.
+- The suitcase has stickers for some stops (`sections/traveller/stickers.ts`, by stop id). They are decoration: a stop does not need one.
+
 ## Painter's easel
 
 An easel unfolds, a canvas drops onto it, and we look through his eyes. The visitor paints with his hand; the other two pictures wait on small easels.
@@ -126,7 +135,7 @@ An easel unfolds, a canvas drops onto it, and we look through his eyes. The visi
 
 `/landing-preview` is added by `landingPreview` in `astro.config.mjs`. It is `noindex`, left out of the sitemap, and skipped when `VERCEL_ENV` is `production`, so an early merge does not publish it. That needs Vercel's system environment variables to be exposed to builds; check it before any merge.
 
-- **To go live (step 14):** make `src/pages/index.astro` render `<LandingPage />` without `hidden`, then delete `src/landing/preview.astro`, `landingPreview`, `PREVIEW_PATH` and the sitemap filter.
+- **To go live (step 14):** make `src/pages/index.astro` render `<LandingPage />` without `hidden`, then delete `src/landing/preview.astro` and its route. Keep the two diary routes, but at `/diary`: change `DIARY_PATH` in `astro.config.mjs` and in `diary/photos.ts`, and let the sitemap filter leave out that path.
 - **To drop it:** delete those same pieces, `src/landing/`, `src/components/landing/`, `LandingLayout.astro`, `landing.css` and `fonts` in the config.
 
 ## Rules between modules
@@ -151,15 +160,16 @@ Copied 2026-12-27 17:47; the easel files 19:17; the Seattle files 19:35; `avatar
 | `avatar-scroll.html` | `7cd4c2ce8d98` | layout, components, `landing.css` |
 | `avatar-scroll.js` | `a7fb9a0936ed` | split as above |
 | `scroll-sections.js` | `3278e6d77404` | `sections/cat/yarn.ts`; the gallery is not ported |
-| `scroll-gear.js` | `b10b34b31824` | `scene/gear.ts` |
+| `scroll-gear.js` | `b10b34b31824` | `scene/gear.ts`, `sections/traveller/gear.ts` |
 | `engineer.js` | `ab77aab0c3a0` | `jobs.yaml`, `sections/engineer/worklog.ts` |
 | `glass.js` | `7c41a834425b` | `render/glass.ts` |
 | `lens-code.js` | `6f8d6e227cc3` | `sections/engineer/reflection.ts` |
 | `cat-live.js` | `1e314236ad56` | `sections/cat/puppet.ts` |
 | `pet.js` | `8d24cae7e7d9` | `scene/arm.ts`, `sections/cat/petting.ts` |
-| `trolley.js` | `e6f6bd7b8dae` | `scene/trolley.ts` |
-| `passport.js` | `33cf5756fd86` | `stops.yaml`, `sections/passport.ts`. Its 3D landmarks are not ported: `world-trip.js` replaced them |
-| `diary.js` | `8db562e3bcab` | `sections/diary.ts` |
+| `trolley.js` | `e6f6bd7b8dae` | `sections/traveller/trolley.ts`, `stickers.ts` |
+| `passport.js` | `33cf5756fd86` | `stops.yaml`, `sections/traveller/passport.ts`. Its 3D landmarks are not ported: `world-trip.js` replaced them |
+| `diary.js` | `8db562e3bcab` | `sections/traveller/diary.ts` |
+| `make_diary.py` | `8c09c8ec0b4f` | `diary/` |
 | `studio.js` | `586f321c1804` | `sections/painter/` |
 | `viewer.js` | `b7a602e661e3` | `sections/painter/viewer.ts` |
 | `world-city.js` | `42a2acf2b72c` | `backdrops/seattle.ts` |

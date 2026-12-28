@@ -1,0 +1,20 @@
+---
+// One blog post as a diary, without a page around it: sections/traveller/diary.ts puts it in the
+// dialog. Made from the post itself, so the text exists once.
+import { render, type CollectionEntry } from 'astro:content';
+import Diary from './Diary.astro';
+import { diaryPosts } from './posts';
+
+export const partial = true;
+
+export async function getStaticPaths() {
+  return (await diaryPosts()).map((post) => ({ params: { post: post.id }, props: { post } }));
+}
+interface Props {
+  post: CollectionEntry<'blog'>;
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+
+<Diary id={post.id} source={post.body ?? ''} title={post.data.title} description={post.data.description}><Content /></Diary>

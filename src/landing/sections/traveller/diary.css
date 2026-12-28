@@ -1,0 +1,214 @@
+/* The diary dialog. Its content comes from src/landing/diary/Diary.astro. */
+
+.diary {
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border: 0;
+  font-size: 18px;
+  line-height: 1.62;
+  color: var(--ink);
+  background: #fbf4e4;
+}
+
+.diary::backdrop {
+  background: none;
+}
+
+.diary-bar {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 2vw;
+  background: #fbf4e4;
+}
+
+.diary-bar nav {
+  display: flex;
+  flex: 1;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.diary-bar button {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  font: 500 15px / 1.2 var(--font-text);
+  white-space: nowrap;
+  color: var(--ink);
+  background: none;
+  cursor: pointer;
+}
+
+.diary-bar button:hover {
+  background: #1c1a1718;
+}
+
+.diary-bar button:is([aria-current='true'], .close) {
+  color: var(--paper-raised);
+  background: var(--ink);
+}
+
+.diary-bar .close {
+  font-weight: 600;
+}
+
+.diary [tabindex='-1']:focus {
+  outline: none;
+}
+
+.diary img {
+  display: block;
+  background: #e9dfc9;
+}
+
+.diary-top {
+  padding: 9vh clamp(18px, 5vw, 90px) 0;
+}
+
+.diary-top.pictured {
+  position: relative;
+  height: min(74vh, 760px);
+  padding: 0;
+  overflow: hidden;
+}
+
+.diary-top img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pictured div {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  max-width: 86vw;
+  padding: 26px 5vw 6px clamp(18px, 5vw, 90px);
+  background: #fbf4e4;
+}
+
+.diary-top h1 {
+  font: 900 clamp(44px, 8vw, 128px) / 0.9 var(--font-display);
+  letter-spacing: -0.035em;
+  color: #17305f;
+}
+
+.diary-top p {
+  margin-top: 0.7em;
+  font-size: clamp(17px, 1.5vw, 22px);
+}
+
+.part {
+  display: grid;
+  grid-template-columns: minmax(150px, 21vw) minmax(0, 980px);
+  gap: 0 3vw;
+  padding: 9vh clamp(18px, 5vw, 90px) 0;
+}
+
+.part:last-child {
+  padding-bottom: 16vh;
+}
+
+.part h2 {
+  position: sticky;
+  top: 76px;
+  align-self: start;
+  font: 900 clamp(24px, 2.5vw, 40px) / 1 var(--font-display);
+  letter-spacing: -0.02em;
+  text-wrap: wrap;
+  color: #17305f;
+}
+
+.part h2 b {
+  display: block;
+  margin-bottom: 0.14em;
+  font-size: clamp(80px, 10.5vw, 170px);
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  color: var(--pink);
+}
+
+.part .text {
+  grid-column: 2;
+}
+
+.text :is(p, ul, ol, blockquote, pre, h3, h4, h5, h6) {
+  max-width: 62ch;
+  margin: 0 0 1.1em;
+}
+
+.text :is(ul, ol) {
+  padding-left: 1.2em;
+  list-style: revert;
+}
+
+.text li :is(ul, ol) {
+  margin: 0.3em 0 0.6em;
+}
+
+.text pre {
+  overflow-x: auto;
+}
+
+.text a {
+  color: #17305f;
+  text-underline-offset: 3px;
+}
+
+.photo-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0.6em 0 2em;
+}
+
+.photo-row img {
+  flex: var(--aspect) 1 calc(var(--aspect) * 230px);
+  width: 0;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  border-radius: 3px;
+}
+
+.photo-row.single img {
+  flex: none;
+  width: auto;
+  max-height: 82vh;
+}
+
+@media (max-width: 760px) {
+  .diary {
+    font-size: 17px;
+  }
+
+  .part {
+    display: block;
+    padding-top: 7vh;
+  }
+
+  .part h2 {
+    position: static;
+    display: flex;
+    align-items: baseline;
+    gap: 0.4em;
+    margin-bottom: 0.7em;
+  }
+
+  .part h2 b {
+    margin: 0;
+    font-size: 84px;
+  }
+}

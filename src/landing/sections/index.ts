@@ -23,7 +23,13 @@ const SECTIONS = {
   // On the first screen one click brings the cat
   Cat: { load: () => import('./cat'), wanted: active },
   Painter: { load: () => import('./painter'), wanted: ({ goal }) => goal > LOADS_FROM.painter },
-  Traveller: { load: () => import('./traveller'), wanted: ({ goal }) => goal > LOADS_FROM.traveller }
+  // Its gear is another click away on the first screen
+  Luggage: { load: () => import('./traveller/gear'), wanted: active },
+  Traveller: {
+    load: () => import('./traveller'),
+    // A link can open the diary straight away
+    wanted: ({ goal }) => goal > LOADS_FROM.traveller || location.hash.startsWith('#diary')
+  }
 } satisfies Record<string, Entry>;
 
 export type SectionName = keyof typeof SECTIONS;

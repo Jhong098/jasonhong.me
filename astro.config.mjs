@@ -10,6 +10,8 @@ import { parse } from 'yaml';
 const STOPS = parse(readFileSync(new URL('./src/content/landing/stops.yaml', import.meta.url), 'utf8'));
 const NATIVE_NAMES = [...new Set(STOPS.map(({ native = '' }) => native).join(''))].sort().join('');
 const PREVIEW_PATH = '/landing-preview';
+/** Also in src/landing/diary/photos.ts, which builds the links to it. */
+const DIARY_PATH = `${PREVIEW_PATH}/diary`;
 
 /**
  * The new landing page, before it replaces the home page. Left out of production builds, so
@@ -21,6 +23,9 @@ const landingPreview = {
     'astro:config:setup': ({ injectRoute }) => {
       if (process.env.VERCEL_ENV === 'production') return;
       injectRoute({ pattern: PREVIEW_PATH, entrypoint: './src/landing/preview.astro' });
+      // The blog posts of the trip, for the dialog that opens from the passport
+      injectRoute({ pattern: `${DIARY_PATH}/[post]`, entrypoint: './src/landing/diary/post.astro' });
+      injectRoute({ pattern: `${DIARY_PATH}/photos/[...file]`, entrypoint: './src/landing/diary/photo.ts' });
     }
   }
 };

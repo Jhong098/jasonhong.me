@@ -118,6 +118,9 @@ export const WALK = {
   stopsAfter: 0.3
 } as const;
 
+/** The passport shows its closed cover until here. */
+export const FIRST_PAGE_FROM = 11.12;
+
 /** Metres walked by the end of the page: past every stop, and a little more. */
 export const walkDistance = (stops: number) =>
   WALK.firstStop + Math.max(0, stops - 1) * WALK.stopSpacing + WALK.after;

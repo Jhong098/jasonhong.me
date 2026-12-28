@@ -557,7 +557,8 @@ ul {
   opacity: 1;
 }
 
-.animated .stops li:not(.on) a {
+/* They lie on top of each other: only the one on show may be clicked */
+.animated .panel.on .stops li:not(.on) a {
   pointer-events: none;
 }
 

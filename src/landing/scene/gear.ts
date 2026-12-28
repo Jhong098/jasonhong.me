@@ -78,7 +78,7 @@ export function createGear(avatar: Avatar) {
     update({ dt, snap, time, outfit: wanted }: Frame) {
       if (wanted !== outfit) {
         outfit = wanted;
-        sinceChange = 0;
+        sinceChange = snap ? Infinity : 0; // or everything would leave and come back
       }
       sinceChange += dt;
       for (const piece of pieces) {
