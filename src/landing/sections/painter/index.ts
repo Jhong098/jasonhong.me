@@ -5,6 +5,7 @@ import { createAtelier } from '../../backdrops/atelier';
 import { finePixelSize } from '../../backdrops/pixels';
 import { disposeTree } from '../../dispose';
 import { ease } from '../../math';
+import { isImage } from '../../render/prepare';
 import { screenRay } from '../../scene/screen-ray';
 import type { Frame, Viewport } from '../../types';
 import type { CreateSection } from '../types';
@@ -36,7 +37,7 @@ const button = (label: string, name = '') => {
 };
 
 export const create: CreateSection = async (context) => {
-  const { avatar, view, camera, compositor, calm, signal } = context;
+  const { avatar, view, camera, compositor, calm, signal, prepare, wake } = context;
   const section = document.querySelector<HTMLElement>('.panel.painter')!;
   const pictures = readPictures(section);
   const widest = BOARD_HEIGHT * Math.max(...pictures.map(({ aspect }) => aspect));
@@ -169,7 +170,12 @@ export const create: CreateSection = async (context) => {
   }
 
   view.move = createCanvasView(camera, widest);
-  studio.load().catch((error) => console.error('A picture could not be loaded.', error));
+  studio
+    .load(({ uniforms }) => {
+      prepare.textures(Object.values(uniforms).map(({ value }) => value).filter(isImage));
+      wake();
+    })
+    .catch((error) => console.error('A picture could not be loaded.', error));
 
   return {
     root,

@@ -35,6 +35,8 @@ interface Options {
   dark: readonly boolean[];
   /** `byKeyboard`: or with a screen reader */
   go(index: number, byKeyboard: boolean): void;
+  /** Its rim bends what is behind it. Too much work for phones, which show it frosted */
+  bends: boolean;
   /** Reduced motion: no springs */
   calm: boolean;
   signal: AbortSignal;
@@ -43,7 +45,7 @@ interface Options {
 const plainClick = ({ ctrlKey, metaKey, shiftKey, altKey }: MouseEvent) =>
   !ctrlKey && !metaKey && !shiftKey && !altKey;
 
-export function createMenu(nav: HTMLElement, { bounds, dark, go, calm, signal }: Options) {
+export function createMenu(nav: HTMLElement, { bounds, dark, go, bends, calm, signal }: Options) {
   const glass = nav.querySelector<HTMLElement>('.glass')!;
   const back = nav.querySelector<HTMLElement>('.back')!;
   const drop = nav.querySelector<HTMLElement>('.drop')!;
@@ -61,7 +63,7 @@ export function createMenu(nav: HTMLElement, { bounds, dark, go, calm, signal }:
   // Long names from the content file make it wider
   const widest = Math.max(...rows.map(({ name }) => name.offsetWidth));
   const openWidth = Math.max(opened.width, widest + 48);
-  const lens = createLens(back, openWidth, opened.height, corner);
+  const lens = bends ? createLens(back, openWidth, opened.height, corner) : null;
 
   const width = createSpring(closed.width, 330, 20);
   const height = createSpring(closed.height, 300, 23);

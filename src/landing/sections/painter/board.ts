@@ -48,6 +48,21 @@ const SHADER = /* glsl */ `
   }
 `;
 
+/** Adds up every third neighbour along one direction. */
+function sumAlong(from: Float32Array, width: number, height: number, sideways: boolean) {
+  const sums = new Float32Array(from.length);
+  const [length, stride] = sideways ? [width, 1] : [height, width];
+  for (let i = 0; i < from.length; i++) {
+    const place = sideways ? i % width : Math.floor(i / width);
+    let sum = 0;
+    for (let d = -BLUR.reach; d <= BLUR.reach; d += BLUR.step) {
+      if (place + d >= 0 && place + d < length) sum += from[i + d * stride];
+    }
+    sums[i] = sum;
+  }
+  return sums;
+}
+
 /** Dark lines and shadows of the picture, for the dot pattern. */
 function inkOf(image: HTMLImageElement) {
   const width = INK_WIDTH;
@@ -58,24 +73,16 @@ function inkOf(image: HTMLImageElement) {
   const light = Float32Array.from({ length: width * height }, (_, i) =>
     (data[i * 4] * 0.3 + data[i * 4 + 1] * 0.59 + data[i * 4 + 2] * 0.11) / 255
   );
+  // The blur in two directions, one after the other: a fraction of the work of both at once
+  const both = (values: Float32Array) =>
+    sumAlong(sumAlong(values, width, height, true), width, height, false);
+  const sums = both(light);
+  const counts = both(new Float32Array(light.length).fill(1));
   const ink = context.createImageData(width, height);
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      let sum = 0;
-      let count = 0;
-      for (let b = -BLUR.reach; b <= BLUR.reach; b += BLUR.step) {
-        for (let a = -BLUR.reach; a <= BLUR.reach; a += BLUR.step) {
-          if (x + a < 0 || y + b < 0 || x + a >= width || y + b >= height) continue;
-          sum += light[(y + b) * width + x + a];
-          count++;
-        }
-      }
-      const here = light[y * width + x];
-      const sharp = clamp(here + (here - sum / count) * 1.5, 0, 1);
-      const i = (y * width + x) * 4;
-      ink.data[i] = (1 - sharp) ** 1.9 * 0.92 * 255;
-      ink.data[i + 3] = 255;
-    }
+  for (let i = 0; i < light.length; i++) {
+    const sharp = clamp(light[i] + (light[i] - sums[i] / counts[i]) * 1.5, 0, 1);
+    ink.data[i * 4] = (1 - sharp) ** 1.9 * 0.92 * 255;
+    ink.data[i * 4 + 3] = 255;
   }
   context.putImageData(ink, 0, 0);
   return context.canvas;

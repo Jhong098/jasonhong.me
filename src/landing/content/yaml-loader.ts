@@ -10,6 +10,8 @@ type Entry = Record<string, unknown>;
 interface Options {
   /** The file holds one entry with this id instead of a list */
   single?: string;
+  /** Checked, but not used: a build without the landing page has no use for its photos */
+  skip?: boolean;
   /** More entries than this do not fit the page, and the reason why */
   atMost?: number;
   because?: string;
@@ -54,6 +56,7 @@ export function yamlLoader(path: string, options?: Options): Loader {
           entries.map(async ([id, data]) => ({ id, data: await parseData({ id, data, filePath }) }))
         );
         store.clear();
+        if (options?.skip) return;
         for (const { id, data } of parsed) store.set({ id, data, filePath: path });
       };
       await sync();

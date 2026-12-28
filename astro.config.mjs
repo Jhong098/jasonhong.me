@@ -5,6 +5,7 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { parse } from 'yaml';
+import { INCLUDED } from './src/landing/included.ts';
 
 /** City names on the passport stamps: the only characters needed from a very large font. */
 const STOPS = parse(readFileSync(new URL('./src/content/landing/stops.yaml', import.meta.url), 'utf8'));
@@ -21,7 +22,7 @@ const landingPreview = {
   name: 'landing-preview',
   hooks: {
     'astro:config:setup': ({ injectRoute }) => {
-      if (process.env.VERCEL_ENV === 'production') return;
+      if (!INCLUDED) return;
       injectRoute({ pattern: PREVIEW_PATH, entrypoint: './src/landing/preview.astro' });
       // The blog posts of the trip, for the dialog that opens from the passport
       injectRoute({ pattern: `${DIARY_PATH}/[post]`, entrypoint: './src/landing/diary/post.astro' });
@@ -40,7 +41,7 @@ export default defineConfig({
   ],
   // Landing page fonts, downloaded at build time and served from /_astro/fonts. The Fontshare
   // files must never be committed: their licence forbids sharing them through a repository.
-  fonts: [
+  fonts: !INCLUDED ? [] : [
     {
       provider: fontProviders.fontshare(),
       name: 'Cabinet Grotesk',
@@ -69,6 +70,8 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
+    // The ?stats readout of the landing page, see src/landing/stats
+    define: { LANDING_READOUT: JSON.stringify(INCLUDED) },
     resolve: {
       dedupe: ['react', 'react-dom'],
     },

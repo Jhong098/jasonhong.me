@@ -5,17 +5,21 @@ import { TRIGGERS } from './config/timeline';
 import { createCursor, createVisitor } from './input';
 import { createLoader } from './load';
 import { approach, mix } from './math';
+import { readDevice } from './device';
 import avatarUrl from './models/avatar.glb?url';
+import smallAvatarUrl from './models/avatar-small.glb?url';
 import { OUTFITS, type OutfitId } from './outfits';
 import { createPage } from './page';
 import { PALETTE } from './palette';
 import { createCompositor } from './render/compositor';
+import { createPreparer } from './render/prepare';
 import { createAvatar } from './scene/avatar';
 import { createCamera } from './scene/camera';
 import { createGear } from './scene/gear';
 import { addLights } from './scene/lights';
 import { createSections } from './sections';
 import { createStage } from './stage';
+import type { Stats } from './stats';
 import { createStory } from './story';
 import type { Frame, Layer, StoryState, Viewport } from './types';
 
@@ -28,8 +32,13 @@ export async function mount(canvas: HTMLCanvasElement): Promise<'animated' | 'st
   const { signal } = controller;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const stage = createStage(canvas, signal);
+  const device = readDevice();
+  const stage = createStage(canvas, device, calm, signal);
   if (!stage) return 'static';
+  let stats: Stats | null = null;
+  if (LANDING_READOUT && new URLSearchParams(location.search).has('stats')) {
+    stats = (await import('./stats')).createStats(stage, signal);
+  }
   const page = createPage(canvas, calm);
   const stop = () => {
     page.leave();
@@ -39,7 +48,7 @@ export async function mount(canvas: HTMLCanvasElement): Promise<'animated' | 'st
   try {
     const load = createLoader(signal);
     const [model] = await Promise.all([
-      load(avatarUrl),
+      load(device.phone ? smallAvatarUrl : avatarUrl),
       // The name is drawn into a texture, so its font has to be there first
       document.fonts.ready
     ]);
@@ -50,7 +59,10 @@ export async function mount(canvas: HTMLCanvasElement): Promise<'animated' | 'st
     const view = createCamera();
     const lights = addLights(scene, view.camera, stage.renderer);
     const gear = createGear(avatar);
-    const compositor = createCompositor(stage.renderer, page.name);
+    const prepare = createPreparer(
+      stage.renderer, view.camera, () => stage.quality.samples, stage.spare, signal
+    );
+    const compositor = createCompositor(stage.renderer, prepare, page.name);
     const story = createStory(page.counts.stops);
     const layers: Layer[] = [avatar, gear];
     signal.addEventListener('abort', () => {
@@ -105,6 +117,8 @@ export async function mount(canvas: HTMLCanvasElement): Promise<'animated' | 'st
 
     stage.connect({
       onFrame,
+      covered: page.covered,
+      moving: () => cutting > 0 || time !== page.goal(),
       onResize(next, quality) {
         viewport = next;
         compositor.resize(next, quality);
@@ -113,6 +127,9 @@ export async function mount(canvas: HTMLCanvasElement): Promise<'animated' | 'st
       onContextLost: stop
     });
 
+    // Now, while the page can still be read, instead of in the first frame
+    await compositor.start(scene, view.camera);
+    if (signal.aborted) return 'static';
     page.enter(signal);
     draw(0, page.goal(), true);
     stage.start();
@@ -120,7 +137,10 @@ export async function mount(canvas: HTMLCanvasElement): Promise<'animated' | 'st
     performance.mark('landing-live');
     const { camera } = view;
     const { renderer } = stage;
-    const context = { avatar, gear, scene, camera, view, renderer, compositor, page, calm, signal, load };
+    const { wake } = stage;
+    const context = {
+      avatar, gear, scene, camera, view, renderer, compositor, page, calm, signal, load, prepare, wake
+    };
     const sections = createSections(context);
     sections.resize(viewport);
     layers.push(sections);
@@ -134,6 +154,7 @@ export async function mount(canvas: HTMLCanvasElement): Promise<'animated' | 'st
           bounds: page.menuBounds,
           dark: [false, ...OUTFITS.map(({ text }) => text === PALETTE.white)],
           go: page.openPart,
+          bends: !device.touch,
           calm,
           signal
         });
@@ -154,7 +175,10 @@ export async function mount(canvas: HTMLCanvasElement): Promise<'animated' | 'st
     if (import.meta.env.PUBLIC_LANDING_HOOKS) {
       const { installHooks } = await import('./hooks');
       const menu = await menuReady;
-      installHooks({ avatar, camera, compositor, cursor, draw, menu, page, stage, sections, time: () => time });
+      installHooks({
+        avatar, camera, compositor, cursor, draw, menu, page, prepare, sections, stage, stats,
+        time: () => time
+      });
     }
     return 'animated';
   } catch (error) {

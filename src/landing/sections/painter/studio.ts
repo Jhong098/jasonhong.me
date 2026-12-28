@@ -133,9 +133,10 @@ export function createStudio(avatar: Avatar, pictures: Picture[], calm: boolean)
     get current() {
       return current;
     },
-    async load() {
+    async load(loaded: (board: Board) => void) {
       for (const board of boards) {
         await board.load();
+        loaded(board);
       }
     },
     setPixel(size: number) {

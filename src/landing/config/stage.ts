@@ -12,7 +12,12 @@ export const STAGE = {
   /** Jumps longer than this fade through a cut instead of flying past every section. */
   cutDistance: 2.2,
   calmCutDistance: 0.01,
-  cutSeconds: 0.17
+  cutSeconds: 0.17,
+  /**
+   * Seconds without a sign of the visitor until drawing stops, to spare the battery. He stands
+   * still until something moves again. With reduced motion there is little to wait for.
+   */
+  restsAfter: { mouse: 20, touch: 8, calm: 1.5 }
 } as const;
 
 export const LIGHT = {

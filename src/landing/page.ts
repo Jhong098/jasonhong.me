@@ -109,6 +109,12 @@ export function createPage(canvas: HTMLCanvasElement, calm: boolean) {
       }
     },
 
+    /** A dialog lies over the whole page and has finished opening. */
+    covered() {
+      const dialog = document.querySelector('dialog[open]');
+      return Boolean(dialog && !dialog.getAnimations({ subtree: true }).length);
+    },
+
     /** Hides the picture while the page cuts to a far section. Shows that section's colour. */
     hide(goal: number) {
       const index = JUMP_COLOURS.findIndex((to) => goal < to);

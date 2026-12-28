@@ -83,6 +83,7 @@ export function createLiquid(pass: Pass) {
     get texture() {
       return front.texture;
     },
+    compile: () => pass.compile(material, back),
     update({ dt, snap, calm, cursor, visitor, story, viewport }: Frame) {
       const x = (cursor.x + 1) / 2;
       const y = (1 - cursor.y) / 2;

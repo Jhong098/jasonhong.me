@@ -4,12 +4,15 @@ import type { Menu } from './menu';
 import type { createPage } from './page';
 import { bytesPerPixel } from './quality';
 import type { Compositor } from './render/compositor';
+import type { Preparer } from './render/prepare';
 import type { Avatar } from './scene/avatar';
 import type { SectionName, Sections } from './sections';
 import type { Stage } from './stage';
+import type { Stats } from './stats';
 import type { Frame } from './types';
 
 interface Parts {
+  prepare: Preparer;
   avatar: Avatar;
   camera: PerspectiveCamera;
   compositor: Compositor;
@@ -18,11 +21,14 @@ interface Parts {
   menu: Menu | null;
   page: ReturnType<typeof createPage>;
   stage: Stage;
+  stats: Stats | null;
   sections: Sections;
   time(): number;
 }
 
-export function installHooks({ avatar, camera, compositor, cursor, draw, menu, page, sections, stage, time }: Parts) {
+export function installHooks({
+  avatar, camera, compositor, cursor, draw, menu, page, prepare, sections, stage, stats, time
+}: Parts) {
   const turned = new Quaternion();
   const { renderer } = stage;
   const { render } = renderer;
@@ -31,6 +37,13 @@ export function installHooks({ avatar, camera, compositor, cursor, draw, menu, p
     /** Sections that have loaded. `loadAll` does not wait until they are needed. */
     loaded: () => [...sections.ready.keys()],
     loadAll: sections.loadAll,
+    /** Resolves once everything that has loaded is on the graphics card. */
+    prepared: prepare.done,
+    wake: stage.wake,
+    /** False while the page rests and nothing is drawn. */
+    running: () => stage.running,
+    /** With ?stats: graphics memory by kind, and the last frame's draw calls and triangles. */
+    gpu: () => stats && { ...stats.memory(), ...stats.last },
     inspect: (section: SectionName) => sections.ready.get(section)?.inspect?.(),
     /**
      * Plays the page for some seconds, drawing only the last frame: drawing here is slow. `goal`:

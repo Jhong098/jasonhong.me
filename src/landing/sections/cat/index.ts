@@ -43,7 +43,7 @@ const PLAY = [
 type Toy = (typeof PLAY)[number][0];
 
 export const create: CreateSection = async (context) => {
-  const { avatar, camera, compositor, renderer, calm, signal, load } = context;
+  const { avatar, camera, compositor, renderer, calm, signal, load, prepare } = context;
   const { scene: model } = await load(catUrl);
   const cat = new Group();
   const shadow = floorShadow();
@@ -56,6 +56,7 @@ export const create: CreateSection = async (context) => {
   const yarn = createYarn(calm, puppet.swipe);
   const cafe = createCafe(renderer, camera, calm);
   await compositor.addBackdrop(CAT, cafe);
+  prepare.objects(cafe.scene, cafe.scene);
 
   const section = document.querySelector<HTMLElement>('.panel.cat')!;
   const play = (toy: Toy) => (toy === 'yarn' ? yarn.rollBack() : cafe.play(toy));

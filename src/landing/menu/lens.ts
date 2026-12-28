@@ -18,7 +18,8 @@ const isChromium = () => {
 function lensMap(width: number, height: number, corner: number, rim: number) {
   const canvas = document.createElement('canvas');
   Object.assign(canvas, { width, height });
-  const context = canvas.getContext('2d')!;
+  // Kept off the graphics card: reading it back from there would make the page wait
+  const context = canvas.getContext('2d', { willReadFrequently: true })!;
   const image = context.createImageData(width, height);
   for (let row = 0; row < height; row++) {
     for (let column = 0; column < width; column++) {

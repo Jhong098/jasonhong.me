@@ -40,7 +40,7 @@ Everything the owner edits is in `src/content/landing/`, as Astro content collec
 | `src/layouts/LandingLayout.astro`, `src/components/landing/`, `src/styles/landing.css` | The page as plain HTML | `avatar-scroll.html` | 2 | Here |
 | `config/timeline.ts`, `scroll.ts`, `story.ts` | Camera path, thresholds, scroll mapping, what is true when | `avatar-scroll.js:26-38`, `:124`, `:177-188` | 4 | Here, with `camera-path.ts` and `math.ts` |
 | `start.ts`, `index.ts` | Decides whether to load 3D; then builds each frame, follows the cursor and runs the modules in order | `:110-118`, `:231` | 5 | Here |
-| `stage.ts`, `quality.ts`, `config/stage.ts` | Renderer, size, loop, context loss; quality levels; tuned values | `:41-45` | 5 | Here |
+| `stage.ts`, `quality.ts`, `device.ts`, `config/stage.ts` | Renderer, size, loop, resting, context loss; quality levels; kind of device; tuned values | `:41-45` | 5 | Here |
 | `page.ts` | The HTML side: layout switch, text on show, name, section colour, keyboard focus, section links | `:177-193` | 5 | Here |
 | `load.ts`, `dispose.ts` | Models and their decoder; freeing memory | `:58-60` | 5 | Here |
 | `scene/avatar.ts`, `scene/camera.ts`, `scene/lights.ts`, `scene/spring.ts` | Avatar, clips, hop, head turn; camera; light; pop-in movement | `:62-71`, `:190-207` | 5 | Here |
@@ -79,7 +79,12 @@ Everything the owner edits is in `src/content/landing/`, as Astro content collec
 
 ## Quality and memory
 
-- `quality.ts` has three levels. Each caps the memory of the main picture, 120 MB at most, so a large screen gets fewer pixels, not more memory. A new render target has to fit in the same cap: add it to `bytesPerPixel`.
+- `quality.ts` has three levels. Each caps the memory of the buffers as large as the screen, so a large screen gets fewer pixels, not more memory.
+- `device.ts` picks the first level from what the device can do: touch, screen size, memory and cores. Phones and tablets start at `medium`. After a second of slow frames the level drops, straight to `low` when it is far too slow, and never rises again during a visit.
+- Phones load `models/avatar-small.glb`, the same avatar with a 1024 picture. Run `node scripts/small-avatar.mjs` after changing `avatar.glb`.
+- `render/prepare.ts` puts each section on the graphics card while the browser is idle, before it is seen. `compositor.compile` builds its shaders for the target they will draw into: a shader built for another target is built again in the first frame.
+- `stage.ts` draws only for `STAGE.restsAfter` seconds after a sign of the visitor, and not in a hidden tab or behind a dialog. Whatever changes the picture by itself has to call `wake`.
+- **Readout:** add `?stats` to the address of a preview for frame times, quality, memory and a button that copies them. `stats/` is left out of production builds.
 - The level drops when frames stay slower than 22 ms. If the lowest level is no faster, the page returns to the level it started at, because something else limits the speed (iPhones in low power mode run at 30 frames a second).
 - `Quality.glass` is off at the lowest level: the menu is then solid.
 - Budgets in `landing-size.spec.ts`: 160 KB of script, 1.7 MB until the avatar is live, 2.1 MB for the whole page.

@@ -2,6 +2,7 @@
 // build with the entry, the field and what is wrong with it.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { defineCollection, z, type SchemaContext } from 'astro:content';
+import { INCLUDED } from '../included';
 import { missingLetters } from './letters';
 import { yamlLoader } from './yaml-loader';
 
@@ -136,9 +137,10 @@ const page = z.strictObject({
 
 export const landingCollections = {
   jobs: defineCollection({ loader: yamlLoader(`${FOLDER}/jobs.yaml`), schema: job }),
-  stops: defineCollection({ loader: yamlLoader(`${FOLDER}/stops.yaml`), schema: stop }),
+  stops: defineCollection({ loader: yamlLoader(`${FOLDER}/stops.yaml`, { skip: !INCLUDED }), schema: stop }),
   pictures: defineCollection({
     loader: yamlLoader(`${FOLDER}/pictures.yaml`, {
+      skip: !INCLUDED,
       atMost: EASEL_ROOM,
       because: 'the easel scene has one big easel and two small ones'
     }),

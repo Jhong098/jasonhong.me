@@ -28,7 +28,14 @@ export const at = (page: Page, time: number) =>
 /** Lets the page draw a number of frames. */
 export async function frames(page: Page, count: number) {
   const from = await page.evaluate(() => window.__landing.frames());
-  await page.waitForFunction((n) => window.__landing.frames() >= n, from + count, STARTS);
+  await page.waitForFunction(
+    (n) => {
+      window.__landing.wake(); // it rests when the visitor does nothing for long
+      return window.__landing.frames() >= n;
+    },
+    from + count,
+    STARTS
+  );
 }
 
 /** Scrolls there like a visitor and waits for the page to arrive. */

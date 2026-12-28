@@ -38,53 +38,43 @@ export function pixelRatio(quality: Quality, width: number, height: number, devi
   return Math.min(devicePixels, quality.maxPixelRatio, affordable);
 }
 
+/** Milliseconds a frame: slower than this steps down one level, much slower goes to the lowest. */
 const SLOW_FRAME = 22;
-const WINDOW = 2000;
+const FAR_TOO_SLOW = 45;
+/** Judged after this many milliseconds of drawing. */
+const WINDOW = 1000;
 const FEWEST_FRAMES = 4;
-/** Lowering quality has to save at least this share of a frame to have been worth it. */
-const WORTHWHILE = 0.1;
 
 const median = (values: number[]) => [...values].sort((a, b) => a - b)[values.length >> 1];
 
 /**
- * Watches frame times and steps the quality down when they stay slow. If even the lowest level
- * is no faster, the drawing was not the problem (iPhones in low power mode run at 30 frames a
- * second, for one), so it goes back to where it started and stops watching.
+ * Watches frame times and lowers the quality as soon as they stay slow. It never raises it again:
+ * a picture that keeps changing is worse than a plainer one.
  */
 export function createQualityWatch(start: QualityName, change: (name: QualityName) => void) {
+  const lowest = QUALITY_ORDER.length - 1;
   let level = QUALITY_ORDER.indexOf(start);
   let frames: number[] = [];
   let time = 0;
-  let startMedian = 0;
-  let watching = true;
 
   const reset = () => {
     frames = [];
     time = 0;
-  };
-  const go = (next: number) => {
-    level = next;
-    change(QUALITY_ORDER[level]);
   };
 
   return {
     /** Forget what was measured, for example after the tab was hidden. */
     reset,
     frame(milliseconds: number) {
-      if (!watching) return;
+      if (level === lowest) return;
       frames.push(milliseconds);
       time += milliseconds;
       if (time < WINDOW || frames.length < FEWEST_FRAMES) return;
       const now = median(frames);
       reset();
-      const lowest = level === QUALITY_ORDER.length - 1;
-      if (lowest && startMedian) {
-        watching = false;
-        if (now > startMedian * (1 - WORTHWHILE)) go(QUALITY_ORDER.indexOf(start));
-      } else if (now > SLOW_FRAME && !lowest) {
-        startMedian ||= now;
-        go(level + 1);
-      }
+      if (now <= SLOW_FRAME) return;
+      level = now > FAR_TOO_SLOW ? lowest : level + 1;
+      change(QUALITY_ORDER[level]);
     }
   };
 }

@@ -1,6 +1,5 @@
 // Loads each section when it may soon be needed. Until then, and if one fails to load, the page
 // goes on without it; its text is already in the HTML.
-import { Mesh, type Texture } from 'three';
 import headphonesUrl from '../models/headphones.glb?url';
 import type { Frame, Layer, Viewport } from '../types';
 import type { CreateSection, SectionContext, SectionLayer } from './types';
@@ -35,7 +34,7 @@ const SECTIONS = {
 export type SectionName = keyof typeof SECTIONS;
 
 export function createSections(context: SectionContext) {
-  const { gear, load, signal, renderer, camera, scene } = context;
+  const { gear, load, signal, compositor, camera, prepare, scene, wake } = context;
   const ready = new Map<string, SectionLayer>();
   let viewport: Viewport;
   const started = new Map<string, Promise<void>>();
@@ -47,28 +46,34 @@ export function createSections(context: SectionContext) {
       if (!signal.aborted) console.error(`${name} could not be loaded.`, error);
     }
   };
+  /** Does the slow part now, not when a section scrolls into view. Covers what hangs on him too. */
+  const getReady = async () => {
+    await compositor.compile(scene, camera, scene);
+    prepare.objects(scene, scene);
+  };
   const start = (name: SectionName) => {
     if (started.has(name)) return;
     const task = attempt(name, async () => {
       const layer = await (await SECTIONS[name].load()).create(context);
       if (signal.aborted) return layer.dispose();
-      // Do the slow part now, not when the section scrolls into view
-      await renderer.compileAsync(layer.root, camera, scene);
-      if (signal.aborted) return layer.dispose();
-      layer.root.traverse((object) => {
-        const map = object instanceof Mesh && (object.material as { map?: Texture }).map;
-        if (map) renderer.initTexture(map);
-      });
+      const { visible } = layer.root;
+      layer.root.visible = false; // it is not in its place yet
       if (!layer.root.parent) scene.add(layer.root);
+      await getReady();
+      if (signal.aborted) return layer.dispose();
+      layer.root.visible = visible;
       layer.resize?.(viewport);
       ready.set(name, layer);
+      wake();
     });
     started.set(name, task);
   };
   const names = Object.keys(SECTIONS) as SectionName[];
-  const headphones = attempt('Headphones', async () =>
-    gear.addHeadphones((await load(headphonesUrl)).scene)
-  );
+  const headphones = attempt('Headphones', async () => {
+    gear.addHeadphones((await load(headphonesUrl)).scene);
+    await getReady();
+    wake();
+  });
 
   return {
     ready,
@@ -76,6 +81,7 @@ export function createSections(context: SectionContext) {
     async loadAll() {
       names.forEach(start);
       await Promise.all([headphones, ...started.values()]);
+      wake();
     },
     resize(next: Viewport) {
       viewport = next;

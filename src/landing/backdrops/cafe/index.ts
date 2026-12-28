@@ -62,6 +62,9 @@ const WALL: Sheet = {
 const FURNITURE: Sheet = { ...FRONT, area: { x: -20, y: -460, width: 1480, height: 1240 }, order: 6 };
 const TOYS: Sheet = { ...FRONT, area: { x: 850, y: 40, width: 590, height: 850 }, order: 7 };
 
+/** Texture pixels per unit of the drawings. The room is shown in square pixels larger than these. */
+const SHEET_DETAIL = 0.5;
+
 const FLOOR = { width: 16, depth: 10.2, tile: 0.42, z: 2.9 };
 const RUG = { size: 1.72, x: 0.1, z: 0.12 };
 /** Two lines along the bottom of the wall: height and thickness. */
@@ -89,7 +92,7 @@ function drawing(width: number, height: number) {
 }
 
 function upright({ area, origin, scale, z, order }: Sheet, draw: (pen: Pen) => void) {
-  const { pen, texture } = drawing(area.width, area.height);
+  const { pen, texture } = drawing(area.width * SHEET_DETAIL, area.height * SHEET_DETAIL);
   const { context } = pen;
   const mesh = new Mesh(new PlaneGeometry(area.width * scale, area.height * scale), material(texture));
   const place = {
@@ -104,7 +107,7 @@ function upright({ area, origin, scale, z, order }: Sheet, draw: (pen: Pen) => v
       mesh.position.set(place.x + x, place.y + y, z);
     },
     draw() {
-      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.setTransform(SHEET_DETAIL, 0, 0, SHEET_DETAIL, 0, 0);
       context.clearRect(0, 0, area.width, area.height);
       context.translate(-area.x, -area.y);
       context.lineCap = context.lineJoin = 'round';
@@ -177,6 +180,7 @@ export function createCafe(renderer: WebGLRenderer, camera: PerspectiveCamera, c
     call: 'cafe',
     uniforms,
     target,
+    scene,
     /** Size of one square pixel, in CSS pixels */
     cell: 1,
     onScreen,

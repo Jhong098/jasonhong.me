@@ -7,6 +7,7 @@ import {
   Vector2,
   WebGLRenderTarget,
   type Camera,
+  type Object3D,
   type Scene,
   type Texture,
   type WebGLRenderer
@@ -20,6 +21,7 @@ import type { Frame, Viewport } from '../types';
 import { createLiquid } from './liquid';
 import { createName } from './name';
 import { createPass } from './pass';
+import { isImage, type Preparer } from './prepare';
 import { FULL_SCREEN, NOISE } from './shaders';
 
 /** The liquid stays on the first screen. */
@@ -65,9 +67,12 @@ const compose = (backdrops: Map<OutfitId, Backdrop>) => /* glsl */ `
 
   void main() {
     vec2 aspect = vec2(uAspect, 1.);
-    float ring = length((vUv - uCentre) * aspect)
-      + (cloud((vUv - uCentre) * aspect * 3.2 + uTime * .3) - .5) * .42 * smoothstep(0., .3, uWipe);
-    float wiped = smoothstep(0., .004, uWipe - ring);
+    float wiped = 1.;
+    if (uWipe < ${WIPE.covers}.) {
+      float ring = length((vUv - uCentre) * aspect)
+        + (cloud((vUv - uCentre) * aspect * 3.2 + uTime * .3) - .5) * .42 * smoothstep(0., .3, uWipe);
+      wiped = smoothstep(0., .004, uWipe - ring);
+    }
     vec4 him = texture2D(uScene, vUv);
     vec3 behind = uAfter;
     if (him.a < .996) { // only draw what can be seen: not behind him, and not the section that is gone
@@ -76,9 +81,13 @@ const compose = (backdrops: Map<OutfitId, Backdrop>) => /* glsl */ `
       if (wiped < 1.) behind = mix(backdrop(uBefore, uBackdropBefore, near), behind, wiped);
     }
 
-    vec4 dye = texture2D(uLiquid, vUv) * uLiquidOn;
-    float most = max(max(dye.x, dye.y), max(dye.z, dye.w));
-    float shape = most + (cloud(vUv * aspect * 4.6 + 3.7) - .5) * .36 * smoothstep(0., .3, most);
+    float shape = 0., most = 0.;
+    vec4 dye = vec4(0.);
+    if (uLiquidOn > 0.) { // only on the first screen
+      dye = texture2D(uLiquid, vUv) * uLiquidOn;
+      most = max(max(dye.x, dye.y), max(dye.z, dye.w));
+      if (most > 0.) shape = most + (cloud(vUv * aspect * 4.6 + 3.7) - .5) * .36 * smoothstep(0., .3, most);
+    }
     vec3 back = uBack[0], nameIn = uNameIn[0], edge = uEdge[0], shadow = uShadow[0], middle = uMiddle[0];
     for (int i = 1; i < 4; i++) if (dye[i] >= most - 1e-5) {
       back = uBack[i]; nameIn = uNameIn[i]; edge = uEdge[i]; shadow = uShadow[i]; middle = uMiddle[i];
@@ -105,7 +114,7 @@ const inks = (key: 'bg' | 'nameColor' | 'edge' | 'shadowInk' | 'midInk') => ({
   value: OUTFITS.map((outfit) => new Color(outfit[key]))
 });
 
-export function createCompositor(renderer: WebGLRenderer, nameText: string) {
+export function createCompositor(renderer: WebGLRenderer, prepare: Preparer, nameText: string) {
   const pass = createPass(renderer);
   const liquid = createLiquid(pass);
   const name = createName(nameText);
@@ -150,16 +159,29 @@ export function createCompositor(renderer: WebGLRenderer, nameText: string) {
   let backdrop: OutfitId | null = null;
   let size: Viewport;
 
+  /**
+   * Compiles the shaders of everything below `root` without stopping the page. They depend on
+   * what they draw into, so the picture has to be in place.
+   */
+  function compile(root: Object3D, camera: Camera, scene: Scene) {
+    const before = renderer.getRenderTarget();
+    renderer.setRenderTarget(picture);
+    const ready = renderer.compileAsync(root, camera, scene);
+    renderer.setRenderTarget(before);
+    return ready;
+  }
+
   return {
     /** Draws a world behind a section. Resolves once the graphics card has it ready. */
     addBackdrop(section: OutfitId, added: Backdrop) {
       backdrops.set(section, added);
       Object.assign(uniforms, added.uniforms);
       added.resize(size);
+      prepare.textures(Object.values(added.uniforms).map(({ value }) => value).filter(isImage));
       // One after another, or an older shader could replace a newer one
       building = building.then(async () => {
         const next = build();
-        await pass.compile(next);
+        await pass.compile(next, null);
         material.dispose();
         material = next;
       });
@@ -174,6 +196,10 @@ export function createCompositor(renderer: WebGLRenderer, nameText: string) {
     },
     /** The colour on show, for the browser tests. */
     colour: () => uniforms.uAfter.value.getHexString(),
+    compile,
+    /** Everything the first frame needs. */
+    start: (scene: Scene, camera: Camera) =>
+      Promise.all([compile(scene, camera, scene), pass.compile(material, null), liquid.compile()]),
 
     resize(viewport: Viewport, { samples }: Quality) {
       if (picture.samples !== samples) {
