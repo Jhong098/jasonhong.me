@@ -27,25 +27,6 @@ const colours = Object.entries(PALETTE)
     <meta charset="UTF-8" />
     {/* Before anything is drawn: text for the plain page only does not flash while 3D loads */}
     <script is:inline>document.documentElement.classList.add('starting')</script>
-    {/* The greeting in src/landing/intro/ covers the page from the first paint, once per visit, and
-        only for someone who arrives at the top */}
-    <script is:inline>
-      try {
-        const [arrival] = performance.getEntriesByType('navigation');
-        if (
-          !location.hash &&
-          arrival?.type !== 'back_forward' &&
-          !sessionStorage.getItem('greeted') &&
-          !matchMedia('(prefers-reduced-motion: reduce)').matches &&
-          window.WebGL2RenderingContext
-        ) {
-          sessionStorage.setItem('greeted', '1');
-          document.documentElement.dataset.intro = 'dots';
-        }
-      } catch {
-        // Storage is blocked: open without the greeting instead of repeating it
-      }
-    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />

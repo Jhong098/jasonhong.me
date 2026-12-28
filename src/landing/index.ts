@@ -3,8 +3,6 @@ import { Scene } from 'three';
 import { STAGE } from './config/stage';
 import { TRIGGERS } from './config/timeline';
 import { createCursor, createVisitor } from './input';
-import type { Intro } from './intro';
-import { createWave } from './intro/wave';
 import { createLoader } from './load';
 import { approach, mix } from './math';
 import { readDevice } from './device';
@@ -29,7 +27,7 @@ import type { Frame, Layer, StoryState, Viewport } from './types';
  * Turns the plain page into the animated one once everything is ready. Until then, and if
  * anything fails, the plain page stays as it was.
  */
-export async function mount(canvas: HTMLCanvasElement, intro: Intro | null): Promise<'animated' | 'static'> {
+export async function mount(canvas: HTMLCanvasElement): Promise<'animated' | 'static'> {
   const controller = new AbortController();
   const { signal } = controller;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -66,8 +64,7 @@ export async function mount(canvas: HTMLCanvasElement, intro: Intro | null): Pro
     );
     const compositor = createCompositor(stage.renderer, prepare, page.name);
     const story = createStory(page.counts.stops);
-    const wave = intro && createWave(avatar, intro);
-    const layers: Layer[] = wave ? [avatar, wave, gear] : [avatar, gear];
+    const layers: Layer[] = [avatar, gear];
     signal.addEventListener('abort', () => {
       for (const part of [...layers, lights, compositor]) part.dispose();
     });
@@ -121,7 +118,7 @@ export async function mount(canvas: HTMLCanvasElement, intro: Intro | null): Pro
     stage.connect({
       onFrame,
       covered: page.covered,
-      moving: () => intro?.playing() || cutting > 0 || time !== page.goal(),
+      moving: () => cutting > 0 || time !== page.goal(),
       onResize(next, quality) {
         viewport = next;
         compositor.resize(next, quality);
@@ -138,7 +135,6 @@ export async function mount(canvas: HTMLCanvasElement, intro: Intro | null): Pro
     stage.start();
 
     performance.mark('landing-live');
-    intro?.ready(stage.quality.name === 'low');
     const { camera } = view;
     const { renderer } = stage;
     const { wake } = stage;
@@ -147,12 +143,7 @@ export async function mount(canvas: HTMLCanvasElement, intro: Intro | null): Pro
     };
     const sections = createSections(context);
     sections.resize(viewport);
-    layers.push({
-      // Loading and preparing them would make the greeting stutter
-      update: (frame) => intro?.playing() || sections.update(frame),
-      resize: sections.resize,
-      dispose: sections.dispose
-    });
+    layers.push(sections);
 
     // The links work without it, so the page does not wait
     const menuReady = import('./menu')
@@ -185,7 +176,7 @@ export async function mount(canvas: HTMLCanvasElement, intro: Intro | null): Pro
       const { installHooks } = await import('./hooks');
       const menu = await menuReady;
       installHooks({
-        avatar, camera, compositor, cursor, draw, menu, page, prepare, sections, stage, stats, wave,
+        avatar, camera, compositor, cursor, draw, menu, page, prepare, sections, stage, stats,
         time: () => time
       });
     }

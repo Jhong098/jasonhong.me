@@ -14,13 +14,8 @@ export const STARTS = { timeout: 30_000 };
 export const animated = (page: Page) =>
   expect(page.locator('html')).toHaveClass(/animated/, STARTS);
 
-/** As if the visitor had seen the greeting before. landing-intro.spec.ts tests it. */
-export const skipGreeting = (page: Page) =>
-  page.addInitScript(() => sessionStorage.setItem('greeted', '1'));
-
 /** Opens the animated page and waits until every section has loaded. */
 export async function open(page: Page, address = PAGE) {
-  await skipGreeting(page);
   await page.goto(address);
   await animated(page);
   await page.waitForFunction(() => window.__landing, null, STARTS);

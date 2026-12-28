@@ -69,19 +69,18 @@ export function createSections(context: SectionContext) {
     started.set(name, task);
   };
   const names = Object.keys(SECTIONS) as SectionName[];
-  let headphones: Promise<void> | undefined;
-  const loadHeadphones = () => (headphones ??= attempt('Headphones', async () => {
+  const headphones = attempt('Headphones', async () => {
     gear.addHeadphones((await load(headphonesUrl)).scene);
     await getReady();
     wake();
-  }));
+  });
 
   return {
     ready,
     /** Loads whatever is missing. Resolves when every section is there or has failed. */
     async loadAll() {
       names.forEach(start);
-      await Promise.all([loadHeadphones(), ...started.values()]);
+      await Promise.all([headphones, ...started.values()]);
       wake();
     },
     resize(next: Viewport) {
@@ -89,7 +88,6 @@ export function createSections(context: SectionContext) {
       for (const layer of ready.values()) layer.resize?.(next);
     },
     update(frame: Frame) {
-      loadHeadphones();
       for (const name of names) if (SECTIONS[name].wanted(frame)) start(name);
       for (const layer of ready.values()) layer.update(frame);
     },
