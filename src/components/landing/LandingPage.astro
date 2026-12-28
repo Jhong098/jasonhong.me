@@ -7,6 +7,7 @@ import Cat from './Cat.astro';
 import Engineer from './Engineer.astro';
 import Hero from './Hero.astro';
 import Links from './Links.astro';
+import Menu from './Menu.astro';
 import Outfits from './Outfits.astro';
 import Painter from './Painter.astro';
 import RecentPosts from './RecentPosts.astro';
@@ -27,6 +28,7 @@ const { links } = await getPage();
       </nav>
     )
   }
+  <Menu />
   <canvas class="stage" aria-hidden="true"></canvas>
   <Outfits />
   <main>

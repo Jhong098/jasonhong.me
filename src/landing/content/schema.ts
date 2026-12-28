@@ -114,6 +114,7 @@ const page = z.strictObject({
   description: text(200),
   pictureAlt: text(200),
   headlines: bySection(60),
+  menu: bySection(14).extend({ top: text(14) }),
   outfits: bySection(14),
   hint: text(60),
   recent: z.strictObject({ title: text(30), all: text(30) }),

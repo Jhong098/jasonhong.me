@@ -1,0 +1,194 @@
+/* The menu: a capsule of glass on the right edge that swells into a list of sections. This file
+   has its look, and opens it without scripts; .live is on once src/landing/menu moves it. */
+.menu {
+  --text: var(--ink);
+  --tint: 255 253 248;
+  --solid: 0.5;
+  position: fixed;
+  z-index: 5;
+  top: 50%;
+  right: 0;
+  width: 40px;
+  height: 236px;
+  color: var(--text);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transform: translateY(-50%);
+  transition: color 0.45s;
+}
+
+.menu.dark {
+  --text: var(--white);
+  --tint: 14 22 48;
+  --solid: 0.56; /* the prototype has 0.46, too light over the yellow yarn */
+}
+
+.menu .glass {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  box-sizing: border-box;
+  width: 18px;
+  height: 196px;
+  padding: 5px 0;
+  border-radius: 9px;
+  transform: translateY(-50%);
+  transform-origin: 100% 50%;
+}
+
+.menu .back {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: rgb(var(--tint) / var(--solid));
+  box-shadow: 0 10px 30px #0003, 0 2px 6px #0002;
+  backdrop-filter: blur(7px) saturate(1.7);
+  transition: background-color 0.45s;
+}
+
+/* Only where the browser can bend what is behind: src/landing/menu/lens.ts */
+.menu .back.lens {
+  backdrop-filter: url(#menu-lens) blur(5px) saturate(1.7);
+}
+
+/* The rim catches light at the top left and the bottom right */
+.menu .glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 1px #ffffff40,
+    inset 1.5px 1.5px 1px -0.5px #ffffffd9,
+    inset -1.5px -1.5px 1px -0.5px #ffffff8c,
+    inset 0 0 14px #ffffff38;
+}
+
+/* The drop of liquid that marks where you are, or where you point */
+.menu .drop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 99px;
+  background: linear-gradient(160deg, #ffffff8c, #ffffff40 45%, #ffffff66);
+  box-shadow:
+    inset 1px 1px 1px #ffffffcc,
+    inset -1px -1px 1px #ffffff66,
+    0 2px 8px #0002;
+}
+
+.menu.dark .drop {
+  background: linear-gradient(160deg, #ffffff52, #ffffff1f 45%, #ffffff3d);
+  box-shadow:
+    inset 1px 1px 1px #ffffff99,
+    inset -1px -1px 1px #ffffff40,
+    0 2px 8px #0003;
+}
+
+.menu a {
+  position: relative;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.menu a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+  border-radius: 99px;
+}
+
+.menu a[aria-current] {
+  font-weight: 700;
+}
+
+.menu span {
+  position: absolute;
+  top: 50%;
+  left: 20px;
+  margin-top: -0.5em;
+  opacity: 0;
+}
+
+/* One part of the progress bar, filled from the top */
+.menu i {
+  position: absolute;
+  top: 3px;
+  right: 6.5px;
+  bottom: 3px;
+  width: 5px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--text) 26%, transparent);
+  transform-origin: 100% 50%;
+}
+
+.menu i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--text);
+  transform: translateY(calc((var(--done, 0) - 1) * 101%));
+  transition: background-color 0.45s;
+}
+
+/* --- open. Without scripts, pointing at it or the keyboard opens it --- */
+.menu:is(.open, :not(.live):hover, :not(.live):has(:focus-visible)) {
+  width: 196px;
+  height: 290px;
+}
+
+.menu:not(.live):is(:hover, :has(:focus-visible)) .glass {
+  width: 168px;
+  height: 258px;
+  padding: 8px 0;
+  border-radius: 26px;
+}
+
+.menu:not(.live):is(:hover, :has(:focus-visible)) span {
+  opacity: 1;
+}
+
+.menu:not(.live):is(:hover, :has(:focus-visible)) i {
+  transform: translateX(-8px);
+}
+
+.menu:not(.live) :is(.glass, span) {
+  transition: 0.3s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+/* --- solid: for slow devices, and for whoever asks for less transparency or more contrast --- */
+.menu.solid {
+  --solid: 0.94;
+}
+
+.menu.solid .back {
+  backdrop-filter: none;
+}
+
+/* Safari before 18. The build removes the prefixed property it would need */
+@supports not (backdrop-filter: blur(1px)) {
+  .menu.menu {
+    --solid: 0.94;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .menu.menu {
+    --solid: 0.94;
+  }
+
+  .menu .back.back {
+    backdrop-filter: none;
+  }
+}

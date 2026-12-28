@@ -10,6 +10,14 @@ headlines: # read aloud by screen readers, not shown. Cat's is shown where 3D do
   painter: I paint and draw.
   traveller: I travel to eat and look around.
 
+# The menu on the right edge
+menu:
+  top: Top
+  engineer: Engineer
+  cat: Cat
+  painter: Painter
+  traveller: Traveller
+
 # The buttons on the first screen
 outfits:
   engineer: Engineer

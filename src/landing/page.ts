@@ -1,6 +1,6 @@
 // The HTML side of the animated page: switches the layout, shows the right text, and turns
 // scrolling and keyboard focus into positions on the timeline.
-import { JUMP_COLOURS, SECTION_START, stopTime, WALK } from './config/timeline';
+import { JUMP_COLOURS, MENU_BOUNDS, SECTION_START, stopTime, WALK } from './config/timeline';
 import { clamp } from './math';
 import type { OutfitId } from './outfits';
 import { createScroll } from './scroll';
@@ -41,6 +41,7 @@ export function createPage(canvas: HTMLCanvasElement, calm: boolean) {
   }
 
   function openHash() {
+    if (location.hash === '#top') jump(0);
     const index = panels.findIndex((panel) => `#${panel.id}` === location.hash);
     if (index >= 0) jump(SECTION_START[index as OutfitId]);
   }
@@ -49,7 +50,24 @@ export function createPage(canvas: HTMLCanvasElement, calm: boolean) {
     counts: scroll.counts,
     name: root.querySelector('h1')!.textContent.trim().replace(/\s+/g, ' '),
     jump,
+    /** How far down the page is, in screens, and where the parts of the menu start there. */
+    scrolled: () => scrollY / canvas.clientHeight,
+    menuBounds: MENU_BOUNDS.map(scroll.toScroll),
     goal: () => scroll.goalFor(scrollY / canvas.clientHeight, calm),
+    /**
+     * Goes to a part of the menu, 0 being the top. The keyboard goes along, or it would carry on
+     * in the menu.
+     */
+    openPart(index: number, byKeyboard: boolean) {
+      const panel = panels[index - 1] as HTMLElement | undefined;
+      const hash = `#${panel?.id ?? 'top'}`;
+      if (location.hash !== hash) history.pushState(null, '', hash);
+      jump(index ? SECTION_START[(index - 1) as OutfitId] : 0);
+      if (!byKeyboard) return;
+      const goal = panel ?? main;
+      goal.tabIndex = -1;
+      goal.focus({ preventScroll: true });
+    },
 
     /** Switches to the fixed layout and keeps the reader in the same section. */
     enter(signal: AbortSignal) {

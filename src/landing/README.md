@@ -45,6 +45,7 @@ Everything the owner edits is in `src/content/landing/`, as Astro content collec
 | `load.ts`, `dispose.ts` | Models and their decoder; freeing memory | `:58-60` | 5 | Here |
 | `scene/avatar.ts`, `scene/camera.ts`, `scene/lights.ts`, `scene/spring.ts` | Avatar, clips, hop, head turn; camera; light; pop-in movement | `:62-71`, `:190-207` | 5 | Here |
 | `render/compositor.ts` | Render targets and order of passes | `:77-104` | 5, 6 | Here, with `pass.ts` and `shaders.ts` |
+| `menu/`, `src/components/landing/Menu.astro`, `src/styles/landing-menu.css` | The menu on the right edge: links in the HTML, opened by CSS alone; `menu/` adds progress, springs (`spring.ts`) and the bent rim (`lens.ts`). In its own file, after the avatar is live | `nav.js`, `nav.css` | 7 | Here |
 | `hooks.ts` | For the browser tests. Built only with `PUBLIC_LANDING_HOOKS=1`, into `dist-test/` | `__at`, `__cam` | 5 | Here |
 | `render/liquid.ts`, `render/name.ts` | Liquid, name behind him | `:88-107` | 6 | Here |
 | `input.ts`, `scene/gear.ts`, `scene/hair-tuck.ts`, `scene/arm.ts` | Cursor and tried-on outfit; gear on its springs; hair under the cap; arms that reach | `:114-122`, `:136-139`, `scroll-gear.js`, `pet.js:2-11` | 6 | Here |
@@ -89,6 +90,15 @@ Everything the owner edits is in `src/content/landing/`, as Astro content collec
 - **No big text on Cat, Painter and Traveller, and no paper grain.** Their headlines and the city names are headings for screen readers only (`class="sr"`), like Engineer's, on the plain page too. The texts stay in `page.yaml`. The one exception is Cat's headline, which is shown where 3D does not run, because that section has nothing else (`.until-3d`).
 - **Cat cafe backdrop:** approved as it is in the PoC. **Seattle:** approved too, with its parallax. `seattleBackdrop: false` in `config/options.ts` removes it.
 - **Painter and Traveller backdrops:** approved. The brushstrokes that used to pass behind him are gone.
+
+## Menu
+
+- Five links in the HTML, named in `page.yaml` under `menu`. Without scripts, pointing at it or the keyboard opens it.
+- `MENU_BOUNDS` in `config/timeline.ts` says where each part starts. Its text is white where the section's text is.
+- It runs only while something moves. At the lowest quality, and for visitors who ask for less transparency or more contrast, it is solid (`.solid`).
+- Only Chromium can bend what is behind the rim. Safari and Firefox show the same menu as frosted glass.
+- After choosing with the keyboard, the focus moves to the section, so Tab carries on from there.
+- Blog, Projects, About and Resume are still in their own row (`OPTIONS.navigation`): the owner has yet to decide where they go.
 
 ## Landmarks
 
@@ -154,12 +164,13 @@ An easel unfolds, a canvas drops onto it, and we look through his eyes. The visi
 
 The PoC may change while it is ported. Before each step, compare its files with these hashes, port any difference, then update the table.
 
-Copied 2026-12-27 17:47; the easel files 19:17; the Seattle files 19:35; `avatar-scroll.html`, `avatar-scroll.js` and the other two backdrops 22:56. SHA-256, first 12 characters.
+Copied 2026-12-27 17:47; the easel files 19:17; the Seattle files 19:35; `avatar-scroll.html`, `avatar-scroll.js`, the menu and the laptop's desktop 23:54; the other two backdrops 22:56. SHA-256, first 12 characters.
 
 | PoC file | Hash | Goes to |
 |---|---|---|
-| `avatar-scroll.html` | `7cd4c2ce8d98` | layout, components, `landing.css` |
-| `avatar-scroll.js` | `a7fb9a0936ed` | split as above |
+| `avatar-scroll.html` | `215a518a64cb` | layout, components, `landing.css` |
+| `nav.js`, `nav.css` | `570bc87464cf`, `a6e61a5a139a` | `menu/`, `Menu.astro`, `landing-menu.css` |
+| `avatar-scroll.js` | `50c833837f12` | split as above |
 | `scroll-sections.js` | `3278e6d77404` | `sections/cat/yarn.ts`; the gallery is not ported |
 | `scroll-gear.js` | `b10b34b31824` | `scene/gear.ts`, `sections/traveller/gear.ts` |
 | `engineer.js` | `ab77aab0c3a0` | `jobs.yaml`, `sections/engineer/worklog.ts` |
@@ -179,6 +190,5 @@ Copied 2026-12-27 17:47; the easel files 19:17; the Seattle files 19:35; `avatar
 | `world/make/studio-layers.mjs` | `c104e0d25e50` | `scripts/atelier-layers.mjs`, which draws `images/atelier-layers.png` |
 | `world-trip.js` | `ecd2e094b425` | `backdrops/trip.ts`, which finds landmarks by stop id, not by position |
 | `world/make/trip-layers.mjs` | `619728fbfa7f` | `scripts/trip-layers.mjs`, which draws `images/trip-layers.png` |
-| `nav.js`, `nav.css` | | not ported: the menu with a progress bar. The owner has not picked a version |
 | `paint-wall.js` | `ead71df4c655` | not ported: an unapproved idea for the Painter section, off by default |
 | `world-cafe.js` | `0b02e29c1386` | `backdrops/cafe/` |

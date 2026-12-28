@@ -1,5 +1,6 @@
 // For the browser tests only. Left out of the site unless PUBLIC_LANDING_HOOKS is set.
 import { Quaternion, Vector3, type PerspectiveCamera } from 'three';
+import type { Menu } from './menu';
 import type { createPage } from './page';
 import { bytesPerPixel } from './quality';
 import type { Compositor } from './render/compositor';
@@ -14,13 +15,14 @@ interface Parts {
   compositor: Compositor;
   cursor: Frame['cursor'];
   draw(dt: number, goal: number, snap: boolean): Frame;
+  menu: Menu | null;
   page: ReturnType<typeof createPage>;
   stage: Stage;
   sections: Sections;
   time(): number;
 }
 
-export function installHooks({ avatar, camera, compositor, cursor, draw, page, sections, stage, time }: Parts) {
+export function installHooks({ avatar, camera, compositor, cursor, draw, menu, page, sections, stage, time }: Parts) {
   const turned = new Quaternion();
   const { renderer } = stage;
   const { render } = renderer;
@@ -67,6 +69,8 @@ export function installHooks({ avatar, camera, compositor, cursor, draw, page, s
     /** How solid the glass sheet is, 0 to 1. */
     glass: () => Number(compositor.overlay?.material.uniforms.uOn.value ?? 0),
     jump: page.jump,
+    /** The menu has come to rest and runs no code. */
+    menuStill: () => menu!.still,
     camera: () => [...camera.position, ...camera.getWorldDirection(new Vector3())],
     /** Degrees the head has turned from straight ahead. */
     headTurn: () => (avatar.head.getWorldQuaternion(turned).angleTo(new Quaternion()) * 180) / Math.PI,

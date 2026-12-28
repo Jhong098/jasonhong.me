@@ -29,6 +29,7 @@ export const PAGE: {
   name: string;
   recent: Record<'title' | 'all', string>;
   headlines: Record<'engineer' | 'cat' | 'painter' | 'traveller', string>;
+  menu: Record<'top' | 'engineer' | 'cat' | 'painter' | 'traveller', string>;
   outfits: Record<'engineer' | 'cat' | 'painter' | 'traveller', string>;
   links: Record<'top' | 'work' | 'contact', Link[]>;
   colouredWords: { products: string[]; tools: string[]; verbs: string[] };

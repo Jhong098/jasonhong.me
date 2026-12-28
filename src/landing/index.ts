@@ -6,8 +6,9 @@ import { createCursor, createVisitor } from './input';
 import { createLoader } from './load';
 import { approach, mix } from './math';
 import avatarUrl from './models/avatar.glb?url';
-import type { OutfitId } from './outfits';
+import { OUTFITS, type OutfitId } from './outfits';
 import { createPage } from './page';
+import { PALETTE } from './palette';
 import { createCompositor } from './render/compositor';
 import { createAvatar } from './scene/avatar';
 import { createCamera } from './scene/camera';
@@ -124,9 +125,36 @@ export async function mount(canvas: HTMLCanvasElement): Promise<'animated' | 'st
     sections.resize(viewport);
     layers.push(sections);
 
+    // The links work without it, so the page does not wait
+    const menuReady = import('./menu')
+      .then(({ createMenu }) => {
+        if (signal.aborted) return null;
+        const nav = document.querySelector<HTMLElement>('nav.menu')!;
+        const menu = createMenu(nav, {
+          bounds: page.menuBounds,
+          dark: [false, ...OUTFITS.map(({ text }) => text === PALETTE.white)],
+          go: page.openPart,
+          calm,
+          signal
+        });
+        layers.push({
+          update({ quality }) {
+            menu.update(page.scrolled());
+            nav.classList.toggle('solid', !quality.glass);
+          },
+          dispose() {}
+        });
+        return menu;
+      })
+      .catch((error) => {
+        console.error('The menu stays as plain links.', error);
+        return null;
+      });
+
     if (import.meta.env.PUBLIC_LANDING_HOOKS) {
       const { installHooks } = await import('./hooks');
-      installHooks({ avatar, camera, compositor, cursor, draw, page, stage, sections, time: () => time });
+      const menu = await menuReady;
+      installHooks({ avatar, camera, compositor, cursor, draw, menu, page, stage, sections, time: () => time });
     }
     return 'animated';
   } catch (error) {

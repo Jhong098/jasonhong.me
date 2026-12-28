@@ -89,6 +89,11 @@ export const TRIGGERS = {
   pink: 10.7
 } as const;
 
+/** Where the parts of the menu start, first screen included, and where the last one ends. */
+export const MENU_BOUNDS = [
+  0, TRIGGERS.blue, TRIGGERS.turnToCat, TRIGGERS.yellow, TRIGGERS.pink, TIMELINE_END
+] as const;
+
 /** Where paper, Engineer, Cat and Painter end, for the colour behind a jump. */
 export const JUMP_COLOURS = [0.6, 5.6, TRIGGERS.yellow, TRIGGERS.pink] as const;
 
