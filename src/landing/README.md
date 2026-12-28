@@ -28,9 +28,13 @@ More rows are added as each file arrives.
 | `config/options.ts` | One switch per undecided item | | 2 | Here |
 | `src/layouts/LandingLayout.astro`, `src/components/landing/`, `src/styles/landing.css` | The page as plain HTML | `avatar-scroll.html` | 2 | Here |
 | `config/timeline.ts`, `scroll.ts`, `story.ts` | Camera path, thresholds, scroll mapping, what is true when | `avatar-scroll.js:26-38`, `:124`, `:177-188` | 4 | Here, with `camera-path.ts` and `math.ts` |
-| `index.ts`, `stage.ts`, `quality.ts`, `input.ts` | Start, loop, size, quality levels, context loss, pointer | `:41-45`, `:110-118`, `:231` | 5 | |
-| `scene/avatar.ts`, `scene/camera.ts` | Avatar, clips, head turn; camera | `:62-71`, `:190-207` | 5 | |
-| `render/compositor.ts` | Render targets and order of passes | `:77-104` | 5, 6 | |
+| `start.ts`, `index.ts` | Decides whether to load 3D; then builds each frame, follows the cursor and runs the modules in order | `:110-118`, `:231` | 5 | Here |
+| `stage.ts`, `quality.ts`, `config/stage.ts` | Renderer, size, loop, context loss; quality levels; tuned values | `:41-45` | 5 | Here |
+| `page.ts` | The HTML side: layout switch, text on show, name, section colour, keyboard focus, section links | `:177-193` | 5 | Here |
+| `load.ts`, `dispose.ts` | Models and their decoder; freeing memory | `:58-60` | 5 | Here |
+| `scene/avatar.ts`, `scene/camera.ts`, `scene/lights.ts`, `scene/spring.ts` | Avatar, clips, hop, head turn; camera; light; pop-in movement | `:62-71`, `:190-207` | 5 | Here |
+| `render/compositor.ts` | Render targets and order of passes | `:77-104` | 5, 6 | Draws the scene; liquid, name and wipe in step 6 |
+| `hooks.ts` | For the browser tests. Built only with `PUBLIC_LANDING_HOOKS=1`, into `dist-test/` | `__at`, `__cam` | 5 | Here |
 | `render/liquid.ts`, `render/grain.ts`, `scene/gear.ts`, `scene/strokes.ts` | Liquid, name, paper grain, outfits' gear | `:72-104`, `scroll-gear.js`, `pm/grain.js` | 6 | |
 | `scene/laptop.ts`, `scene/lenses.ts`, `sections/worklog.ts`, `render/glass.ts`, `backdrops/seattle.ts` | Engineer | `:49-56`, `:148-170`, `engineer.js`, `glass.js`, `lens-code.js`, `world-city.js` | 7 | |
 | `scene/cat.ts`, `scene/petting.ts`, `backdrops/cafe.ts`, `backdrops/yarn.ts` | Cat | `cat-live.js`, `pet.js`, `world-cafe.js`, `scroll-sections.js:29-46` | 8 | |
@@ -42,6 +46,13 @@ More rows are added as each file arrives.
 - `images/avatar-wide.webp` and `avatar-tall.webp` are stills of the first animation frame from the landing camera. They hold the avatar's place until 3D is ready, so make them again if the model, light or landing camera changes.
 - `images/social.jpg` is a 1200x630 screenshot of the first screen for link previews.
 - Astro makes the AVIF and WebP sizes. `tests/e2e/landing-size.spec.ts` holds the budgets: 200 KB for the first screen, 450 KB for all trip photos on a phone.
+
+## Quality and memory
+
+- `quality.ts` has three levels. Each caps the memory of the main picture, 120 MB at most, so a large screen gets fewer pixels, not more memory. A new render target has to fit in the same cap: add it to `bytesPerPixel`.
+- The level drops when frames stay slower than 22 ms. If the lowest level is no faster, the page returns to the level it started at, because something else limits the speed (iPhones in low power mode run at 30 frames a second).
+- Later steps read the level from `Quality` to leave out costly effects.
+- Budgets in `landing-size.spec.ts`: 160 KB of script, 1.7 MB until the avatar is live, 2.1 MB for the whole page.
 
 ## Decided by the owner
 
@@ -78,7 +89,7 @@ The owner has chosen no gallery, so the section shows its headline and nothing e
 
 The PoC may change while it is ported. Before each step, compare its files with these hashes, port any difference, then update the table.
 
-Copied 2026-12-27 17:47. SHA-256, first 12 characters. Last compared: 2026-12-27, step 4, no differences since step 3. In step 3 `avatar-scroll.html`, `avatar-scroll.js` and `world-city.js` had changed: Overlap is fixed, the Painter section is blank by default with the camera staying beside him, and the dot pattern became its own constant. Nothing ported so far was affected.
+Copied 2026-12-27 17:47. SHA-256, first 12 characters. Last compared: 2026-12-27, step 5, no differences since step 3. In step 3 `avatar-scroll.html`, `avatar-scroll.js` and `world-city.js` had changed: Overlap is fixed, the Painter section is blank by default with the camera staying beside him, and the dot pattern became its own constant. Nothing ported so far was affected.
 
 | PoC file | Hash | Goes to |
 |---|---|---|

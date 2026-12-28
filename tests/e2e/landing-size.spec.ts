@@ -5,7 +5,11 @@ import { expect, test, type Page } from '@playwright/test';
 const KB = 1000;
 const FIRST_SCREEN = 200 * KB;
 const PHONE_PHOTOS = 450 * KB;
-const COMPRESSED = ['document', 'stylesheet', 'script'];
+const FIRST_SCRIPT = 160 * KB;
+const LIVE_AVATAR = 1700 * KB;
+const WHOLE_PAGE = 2100 * KB;
+/** Vercel compresses these, WebAssembly included. Images, fonts and models are sent as they are. */
+const COMPRESSED = /\.(js|css|wasm)$|^\/landing-preview$/;
 
 interface Loaded {
   path: string;
@@ -17,12 +21,14 @@ interface Loaded {
 function record(page: Page) {
   const pending: Promise<Loaded>[] = [];
   page.on('response', (response) => {
+    if (!response.url().startsWith('http')) return; // the Draco worker is made in the page
     const type = response.request().resourceType();
+    const path = new URL(response.url()).pathname;
     pending.push(
       response.body().then((body) => ({
-        path: new URL(response.url()).pathname,
+        path,
         type,
-        bytes: COMPRESSED.includes(type) ? brotliCompressSync(body).length : body.length
+        bytes: COMPRESSED.test(path) ? brotliCompressSync(body).length : body.length
       }))
     );
   });
@@ -31,6 +37,34 @@ function record(page: Page) {
 const total = (files: Loaded[]) => files.reduce((sum, { bytes }) => sum + bytes, 0);
 const list = (files: Loaded[]) => files.map(({ path, bytes }) => `${bytes} ${path}`).join('\n');
 
+test('the 3D page is within its budgets', async ({ page }, info) => {
+  const loaded = record(page);
+  await page.goto('/landing-preview');
+  await expect(page.locator('html')).toHaveClass(/animated/, { timeout: 30_000 });
+  const files = await loaded();
+  const script = files.filter(({ path }) => /\.(js|wasm)$/.test(path));
+  const js = total(files.filter(({ path }) => path.endsWith('.js')));
+  info.annotations.push(
+    { type: 'script bytes', description: String(js) },
+    { type: 'script and decoder bytes', description: String(total(script)) },
+    { type: 'bytes until the avatar is live', description: String(total(files)) }
+  );
+  expect(files.some(({ path }) => path.endsWith('.glb'))).toBe(true);
+  expect(js, list(script)).toBeLessThan(FIRST_SCRIPT);
+  expect(total(files), list(files)).toBeLessThan(LIVE_AVATAR);
+
+  for (const photo of await page.locator('.photos img').all()) {
+    await photo.evaluate((img: HTMLImageElement) => {
+      img.loading = 'eager';
+      return img.decode();
+    });
+  }
+  const all = await loaded();
+  info.annotations.push({ type: 'whole page bytes', description: String(total(all)) });
+  expect(total(all), list(all)).toBeLessThan(WHOLE_PAGE);
+});
+
+test.describe('without WebGL', () => {
 // Without WebGL the page stays as it is, so this measures what everyone gets first. JavaScript
 // stays on because browsers ignore loading="lazy" without it.
 test.beforeEach(async ({ page }) => {
@@ -70,4 +104,5 @@ test.describe('phone, scrolled to the end', () => {
     expect(photos).toHaveLength(12);
     expect(total(photos), list(photos)).toBeLessThan(PHONE_PHOTOS);
   });
+});
 });

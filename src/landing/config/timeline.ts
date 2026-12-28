@@ -50,8 +50,10 @@ export const WALK = {
   /** Scrolling counts as walking from here, just before he sets off */
   readyFrom: 10.6,
   from: 10.95,
-  /** Metres walked by the end of the page */
+  /** Metres walked by the end of the page: past every stop, and a little more */
   distance: 15.1,
+  firstStop: 0.5,
+  stopSpacing: 2.7,
   /** Metres a second at which the walk plays at its own speed */
   naturalSpeed: 1.15,
   /** How fast his pace follows the scrolling, per second */
@@ -73,40 +75,38 @@ export interface CameraKey {
   cameraY: number;
   /** Where he stands on a wide screen, 0 left to 1 right */
   x: number;
-  /** 1 follows his head */
-  headLock: number;
   /** Metres the camera has moved to his left */
   slide: number;
 }
 
 const key = (
   at: number, orbit: number, view: number, lookY: number, cameraY: number,
-  x: number, headLock: number, slide: number
-): CameraKey => ({ at, orbit, view, lookY, cameraY, x, headLock, slide });
+  x: number, slide: number
+): CameraKey => ({ at, orbit, view, lookY, cameraY, x, slide });
 
 const PAINTER_SIDE = 60;
 
 /** The camera eases from each line to the next. In Engineer, scene/camera.ts takes over. */
-//    at     orbit         view  lookY cameraY x    lock slide
+//    at     orbit         view  lookY cameraY x     slide
 export const CAMERA_PATH: readonly CameraKey[] = [
   // landing
-  key(0,     0,            0.95, 1.36, 1.42, 0.5,  0, 0),
-  key(0.3,   0,            0.95, 1.36, 1.42, 0.5,  0, 0),
+  key(0,     0,            0.95, 1.36, 1.42, 0.5,  0),
+  key(0.3,   0,            0.95, 1.36, 1.42, 0.5,  0),
   // back up while he sits down, puts his headphones on and opens the laptop
-  key(0.64,  10,           1.95, 0.74, 0.9,  0.5,  0, 0),
-  key(0.92,  16,           1.42, 0.56, 0.74, 0.5,  0, 0),
-  key(1.28,  24,           1.3,  0.5,  0.72, 0.5,  0, 0),
+  key(0.64,  10,           1.95, 0.74, 0.9,  0.5,  0),
+  key(0.92,  16,           1.42, 0.56, 0.74, 0.5,  0),
+  key(1.28,  24,           1.3,  0.5,  0.72, 0.5,  0),
   // Engineer
-  key(5.1,   24,           1.3,  0.5,  0.72, 0.5,  0, 0),
+  key(5.1,   24,           1.3,  0.5,  0.72, 0.5,  0),
   // Cat
-  key(5.2,   13,           1.5,  0.47, 0.62, 0.25, 0, 0),
-  key(5.85,  13,           1.5,  0.47, 0.62, 0.25, 0, 0),
-  key(6.65,  9,            1.5,  0.47, 0.62, 0.25, 0, 0),
+  key(5.2,   13,           1.5,  0.47, 0.62, 0.25, 0),
+  key(5.85,  13,           1.5,  0.47, 0.62, 0.25, 0),
+  key(6.65,  9,            1.5,  0.47, 0.62, 0.25, 0),
   // Painter: he stays to the right and the left side is free
-  key(7.65,  PAINTER_SIDE, 2.2,  1,    1.1,  0.5,  0, 0.9),
-  key(8,     PAINTER_SIDE, 2.2,  1,    1.1,  0.5,  0, 0.9),
-  key(10.15, PAINTER_SIDE, 2.2,  1,    1.1,  0.5,  0, 0.9),
+  key(7.65,  PAINTER_SIDE, 2.2,  1,    1.1,  0.5,  0.9),
+  key(8,     PAINTER_SIDE, 2.2,  1,    1.1,  0.5,  0.9),
+  key(10.15, PAINTER_SIDE, 2.2,  1,    1.1,  0.5,  0.9),
   // Traveller
-  key(11.25, -50,          2.4,  0.95, 0.6,  0.27, 0, 0),
-  key(13.85, -53,          2.4,  0.95, 0.6,  0.27, 0, 0)
+  key(11.25, -50,          2.4,  0.95, 0.6,  0.27, 0),
+  key(13.85, -53,          2.4,  0.95, 0.6,  0.27, 0)
 ];

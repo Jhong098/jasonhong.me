@@ -1,5 +1,5 @@
 // Contracts between the landing page modules. See README.md for who implements what.
-import type { Object3D, Scene } from 'three';
+import type { Object3D } from 'three';
 import type { OutfitId } from './outfits';
 
 /** The clips inside avatar.glb. */
@@ -70,15 +70,3 @@ export interface Layer {
 export interface SceneLayer extends Layer {
   root: Object3D;
 }
-
-/** What the compositor needs each frame. Only the compositor draws to the screen. */
-export interface Picture {
-  scene: Scene;
-  frame: Frame;
-}
-
-/**
- * Starts the animated page. Aborting the signal cleans up at any moment, including while
- * models are still loading. 'static' means the plain page was left as it was.
- */
-export type Mount = (root: HTMLElement, signal: AbortSignal) => Promise<'animated' | 'static'>;

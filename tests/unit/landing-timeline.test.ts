@@ -38,8 +38,9 @@ describe('scroll', () => {
 describe('camera path', () => {
   test('matches the prototype', () => {
     for (const [time, ...expected] of poc.cameraKeys) {
-      const { orbit, view, lookY, cameraY, x, headLock, slide } = cameraAt(time);
-      [orbit, view, lookY, cameraY, x, headLock, slide].forEach((value, i) =>
+      const { orbit, view, lookY, cameraY, x, slide } = cameraAt(time);
+      // The prototype's sixth value, a lock on his head, is 0 everywhere and was not ported.
+      [orbit, view, lookY, cameraY, x, 0, slide].forEach((value, i) =>
         expect(value, `value ${i} at ${time}`).toBeCloseTo(expected[i], 4)
       );
     }

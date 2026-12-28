@@ -15,7 +15,6 @@ export function cameraAt(time: number): CameraKey {
     lookY: mix(a.lookY, b.lookY, t),
     cameraY: mix(a.cameraY, b.cameraY, t),
     x: mix(a.x, b.x, t),
-    headLock: mix(a.headLock, b.headLock, t),
     slide: mix(a.slide, b.slide, t)
   };
 }

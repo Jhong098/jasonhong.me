@@ -31,9 +31,10 @@ export default defineConfig({
     }
   ],
   webServer: {
+    // A separate build with the test hooks in src/landing/hooks.ts; the real one has none.
     // --ignore-lock keeps Astro in the foreground. When an AI agent runs it, Astro
     // otherwise detaches the server and Playwright cannot wait for it or stop it.
-    command: `pnpm build && pnpm preview --ignore-lock --host 127.0.0.1 --port ${PORT}`,
+    command: `PUBLIC_LANDING_HOOKS=1 pnpm exec astro build --outDir dist-test && pnpm exec astro preview --outDir dist-test --ignore-lock --host 127.0.0.1 --port ${PORT}`,
     url: baseURL,
     reuseExistingServer: false,
     timeout: 120_000

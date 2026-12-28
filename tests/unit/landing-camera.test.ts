@@ -1,0 +1,38 @@
+import { Vector3 } from 'three';
+import { describe, expect, test } from 'vitest';
+import { createCamera } from '../../src/landing/scene/camera';
+import { createStory } from '../../src/landing/story';
+import type { Frame } from '../../src/landing/types';
+import poc from './fixtures/poc.json';
+
+function lookFrom(time: number, width: number, height: number) {
+  const { camera, update } = createCamera();
+  const story = createStory().advance({ time, goal: time, dt: 0, snap: true, calm: false });
+  const viewport = {
+    width, height, bufferWidth: width, bufferHeight: height, tall: width < height
+  };
+  const frame: Frame = {
+    dt: 0, now: 0, time, goal: time, snap: true, story, viewport, calm: false,
+    pointer: { x: 0, y: 0 }
+  };
+  update(frame);
+  return [...camera.position.toArray(), ...camera.getWorldDirection(new Vector3()).toArray()];
+}
+
+describe('camera', () => {
+  for (const [name, recorded, width, height] of [
+    ['wide', poc.cameraWide, 640, 360],
+    ['tall', poc.cameraTall, 185, 400]
+  ] as const) {
+    test(`follows the prototype on a ${name} screen`, () => {
+      expect(recorded.length).toBeGreaterThan(20);
+      for (const [time, ...expected] of recorded) {
+        const actual = lookFrom(time, width, height);
+        // Within a millimetre, and a twentieth of a degree
+        expected.forEach((value, i) =>
+          expect(Math.abs(actual[i] - value), `part ${i} at ${time}`).toBeLessThan(0.001)
+        );
+      }
+    });
+  }
+});

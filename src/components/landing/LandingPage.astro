@@ -24,6 +24,7 @@ interface Props {
       </nav>
     )
   }
+  <canvas class="stage" aria-hidden="true"></canvas>
   <main>
     <Hero />
     <Engineer />
@@ -41,4 +42,7 @@ interface Props {
       </footer>
     )
   }
+  <script>
+    import '@/landing/start';
+  </script>
 </LandingLayout>
