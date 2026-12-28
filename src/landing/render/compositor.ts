@@ -1,5 +1,5 @@
 // Owns the render targets and the order of passes. Nothing else draws to the screen.
-//   1. the liquid   2. the scene   3. everything together: colour, name, liquid, scene, grain
+//   1. the liquid   2. the scene   3. everything together: colour, name, liquid, scene
 import {
   Color,
   ShaderMaterial,
@@ -17,7 +17,6 @@ import { OUTFITS, type OutfitId } from '../outfits';
 import { PALETTE } from '../palette';
 import type { Quality } from '../quality';
 import type { Frame, Viewport } from '../types';
-import { createGrain, GRAIN } from './grain';
 import { createLiquid } from './liquid';
 import { createName } from './name';
 import { createPass } from './pass';
@@ -36,8 +35,6 @@ export interface Overlay {
   target: WebGLRenderTarget;
   material: ShaderMaterial;
   readonly visible: boolean;
-  /** The same uniforms as the last pass, because the paper lies over everything */
-  grain: ReturnType<typeof createGrain>['uniforms'];
   resize(viewport: Viewport): void;
   dispose(): void;
 }
@@ -50,11 +47,10 @@ const compose = (backdrops: Map<OutfitId, Backdrop>) => /* glsl */ `
   uniform vec4 uNamePlace;
   uniform float uWipe, uAspect, uTime, uLiquidOn;
   uniform vec2 uCentre;
-  uniform float uBackdropBefore, uBackdropAfter, uPaper;
+  uniform float uBackdropBefore, uBackdropAfter;
   uniform vec3 uBefore, uAfter, uNameColour;
   uniform vec3 uBack[4], uNameIn[4], uEdge[4], uShadow[4], uMiddle[4];
   ${NOISE}
-  ${GRAIN}
   ${backdrops.size ? DOTS : ''}
   ${[...backdrops.values()].map(({ shader }) => shader).join('')}
 
@@ -105,7 +101,6 @@ const compose = (backdrops: Map<OutfitId, Backdrop>) => /* glsl */ `
 
     gl_FragColor = vec4(colour * him.a + behind * (1. - him.a), 1.);
     #include <colorspace_fragment>
-    if (uPaper > .5) gl_FragColor.rgb = onPaper(gl_FragColor.rgb);
   }
 `;
 
@@ -113,11 +108,10 @@ const inks = (key: 'bg' | 'nameColor' | 'edge' | 'shadowInk' | 'midInk') => ({
   value: OUTFITS.map((outfit) => new Color(outfit[key]))
 });
 
-export function createCompositor(renderer: WebGLRenderer, nameText: string, calm: boolean) {
+export function createCompositor(renderer: WebGLRenderer, nameText: string) {
   const pass = createPass(renderer);
   const liquid = createLiquid(pass);
   const name = createName(nameText);
-  const grain = createGrain(calm);
   // 8 bits a channel in sRGB: half the memory of the prototype's 16 bits, without banding.
   let picture = new WebGLRenderTarget(4, 4, { colorSpace: SRGBColorSpace });
 
@@ -135,14 +129,12 @@ export function createCompositor(renderer: WebGLRenderer, nameText: string, calm
     uAfter: { value: new Color(PALETTE.paper) },
     uBackdropBefore: { value: NONE },
     uBackdropAfter: { value: NONE },
-    uPaper: { value: 1 },
     uNameColour: { value: new Color(PALETTE.pink) },
     uBack: inks('bg'),
     uNameIn: inks('nameColor'),
     uEdge: inks('edge'),
     uShadow: inks('shadowInk'),
-    uMiddle: inks('midInk'),
-    ...grain.uniforms
+    uMiddle: inks('midInk')
   };
   const backdrops = new Map<OutfitId, Backdrop>();
   const colours = new Map<OutfitId, Color>();
@@ -160,7 +152,6 @@ export function createCompositor(renderer: WebGLRenderer, nameText: string, calm
   let size: Viewport;
 
   return {
-    grain: grain.uniforms,
     get overlay() {
       return overlay;
     },
@@ -203,7 +194,6 @@ export function createCompositor(renderer: WebGLRenderer, nameText: string, calm
       name.resize(viewport);
       uniforms.uName.value = name.texture;
       uniforms.uAspect.value = viewport.width / viewport.height;
-      grain.resize(viewport.bufferWidth / viewport.width);
     },
 
     update(frame: Frame) {
@@ -228,7 +218,6 @@ export function createCompositor(renderer: WebGLRenderer, nameText: string, calm
       if (uniforms.uLiquidOn.value > 0) liquid.update(frame);
       uniforms.uLiquid.value = liquid.texture;
       name.update(time, viewport);
-      grain.update(dt);
     },
 
     render(scene: Scene, camera: Camera) {
@@ -239,7 +228,6 @@ export function createCompositor(renderer: WebGLRenderer, nameText: string, calm
       // The sheet's own picture takes memory only while the sheet is in view
       const covered = Boolean(overlay?.visible);
       overlay?.target.setSize(covered ? size.bufferWidth : 1, covered ? size.bufferHeight : 1);
-      uniforms.uPaper.value = Number(!covered);
       pass.draw(material, covered ? overlay!.target : null);
       if (covered) pass.draw(overlay!.material, null);
     },
@@ -247,7 +235,7 @@ export function createCompositor(renderer: WebGLRenderer, nameText: string, calm
     dispose() {
       picture.dispose();
       material.dispose();
-      for (const part of [liquid, name, grain, pass, overlay, ...backdrops.values()]) part?.dispose();
+      for (const part of [liquid, name, pass, overlay, ...backdrops.values()]) part?.dispose();
     }
   };
 }

@@ -45,7 +45,7 @@ export const create: CreateSection = async (context) => {
   const log = createWorkLog(section, page, calm);
   const monitorElement = section.querySelector<HTMLElement>('.monitor')!;
   const monitor = createMonitor(monitorElement, lid, camera);
-  const glass = plainPanels() ? null : createGlass(compositor.grain);
+  const glass = plainPanels() ? null : createGlass();
   if (glass) compositor.setOverlay(glass);
   const fingers = FINGERS.map((name) => avatar.model.getObjectByName(name)!);
   const lap = new Vector3();

@@ -17,7 +17,7 @@ const pictures = await Promise.all(
 ---
 
 <section class="panel painter" id="painter" aria-labelledby="painter-title">
-  <h2 id="painter-title">{headlines.painter}</h2>
+  <h2 class="sr" id="painter-title">{headlines.painter}</h2>
   <ul class="pictures">
     {pictures.map(({ file, name, alt, kind, wall, full }) => (
       <li data-name={name} data-wall={wall} data-full={full.src}>

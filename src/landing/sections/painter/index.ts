@@ -26,8 +26,6 @@ const EYES = [8.25, 8.6, 10.06, 10.2] as const;
 const STILL = { from: 7.4, to: 10.4 };
 /** From this share on we look through his eyes, so the canvas can be used. */
 const AT_EASEL = 0.97;
-/** On phones the headline makes room for the canvas from here. */
-const NEAR = 0.12;
 
 const button = (label: string, name = '') => {
   const made = document.createElement('button');
@@ -187,7 +185,6 @@ export const create: CreateSection = async (context) => {
       const share = coming * (1 - going);
       const near = share > 0;
       arrive(share > AT_EASEL);
-      section.classList.toggle('near', share > NEAR);
       if (time <= SHOWS.from || time >= SHOWS.to) {
         if (studio.root.visible || near) studio.leave();
         page.classList.remove('brush', 'can-open');
@@ -218,7 +215,7 @@ export const create: CreateSection = async (context) => {
       arrive(false);
       view.move = null;
       for (const made of [...closer, line, finish, choose]) made.remove();
-      section.classList.remove('has-easel', 'near', 'calm');
+      section.classList.remove('has-easel', 'calm');
       page.classList.remove('brush', 'can-open');
       viewer.dispose();
       studio.dispose();

@@ -38,9 +38,8 @@ test('he strokes the cat, then the yarn rolls down and the cat bats it away', as
   const now = await cat(page);
   expect(now.yarn).toBe('rest');
   expect(now.places.yarn.y).toBeGreaterThan(shelf.y);
-  // The yarn covers the page but cannot be clicked itself, and its headline is untouched
+  // The yarn covers the page but cannot be clicked itself
   await expect(page.locator('.yarn')).toHaveCSS('pointer-events', 'none');
-  await expect(page.locator('.panel.on h2')).toBeVisible();
 });
 
 test('the feather, the mouse and the yarn can be clicked, with a hand cursor', async ({ page }) => {

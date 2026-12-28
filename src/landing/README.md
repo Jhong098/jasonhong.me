@@ -44,7 +44,7 @@ Everything the owner edits is in `src/content/landing/`, as Astro content collec
 | `scene/avatar.ts`, `scene/camera.ts`, `scene/lights.ts`, `scene/spring.ts` | Avatar, clips, hop, head turn; camera; light; pop-in movement | `:62-71`, `:190-207` | 5 | Here |
 | `render/compositor.ts` | Render targets and order of passes | `:77-104` | 5, 6 | Here, with `pass.ts` and `shaders.ts` |
 | `hooks.ts` | For the browser tests. Built only with `PUBLIC_LANDING_HOOKS=1`, into `dist-test/` | `__at`, `__cam` | 5 | Here |
-| `render/liquid.ts`, `render/name.ts`, `render/grain.ts` | Liquid, name behind him, paper grain | `:88-107`, `pm/grain.js` | 6 | Here |
+| `render/liquid.ts`, `render/name.ts` | Liquid, name behind him | `:88-107` | 6 | Here |
 | `input.ts`, `scene/gear.ts`, `scene/hair-tuck.ts`, `scene/arm.ts`, `scene/strokes.ts` | Cursor and tried-on outfit; gear on its springs; hair under the cap; arms that reach; brushstrokes between sections | `:114-122`, `:136-139`, `scroll-gear.js`, `pet.js:2-11`, `:72-76` | 6 | Here |
 | `sections/index.ts` | Loads the sections one by one, each in its own file, once the avatar is live | | 7 | Here |
 | `sections/engineer/` | `laptop.ts`, `opening.ts` (headphones on, lid open and shut), `worklog.ts`, `letters.ts`, `monitor.ts` (puts the HTML on the laptop's screen), `reflection.ts` (code in his glasses) | `:49-56`, `:148-170`, `engineer.js`, `lens-code.js` | 7 | Here |
@@ -81,6 +81,7 @@ Everything the owner edits is in `src/content/landing/`, as Astro content collec
 ## Decided by the owner
 
 - **Outfit change: Overlap.** The new gear starts to appear while the old gear leaves. There is no other version and no switch.
+- **No big text on Cat, Painter and Traveller, and no paper grain.** Their headlines and the city names are headings for screen readers only (`class="sr"`), like Engineer's, on the plain page too. The texts stay in `page.yaml`.
 - **Cat cafe backdrop:** approved as it is in the PoC. **Seattle:** approved too, with its parallax. `seattleBackdrop: false` in `config/options.ts` removes it.
 
 ## Painter's easel
@@ -114,11 +115,11 @@ An easel unfolds, a canvas drops onto it, and we look through his eyes. The visi
 
 The PoC may change while it is ported. Before each step, compare its files with these hashes, port any difference, then update the table.
 
-Copied 2026-12-27 17:47; the easel files 19:17; the Seattle files 19:35. SHA-256, first 12 characters.
+Copied 2026-12-27 17:47; the easel files 19:17; the Seattle files 19:35; `avatar-scroll.html` 22:32. SHA-256, first 12 characters.
 
 | PoC file | Hash | Goes to |
 |---|---|---|
-| `avatar-scroll.html` | `31828baf5d74` | layout, components, `landing.css` |
+| `avatar-scroll.html` | `f80dadc972be` | layout, components, `landing.css` |
 | `avatar-scroll.js` | `39efb2afb389` | split as above |
 | `scroll-sections.js` | `3278e6d77404` | `sections/cat/yarn.ts`; the gallery is not ported |
 | `scroll-gear.js` | `b10b34b31824` | `scene/gear.ts` |
@@ -134,7 +135,8 @@ Copied 2026-12-27 17:47; the easel files 19:17; the Seattle files 19:35. SHA-256
 | `viewer.js` | `b7a602e661e3` | `sections/painter/viewer.ts` |
 | `world-city.js` | `42a2acf2b72c` | `backdrops/seattle.ts` |
 | `world/make/city-layers.mjs` | `e9aa9064817b` | `scripts/seattle-layers.mjs`, which draws `images/seattle-layers.png` |
-| `world-trip.js`, `world/trip-layers.png` | | not ported: **pending approval.** The new Traveller background. Until then the background is plain pink; it becomes one backdrop added with `addBackdrop` |
-| `avatar-scroll.js`, `7d4f0771fd0c` | | not ported: **pending approval.** Uses the new Traveller background, and the paint strokes end before the pink |
+| `world-studio.js` | | **approved, coming next.** The new Painter background |
+| `world-trip.js`, `world/trip-layers.png` | | **approved, coming next.** The new Traveller background. Until then the background is plain pink; it becomes one backdrop added with `addBackdrop` |
+| `avatar-scroll.js`, `721aa8f2b630` | | **approved, coming next.** Uses the two new backgrounds, and the paint strokes end before the pink |
 | `paint-wall.js` | `ead71df4c655` | not ported: an unapproved idea for the Painter section, off by default |
 | `world-cafe.js` | `0b02e29c1386` | `backdrops/cafe/` |

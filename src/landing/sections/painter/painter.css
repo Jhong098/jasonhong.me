@@ -87,21 +87,9 @@
     left: 4.4vw;
     width: 22vw;
   }
-
-  .animated .has-easel.painter h2 {
-    font-size: clamp(24px, min(4.6vw, 8vh), 80px);
-  }
 }
 
 @media (max-aspect-ratio: 1/1) {
-  .has-easel h2 {
-    transition: opacity 0.3s;
-  }
-
-  .has-easel.near h2 {
-    opacity: 0;
-  }
-
   .has-easel .finish {
     position: absolute;
     right: 0;

@@ -8,7 +8,7 @@ const stops = await getStops();
 ---
 
 <section class="panel traveller" id="traveller" aria-labelledby="traveller-title">
-  <h2 id="traveller-title">{headlines.traveller}</h2>
+  <h2 class="sr" id="traveller-title">{headlines.traveller}</h2>
   <!-- Uneven ink for the stamps -->
   <svg class="sr" width="0" height="0" aria-hidden="true">
     <filter id="stamp-ink" x="-10%" y="-10%" width="120%" height="120%">
@@ -23,7 +23,7 @@ const stops = await getStops();
     {
       stops.map((stop) => (
         <li>
-          <h3>{stop.city}</h3>
+          <h3 class="sr">{stop.city}</h3>
           <div class="photos">
             {stop.photos.map(({ file, alt }) => (
               <Picture

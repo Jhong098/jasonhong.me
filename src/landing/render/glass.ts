@@ -10,7 +10,6 @@ import {
   Vector4,
   WebGLRenderTarget
 } from 'three';
-import { GRAIN } from './grain';
 import type { Overlay } from './compositor';
 import { FULL_SCREEN } from './shaders';
 
@@ -27,7 +26,6 @@ const DRAW = /* glsl */ `
   uniform mat3 uToScreen, uFromScreen; // so a tilted sheet bends in its own plane
   uniform float uOn, uPixels, uEdge, uCover;
   uniform vec3 uTint;
-  ${GRAIN}
   float box(vec2 p, vec4 b, float r) { // below zero inside, in CSS pixels
     vec2 h = b.zw * .5, q = abs(p - b.xy - h) - h + r;
     return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r;
@@ -90,7 +88,6 @@ const DRAW = /* glsl */ `
     }
     gl_FragColor = vec4(c, 1.);
     #include <colorspace_fragment>
-    gl_FragColor.rgb = onPaper(gl_FragColor.rgb);
   }
 `;
 
@@ -101,7 +98,7 @@ export interface Box {
   height: number;
 }
 
-export function createGlass(grain: Overlay['grain']) {
+export function createGlass() {
   const target = new WebGLRenderTarget(4, 4, {
     colorSpace: SRGBColorSpace,
     minFilter: LinearMipmapLinearFilter,
@@ -122,8 +119,7 @@ export function createGlass(grain: Overlay['grain']) {
     uCover: { value: TINT.wide },
     uTint: { value: new Color('#15298C') },
     uLight: { value: new Vector2(-0.6, -0.8) },
-    uPixels: { value: 1 },
-    ...grain
+    uPixels: { value: 1 }
   };
   const material = new ShaderMaterial({
     uniforms,
@@ -135,7 +131,6 @@ export function createGlass(grain: Overlay['grain']) {
   return {
     target,
     material,
-    grain,
     get visible() {
       return uniforms.uOn.value > 0.004;
     },

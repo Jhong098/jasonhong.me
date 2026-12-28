@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { JOBS, PAGE as TEXT } from '../content';
+import { JOBS, PAGE as TEXT, STOPS } from '../content';
 import { animated, at, frames, headTurn, open, PAGE, STARTS } from './hooks';
 
 test.describe('animated page', () => {
@@ -38,12 +38,24 @@ test.describe('animated page', () => {
     await expect(page.locator('.panel.on')).toHaveCount(0);
   });
 
+  test('the paper is one flat colour, without grain', async ({ page }) => {
+    await open(page);
+    const colours = await page.evaluate(async (data) => {
+      const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+      const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!;
+      context.drawImage(image, 0, 0);
+      const { data: pixels } = context.getImageData(0, 0, image.width, image.height);
+      return new Set(new Uint32Array(pixels.buffer)).size;
+    }, (await page.screenshot({ clip: { x: 10, y: 500, width: 80, height: 80 } })).toString('base64'));
+    expect(colours).toBe(1);
+  });
+
   test('someone already reading keeps their place when it starts', async ({ page }) => {
     let release = () => {};
     const held = new Promise<void>((resolve) => (release = resolve));
     await page.route('**/*.glb', (route) => held.then(() => route.continue()));
     await page.goto(`${PAGE}#painter`);
-    await expect(page.getByRole('heading', { name: TEXT.headlines.painter })).toBeInViewport();
+    await expect(page.getByRole('region', { name: TEXT.headlines.painter })).toBeInViewport();
     release();
     await animated(page);
     await expect(page.locator('.panel.on h2')).toHaveText(TEXT.headlines.painter);
@@ -106,18 +118,18 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 
   test.describe(`${viewport.width}px wide`, () => {
     test.use({ viewport });
 
-    test('every passport page fits and leaves the headline free', async ({ page }) => {
+    test('every passport page fits and names its city', async ({ page }) => {
       await open(page);
       const count = await page.locator('.stops > li').count();
       for (const i of Array.from({ length: count }, (_, i) => i)) {
         await page.locator('.traveller a').nth(i).focus();
         const card = page.locator('.stops > li').nth(i);
         await expect(card).toHaveCSS('opacity', '1', STARTS);
-        const [a, b] = [(await card.boundingBox())!, (await page.locator('.traveller h2').boundingBox())!];
-        const apart = a.y >= b.y + b.height || b.y >= a.y + a.height;
-        expect(apart, `page ${i}`).toBe(true);
-        expect(a.y).toBeGreaterThanOrEqual(0);
-        expect(a.y + a.height).toBeLessThanOrEqual(viewport.height);
+        const { y, height } = (await card.boundingBox())!;
+        expect(y, `page ${i}`).toBeGreaterThanOrEqual(0);
+        expect(y + height, `page ${i}`).toBeLessThanOrEqual(viewport.height);
+        // The city's heading is for screen readers, so the button or the stamp has to show it
+        await expect(card.locator('a:visible, .stamp:visible').first()).toContainText(STOPS[i].city, { ignoreCase: true });
       }
     });
   });
@@ -129,7 +141,7 @@ test.describe('falls back to the plain page', () => {
     await at(page, 6.25);
     await page.evaluate(() => window.__landing.loseContext());
     await expect(page.locator('html')).not.toHaveClass(/animated/);
-    await expect(page.getByRole('heading', { name: TEXT.headlines.cat })).toBeInViewport();
+    await expect(page.getByRole('region', { name: TEXT.headlines.cat })).toBeInViewport();
     await expect(page.locator('canvas.stage')).toBeHidden();
     const stopped = await page.evaluate(() => window.__landing.frames());
     await page.waitForTimeout(500);

@@ -52,7 +52,7 @@ export async function mount(canvas: HTMLCanvasElement): Promise<'animated' | 'st
     const gear = createGear(avatar);
     const strokes = createStrokes();
     scene.add(strokes.root);
-    const compositor = createCompositor(stage.renderer, page.name, calm);
+    const compositor = createCompositor(stage.renderer, page.name);
     const story = createStory(page.counts.stops);
     const layers: Layer[] = [avatar, gear, strokes];
     signal.addEventListener('abort', () => {

@@ -33,6 +33,17 @@ test.describe('without JavaScript', () => {
     }
   });
 
+  test('sections and cities are headings for screen readers only', async ({ page }) => {
+    await page.goto(PAGE);
+    const names = [...Object.values(TEXT.headlines), ...STOPS.map(({ city }) => city)];
+    for (const name of names) {
+      const heading = page.getByRole('heading', { name, exact: true }); // found in the accessibility tree
+      await expect(heading).toHaveCount(1);
+      await expect(heading).toHaveCSS('clip-path', 'inset(50%)');
+      expect((await heading.boundingBox())!.height).toBeLessThanOrEqual(1);
+    }
+  });
+
   test('every trip link opens a post at a heading that exists', async ({ page }) => {
     await page.goto(PAGE);
     const links = await page
