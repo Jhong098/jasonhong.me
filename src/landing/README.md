@@ -14,6 +14,7 @@ The page is built at `/landing-preview` until the owner approves it. The prototy
 | A stop on the trip | `content/trips.ts`; new Chinese or Japanese characters also go in `NATIVE_NAMES` in `astro.config.mjs` |
 | A trip photo | the file in `images/trips/`, and `content/trip-photos.ts` |
 | The top row or closing links | `content/links.ts` |
+| When something happens, or the camera path | `config/timeline.ts`. `tests/unit/fixtures/poc.json` holds the PoC's values, so update the affected test on purpose |
 | Something undecided on or off | `config/options.ts` |
 
 More rows are added as each file arrives.
@@ -26,7 +27,7 @@ More rows are added as each file arrives.
 | `content/` | Jobs, trips, links: text, alt text and images. No 3D | `engineer.js:2-9`, `passport.js:3` | 2, 3 | Here |
 | `config/options.ts` | One switch per undecided item | | 2 | Here |
 | `src/layouts/LandingLayout.astro`, `src/components/landing/`, `src/styles/landing.css` | The page as plain HTML | `avatar-scroll.html` | 2 | Here |
-| `config/timeline.ts`, `scroll.ts`, `story.ts` | Camera path, thresholds, scroll mapping, what is true when | `avatar-scroll.js:26-38`, `:124`, `:177-188` | 4 | |
+| `config/timeline.ts`, `scroll.ts`, `story.ts` | Camera path, thresholds, scroll mapping, what is true when | `avatar-scroll.js:26-38`, `:124`, `:177-188` | 4 | Here, with `camera-path.ts` and `math.ts` |
 | `index.ts`, `stage.ts`, `quality.ts`, `input.ts` | Start, loop, size, quality levels, context loss, pointer | `:41-45`, `:110-118`, `:231` | 5 | |
 | `scene/avatar.ts`, `scene/camera.ts` | Avatar, clips, head turn; camera | `:62-71`, `:190-207` | 5 | |
 | `render/compositor.ts` | Render targets and order of passes | `:77-104` | 5, 6 | |
@@ -77,7 +78,7 @@ The owner has chosen no gallery, so the section shows its headline and nothing e
 
 The PoC may change while it is ported. Before each step, compare its files with these hashes, port any difference, then update the table.
 
-Copied 2026-12-27 17:47. SHA-256, first 12 characters. Last compared: 2026-12-27, step 3. `avatar-scroll.html`, `avatar-scroll.js` and `world-city.js` had changed: Overlap is fixed, the Painter section is blank by default with the camera staying beside him, and the dot pattern became its own constant. Nothing ported so far was affected.
+Copied 2026-12-27 17:47. SHA-256, first 12 characters. Last compared: 2026-12-27, step 4, no differences since step 3. In step 3 `avatar-scroll.html`, `avatar-scroll.js` and `world-city.js` had changed: Overlap is fixed, the Painter section is blank by default with the camera staying beside him, and the dot pattern became its own constant. Nothing ported so far was affected.
 
 | PoC file | Hash | Goes to |
 |---|---|---|

@@ -22,8 +22,8 @@ export interface Viewport {
  */
 export interface StoryState {
   pose: Pose;
-  /** Outfit the scroll asks for; null is the landing page, where the visitor chooses */
-  outfit: OutfitId | null;
+  /** 'visitor': the landing page, where a click chooses. 'none': no gear on */
+  outfit: OutfitId | 'visitor' | 'none';
   /** Section colour; null is paper */
   backdrop: OutfitId | null;
   /** Panel of text on show; null between sections */
@@ -32,6 +32,10 @@ export interface StoryState {
   hero: boolean;
   /** He has put the laptop down and turned to the cat */
   away: boolean;
+  /** Metres walked past the landmarks */
+  walked: number;
+  /** Speed of the walk; below zero he walks backwards */
+  pace: number;
 }
 
 /** Everything a module may know about the current frame. Built once per frame by index.ts. */
