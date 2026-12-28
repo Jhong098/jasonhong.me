@@ -26,7 +26,7 @@ import { FULL_SCREEN, NOISE } from './shaders';
 /** The liquid stays on the first screen. */
 const LIQUID_LEAVES = { from: 0.3, to: 0.62 };
 /** The new section colour spreads from behind him, faster the further it is. */
-const WIPE = { speed: 1.3, growth: 2, done: 9 };
+const WIPE = { speed: 1.3, growth: 2, covers: 3, done: 9 };
 
 /** A sheet over the finished picture. It reads the picture from `target`. */
 export interface Overlay {
@@ -150,6 +150,7 @@ export function createCompositor(renderer: WebGLRenderer, calm: boolean) {
       depthTest: false
     });
   let material = build();
+  let building: Promise<void> = Promise.resolve();
   let overlay: Overlay | undefined;
   let backdrop: OutfitId | null = null;
   let size: Viewport;
@@ -161,15 +162,22 @@ export function createCompositor(renderer: WebGLRenderer, calm: boolean) {
     },
 
     /** Draws a world behind a section. Resolves once the graphics card has it ready. */
-    async addBackdrop(section: OutfitId, added: Backdrop) {
+    addBackdrop(section: OutfitId, added: Backdrop) {
       backdrops.set(section, added);
       Object.assign(uniforms, added.uniforms);
       added.resize(size);
-      const next = build();
-      await pass.compile(next);
-      material.dispose();
-      material = next;
+      // One after another, or an older shader could replace a newer one
+      building = building.then(async () => {
+        const next = build();
+        await pass.compile(next);
+        material.dispose();
+        material = next;
+      });
+      return building;
     },
+    /** This section's backdrop is still being covered by the next colour. */
+    leaving: (section: OutfitId) =>
+      uniforms.uBackdropBefore.value === section && uniforms.uWipe.value < WIPE.covers,
     setOverlay(added: Overlay) {
       overlay = added;
       overlay.resize(size);

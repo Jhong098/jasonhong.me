@@ -33,6 +33,8 @@ export interface StoryState {
   hero: boolean;
   /** He has put the laptop down and turned to the cat */
   away: boolean;
+  /** The cat sits beside him. On the first screen the visitor's choice decides instead */
+  cat: boolean;
   /** Metres walked past the landmarks */
   walked: number;
   /** Speed of the walk; below zero he walks backwards */

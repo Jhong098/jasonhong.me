@@ -39,6 +39,8 @@ const LOOK = { yaw: 0.6, orbit: 0.7, maxYaw: 0.85, pitch: 0.42, up: -0.28, down:
 const LOOK_AT_CAT = { yaw: 0.52, pitch: 0.42 };
 /** While we look through his eyes his head is taken away, or it would block the view. */
 const HEAD_HIDDEN = { from: 5.17, to: 5.69 };
+/** After this he looks at the cat only while the yarn is there. */
+const WATCHES_CAT_UNTIL = 5.9;
 const BRUSH_DELAY = 0.25;
 /** Bones that sections move after the clip: arms, and fingers for typing and for the suitcase. */
 const MOVED_BY_SECTIONS = /^(Left|Right)(Arm|ForeArm|Hand|(Index|Middle|Ring|Pinky|Thumb)\d)$/;
@@ -173,10 +175,11 @@ export function createAvatar({ scene: model, animations }: GLTF) {
   }
 
   function look({ dt, now, time, snap, calm, pointer, story, viewport }: Frame) {
-    const rate = (r: number) => (snap ? 1 : approach(r, dt));
+    const rate = (r: number) => (snap || calm ? 1 : approach(r, dt));
     turnAmount = mix(turnAmount, pose === 'paint' ? 0.35 : 1, rate(5));
-    const watching = story.away && time < PANELS[1].to;
-    catLook = mix(catLook, watching ? 1 : 0, rate(5));
+    const turning = story.away && time < WATCHES_CAT_UNTIL;
+    const watching = story.away && time < PANELS[1].to ? (avatar.watching ?? 1) : 0;
+    catLook = mix(catLook, turning ? 1 : watching, rate(5));
 
     // Half the orbit on phones, like the camera
     const orbit = cameraAt(time).orbit * (viewport.tall ? 0.5 : 1) * RADIANS;
@@ -197,8 +200,10 @@ export function createAvatar({ scene: model, animations }: GLTF) {
     head.scale.setScalar(hidden ? 0.001 : 1);
   }
 
-  return {
+  const avatar = {
     root,
+    /** 0 to 1: how much he looks at the cat. Set by the Cat section once it has loaded */
+    watching: null as number | null,
     /** How far his head is turned, in radians. */
     look: looking,
     /** Speed of the sitting clip, whose hands move over the keys. */
@@ -228,7 +233,7 @@ export function createAvatar({ scene: model, animations }: GLTF) {
       bone.add(socket);
       return holder;
     },
-    update(frame) {
+    update(frame: Frame) {
       const { dt, snap, calm, story } = frame;
       if (story.pose !== pose) {
         hopping = low(pose) !== low(story.pose) && !snap;
@@ -265,6 +270,7 @@ export function createAvatar({ scene: model, animations }: GLTF) {
       disposeTree(root);
     }
   } satisfies SceneLayer & Record<string, unknown>;
+  return avatar;
 }
 
 export type Avatar = ReturnType<typeof createAvatar>;

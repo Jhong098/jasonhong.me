@@ -57,6 +57,8 @@ test.describe('work log', () => {
         const start = performance.now();
         while (performance.now() - start < 2500) {
           await new Promise(requestAnimationFrame);
+          // During a cut the picture is hidden and stands still
+          if (opacity('.stage') < 1) continue;
           const text = opacity('.engineer') * opacity('.monitor');
           const glass = window.__landing.glass();
           if (text > 0.05) seen++;
@@ -88,7 +90,8 @@ test.describe('work log', () => {
     await page.goto(PAGE);
     await animated(page);
     await failed;
-    await page.waitForFunction(() => window.__landing?.loaded(), null, STARTS);
+    await page.waitForFunction(() => window.__landing, null, STARTS);
+    await page.evaluate(() => window.__landing.loadAll());
     await at(page, 3);
     await expect(page.locator('.engineer .jobs')).toContainText('Building finance systems');
     await expect(page.locator('.engineer .jobs')).toBeInViewport();
@@ -166,8 +169,10 @@ for (const [name, viewport] of [
   ['desktop', { width: 1280, height: 720 }]
 ] as const) {
   test(`every tab, role and year fits on a ${name}`, async ({ page }) => {
+    test.slow();
     await page.setViewportSize(viewport);
     await open(page);
+    await page.evaluate(() => window.__landing.pinQuality('low'));
     const cut = () =>
       page.evaluate(() => {
         const bad: string[] = [];
@@ -189,7 +194,7 @@ for (const [name, viewport] of [
     for (const time of [2.02, 2.87, 3.24, 3.6, 4, 4.37, 4.8]) {
       await at(page, time);
       await at(page, time); // the second draw lays out what the first one changed
-      await expect.poll(cut, { message: `at ${time}` }).toEqual([]); // the list slides to its place
+      await expect.poll(cut, { message: `at ${time}`, ...STARTS }).toEqual([]); // the list slides to its place
     }
   });
 }

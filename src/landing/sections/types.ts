@@ -22,4 +22,9 @@ export interface SectionContext {
 }
 
 /** Each section's module exports `create`. Its `update` runs after the avatar and the camera. */
-export type CreateSection = (context: SectionContext) => Promise<SceneLayer>;
+export type CreateSection = (context: SectionContext) => Promise<SectionLayer>;
+
+export interface SectionLayer extends SceneLayer {
+  /** What is going on inside, for the browser tests */
+  inspect?(): Record<string, unknown>;
+}

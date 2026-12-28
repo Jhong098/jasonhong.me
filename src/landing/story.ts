@@ -65,6 +65,8 @@ export function createStory() {
       const travelGear = past('travelGear');
       const [blue, yellow, pink] = [past('blue'), past('yellow'), past('pink')];
 
+      const [catHere, catGone] = [past('catComes'), past('catLeaves')];
+
       const panel = PANELS.findIndex(({ from, to }) => time > from && time < to);
       return {
         pose: travelling
@@ -77,6 +79,7 @@ export function createStory() {
         panel: panel < 0 ? null : (panel as OutfitId),
         hero: time <= TRIGGERS.leaveHero,
         away,
+        cat: catHere && !catGone,
         walked,
         pace
       };

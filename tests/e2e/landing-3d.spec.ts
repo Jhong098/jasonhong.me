@@ -49,11 +49,13 @@ test.describe('animated page', () => {
   });
 
   test('his head does not spin while the page rests', async ({ page }) => {
+    test.slow();
     await open(page);
     await page.mouse.move(1000, 300); // turned a little, so any adding up shows
     for (const time of [0, 3, 6.25, 8, 12.4]) {
       await at(page, time);
-      await frames(page, 2);
+      // In Cat he first turns to the yarn; let that finish
+      await page.evaluate(() => window.__landing.play(6));
       const before = await headTurn(page);
       await frames(page, 16);
       expect(Math.abs((await headTurn(page)) - before), `at ${time}`).toBeLessThan(6);

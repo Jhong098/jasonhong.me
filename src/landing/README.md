@@ -40,7 +40,8 @@ More rows are added as each file arrives.
 | `sections/index.ts` | Loads the sections one by one, each in its own file, once the avatar is live | | 7 | Here |
 | `sections/engineer/` | `laptop.ts`, `opening.ts` (headphones on, lid open and shut), `worklog.ts`, `letters.ts`, `monitor.ts` (puts the HTML on the laptop's screen), `reflection.ts` (code in his glasses) | `:49-56`, `:148-170`, `engineer.js`, `lens-code.js` | 7 | Here |
 | `render/glass.ts`, `backdrops/pixels.ts`, `backdrops/seattle.ts` | Glass behind the work log; the pixel style of all backdrops; Seattle | `glass.js`, `world-city.js` | 7 | Here |
-| `scene/cat.ts`, `scene/petting.ts`, `backdrops/cafe.ts`, `backdrops/yarn.ts` | Cat | `cat-live.js`, `pet.js`, `world-cafe.js`, `scroll-sections.js:29-46` | 8 | |
+| `sections/cat/` | `puppet.ts` (moves the cat's bones), `petting.ts`, `yarn.ts`. Loads once the visitor moves, clicks or scrolls | `cat-live.js`, `pet.js:12-24`, `scroll-sections.js:29-46` | 8 | Here |
+| `backdrops/cafe/` | The room: `room.ts` (drawings), `toys.ts` (feather and mouse), `pen.ts`, `index.ts` (places them in 3D) | `world-cafe.js` | 8 | Here |
 | | Painter: beret and brush. No gallery, see below | `avatar-scroll.js` | 9 | |
 | `sections/passport.ts`, `sections/diary.ts`, `scene/trolley.ts`, `backdrops/landmarks.ts` | Traveller, loaded late | `passport.js`, `diary.js`, `trolley.js` | 10 | |
 
@@ -49,6 +50,7 @@ More rows are added as each file arrives.
 | File | Triangles | From the PoC |
 |---|---|---|
 | `models/avatar.glb` | 62,080 | Copied |
+| `models/cat.glb` | 15,827 | Copied from `cat-rig.glb` |
 | `models/headphones.glb` | 9,999 | Reduced in Blender from 39,904 (collapse, sharp edges at 38 degrees) |
 
 `scene/hair-tuck.ts` repeats the cap's inner shape in the shader. If `travel.py` makes a new cap, copy the numbers it prints there and into `tests/unit/landing-hair.test.ts`.
@@ -101,23 +103,23 @@ The owner has chosen no gallery, so the section shows its headline and nothing e
 
 The PoC may change while it is ported. Before each step, compare its files with these hashes, port any difference, then update the table.
 
-Copied 2026-12-27 17:47. SHA-256, first 12 characters. Last compared: 2026-12-27, step 7, no differences since step 3. In step 3 `avatar-scroll.html`, `avatar-scroll.js` and `world-city.js` had changed: Overlap is fixed, the Painter section is blank by default with the camera staying beside him, and the dot pattern became its own constant. Nothing ported so far was affected.
+Copied 2026-12-27 17:47. SHA-256, first 12 characters. Last compared: 2026-12-27, step 8. Since then `avatar-scroll.html`, `avatar-scroll.js` and `pet.js` have changed and `studio.js` (`586f321c1804`) is new, all for an easel in the Painter section that the owner has not approved, so none of it is ported. It also makes the section scroll slower and moves its still for reduced motion to 9.4. In step 3 `avatar-scroll.html`, `avatar-scroll.js` and `world-city.js` had changed: Overlap is fixed, the Painter section is blank by default with the camera staying beside him, and the dot pattern became its own constant. Nothing ported so far was affected.
 
 | PoC file | Hash | Goes to |
 |---|---|---|
 | `avatar-scroll.html` | `9c495c6db2cd` | layout, components, `landing.css` |
 | `avatar-scroll.js` | `931a8f84cc0f` | split as above |
-| `scroll-sections.js` | `3278e6d77404` | `backdrops/yarn.ts`; the gallery is not ported |
+| `scroll-sections.js` | `3278e6d77404` | `sections/cat/yarn.ts`; the gallery is not ported |
 | `scroll-gear.js` | `b10b34b31824` | `scene/gear.ts` |
 | `engineer.js` | `ab77aab0c3a0` | `content/jobs.ts`, `sections/engineer/worklog.ts` |
 | `glass.js` | `7c41a834425b` | `render/glass.ts` |
 | `lens-code.js` | `6f8d6e227cc3` | `sections/engineer/reflection.ts` |
-| `cat-live.js` | `1e314236ad56` | `scene/cat.ts` |
-| `pet.js` | `58d835735b7d` | `scene/petting.ts` |
+| `cat-live.js` | `1e314236ad56` | `sections/cat/puppet.ts` |
+| `pet.js` | `58d835735b7d` | `scene/arm.ts`, `sections/cat/petting.ts` |
 | `trolley.js` | `e6f6bd7b8dae` | `scene/trolley.ts` |
 | `passport.js` | `33cf5756fd86` | `content/trips.ts`, `sections/passport.ts`, `backdrops/landmarks.ts` |
 | `diary.js` | `8db562e3bcab` | `sections/diary.ts` |
 | `viewer.js` | `b7a602e661e3` | not ported unless something other than a gallery needs it |
 | `world-city.js` | `09f347ee2a04` | `backdrops/seattle.ts` |
 | `paint-wall.js` | `ead71df4c655` | not ported: an unapproved idea for the Painter section, off by default |
-| `world-cafe.js` | `0b02e29c1386` | `backdrops/cafe.ts` |
+| `world-cafe.js` | `0b02e29c1386` | `backdrops/cafe/` |

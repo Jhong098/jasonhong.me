@@ -42,6 +42,7 @@ test('a click changes the outfit, a drag does not, and the buttons choose one', 
 });
 
 test('the liquid follows the cursor in the colour of the outfit, and nowhere else', async ({ page }) => {
+  test.slow(); // reads the picture back five times
   await open(page);
   await page.evaluate(() => window.__landing.pinQuality('low'));
   const [blue, yellow] = [[30, 60, 170], [255, 203, 61]] as [number, number, number][];

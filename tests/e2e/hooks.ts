@@ -18,7 +18,8 @@ export const animated = (page: Page) =>
 export async function open(page: Page, address = PAGE) {
   await page.goto(address);
   await animated(page);
-  await page.waitForFunction(() => window.__landing?.loaded(), null, STARTS);
+  await page.waitForFunction(() => window.__landing, null, STARTS);
+  await page.evaluate(() => window.__landing.loadAll());
 }
 
 export const at = (page: Page, time: number) =>

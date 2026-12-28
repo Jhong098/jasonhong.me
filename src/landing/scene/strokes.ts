@@ -1,10 +1,10 @@
 // Brushstrokes at different depths. They show between Painter and Traveller, where they slide past
 // each other as the camera swings round.
 import { CanvasTexture, Group, Sprite, SpriteMaterial } from 'three';
+import { STROKES_SHOW } from '../config/timeline';
 import { ease, RADIANS } from '../math';
 import type { Frame, SceneLayer } from '../types';
 
-const SHOWS = { from: 10.2, full: 10.7, fades: 11, gone: 11.6 };
 const PATTERNS = 3;
 
 /** Angle round him in degrees (0 is behind him, seen from the start), distance, height, width, tilt. */
@@ -65,7 +65,7 @@ export function createStrokes(): SceneLayer {
   return {
     root,
     update({ time }: Frame) {
-      const amount = ease(time, SHOWS.from, SHOWS.full) * (1 - ease(time, SHOWS.fades, SHOWS.gone));
+      const amount = ease(time, STROKES_SHOW.from, STROKES_SHOW.full) * (1 - ease(time, STROKES_SHOW.fades, STROKES_SHOW.gone));
       root.visible = amount > 0.01;
       for (const { material, opacity } of sprites) material.opacity = amount * opacity;
     },

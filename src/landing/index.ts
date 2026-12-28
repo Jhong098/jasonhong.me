@@ -14,7 +14,7 @@ import { createCamera } from './scene/camera';
 import { createGear } from './scene/gear';
 import { addLights } from './scene/lights';
 import { createStrokes } from './scene/strokes';
-import { addSections } from './sections';
+import { createSections } from './sections';
 import { createStage } from './stage';
 import { createStory } from './story';
 import type { Frame, Layer, StoryState, Viewport } from './types';
@@ -123,14 +123,13 @@ export async function mount(canvas: HTMLCanvasElement): Promise<'animated' | 'st
     const { camera } = view;
     const { renderer } = stage;
     const context = { avatar, gear, scene, camera, renderer, compositor, page, calm, signal, load };
-    const ready = addSections(context, (layer) => {
-      layers.push(layer);
-      layer.resize?.(viewport);
-    });
+    const sections = createSections(context);
+    sections.resize(viewport);
+    layers.push(sections);
 
     if (import.meta.env.PUBLIC_LANDING_HOOKS) {
       const { installHooks } = await import('./hooks');
-      installHooks({ avatar, camera, compositor, cursor, draw, page, stage, ready, time: () => time });
+      installHooks({ avatar, camera, compositor, cursor, draw, page, stage, sections, time: () => time });
     }
     return 'animated';
   } catch (error) {

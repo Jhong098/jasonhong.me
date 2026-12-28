@@ -46,7 +46,10 @@ export const TRIGGERS = {
   sit: 0.6,
   blue: 0.62,
   headphones: 0.72,
+  /** The cat is there between these two, except on the first screen */
+  catComes: 5.12,
   turnToCat: 5.43,
+  catLeaves: 6.85,
   paint: 7.15,
   yellow: 7.2,
   beret: 7.45,
@@ -59,6 +62,16 @@ export const TRIGGERS = {
 export const JUMP_COLOURS = [0.6, 5.6, TRIGGERS.yellow, TRIGGERS.pink] as const;
 
 export const BACKTRACK = 0.08;
+/** The camera leaves the wider view it has of him on phones. */
+export const LEAVES_PAINTER = [fromPainterEnd(-0.15), fromPainterEnd(0.5)] as const;
+/** The brushstrokes that carry the page from Painter to Traveller. */
+export const STROKES_SHOW = {
+  from: fromPainterEnd(-0.1),
+  full: fromPainterEnd(0.4),
+  fades: fromPainterEnd(0.7),
+  gone: fromPainterEnd(1.3)
+} as const;
+
 /** Closer together where the change is hidden from view or the visitor would notice the gap. */
 export const BACKTRACK_SIT = 0.03;
 export const BACKTRACK_TURN = 0.03;

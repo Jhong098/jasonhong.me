@@ -2,6 +2,7 @@
 // round into his eyes to read the laptop, and leaves by turning to the cat.
 import { PerspectiveCamera, Vector3 } from 'three';
 import { cameraAt } from '../camera-path';
+import { LEAVES_PAINTER } from '../config/timeline';
 import { CAT, EYES, LID, STAGE } from '../config/stage';
 import { ease, mix, mixScale, RADIANS } from '../math';
 import type { Frame } from '../types';
@@ -44,7 +45,7 @@ export function createCamera() {
     const key = cameraAt(time);
     const { tall } = viewport;
     const nearCat = tall && story.away ? 1 - ease(time, 6.65, 7.4) : 0;
-    const nearPainter = tall ? ease(time, 7.1, 7.65) * (1 - ease(time, 10.15, 10.8)) : 0;
+    const nearPainter = tall ? ease(time, 7.1, 7.65) * (1 - ease(time, ...LEAVES_PAINTER)) : 0;
     const fit = Math.max(1, FITS_FROM / camera.aspect);
     const view = key.view * fit * (1 + 0.2 * nearCat + 0.38 * nearPainter);
     const distance = (view / (2 * HALF_FOV)) * MARGIN;

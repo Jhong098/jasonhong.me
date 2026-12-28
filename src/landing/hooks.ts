@@ -4,6 +4,7 @@ import type { createPage } from './page';
 import { bytesPerPixel } from './quality';
 import type { Compositor } from './render/compositor';
 import type { Avatar } from './scene/avatar';
+import type { SectionName, Sections } from './sections';
 import type { Stage } from './stage';
 import type { Frame } from './types';
 
@@ -15,19 +16,27 @@ interface Parts {
   draw(dt: number, goal: number, snap: boolean): Frame;
   page: ReturnType<typeof createPage>;
   stage: Stage;
-  /** Resolves when every section has loaded */
-  ready: Promise<void>;
+  sections: Sections;
   time(): number;
 }
 
-export function installHooks({ avatar, camera, compositor, cursor, draw, page, ready, stage, time }: Parts) {
-  let loaded = false;
-  ready.then(() => (loaded = true));
+export function installHooks({ avatar, camera, compositor, cursor, draw, page, sections, stage, time }: Parts) {
   const turned = new Quaternion();
   const { renderer } = stage;
   const hooks = {
     time,
-    loaded: () => loaded,
+    /** Sections that have loaded. `loadAll` does not wait until they are needed. */
+    loaded: () => [...sections.ready.keys()],
+    loadAll: sections.loadAll,
+    inspect: (section: SectionName) => sections.ready.get(section)?.inspect?.(),
+    /** Plays the page for some seconds, drawing only the last frame: drawing here is slow. */
+    play(seconds: number) {
+      const { render } = renderer;
+      renderer.render = () => {};
+      for (let t = 0; t < seconds; t += 0.033) draw(0.033, time(), false);
+      renderer.render = render;
+      draw(0, time(), false);
+    },
     /** Goes to a position and settles there. */
     at(position: number) {
       page.jump(position);

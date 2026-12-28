@@ -42,7 +42,9 @@ test('the 3D page is within its budgets', async ({ page }, info) => {
   const loaded = record(page);
   await page.goto('/landing-preview');
   await expect(page.locator('html')).toHaveClass(/animated/, { timeout: 30_000 });
-  await page.waitForFunction(() => window.__landing?.loaded(), null, { timeout: 30_000 });
+  await page.waitForFunction(() => window.__landing?.loaded().includes('Engineer'), null, {
+    timeout: 30_000
+  });
   const everything = await loaded();
   // The sections load after the avatar is live. Everything asked for before that counts as first.
   const later = await page.evaluate(() => {
@@ -76,6 +78,15 @@ test('the 3D page is within its budgets', async ({ page }, info) => {
   const all = await loaded();
   info.annotations.push({ type: 'whole page bytes', description: String(total(all)) });
   expect(total(all), list(all)).toBeLessThan(WHOLE_PAGE);
+
+  // The rest comes once the visitor does something
+  await page.evaluate(() => window.__landing.loadAll());
+  await page.waitForLoadState('networkidle');
+  const rest = (await loaded()).slice(all.length);
+  info.annotations.push(
+    { type: 'loaded on demand', description: list(rest) },
+    { type: 'everything', description: String(total(all) + total(rest)) }
+  );
 });
 
 test.describe('without WebGL', () => {

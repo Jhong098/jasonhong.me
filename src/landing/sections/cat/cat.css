@@ -1,0 +1,28 @@
+/* The yarn is drawn in the room's square pixels, in front of the picture. */
+.yarn {
+  position: fixed;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+.can-play {
+  cursor: pointer;
+}
+
+/* For the keyboard: out of sight until one has the focus */
+.panel.cat button:focus-visible {
+  position: static;
+  width: auto;
+  height: auto;
+  margin-top: 12px;
+  padding: 10px 16px;
+  clip-path: none;
+  border: 0;
+  border-radius: 8px;
+  font: 600 15px / 1.4 var(--font-text);
+  color: var(--ink);
+  background: var(--paper-raised);
+}
