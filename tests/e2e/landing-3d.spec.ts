@@ -89,7 +89,7 @@ test.describe('animated page', () => {
 
   test('the keyboard reaches every link and brings its section into view', async ({ page }) => {
     await open(page);
-    const links = page.locator('.traveller a');
+    const links = page.locator('.stops a');
     const count = await links.count();
     expect(count).toBeGreaterThan(1);
     for (const i of [0, count - 1]) {
