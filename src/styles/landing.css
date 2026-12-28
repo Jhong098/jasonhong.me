@@ -205,6 +205,10 @@ ul {
   color: #a9b9ff;
 }
 
+.jobs .years::before {
+  content: '// ';
+}
+
 .jobs h3 {
   display: flex;
   flex-wrap: wrap;

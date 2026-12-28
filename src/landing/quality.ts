@@ -10,7 +10,7 @@ export interface Quality {
   samples: number;
   /** Most memory the main picture may take */
   maxBytes: number;
-  /** The work log as bent glass. Without it the panel is solid navy */
+  /** The menu as frosted glass. Without it the menu is solid */
   glass: boolean;
 }
 

@@ -5,8 +5,19 @@ import type { OutfitId } from '../outfits';
 /** The last position. The closing section follows it. */
 export const TIMELINE_END = 13.85;
 
-/** Where the jobs type themselves, and where the finished list appears. */
-export const WORK_LOG = { firstJob: 1.9, secondJob: 2.75, lastJob: 4.25, list: 4.6 } as const;
+/** Where the job windows take turns on the laptop's screen. */
+export const JOBS = {
+  /** The first one starts to come up */
+  rises: 1.9,
+  first: 2.25,
+  last: 4.73,
+  /** Each stays in place this long either side, as a share of the way to the next... */
+  holds: 0.1452,
+  /** ...but no longer than this */
+  longestHold: 0.09
+} as const;
+
+const OPENING_ENDS = 2.7;
 
 /** What the length of the page depends on. index.ts counts them in the finished page. */
 export interface Counts {
@@ -16,7 +27,8 @@ export interface Counts {
 
 /** How long things take, in screens of scrolling. */
 export const PACE = {
-  perJob: 0.375,
+  /** For each further job */
+  perJob: 0.5075,
   /** At the easel, painting. Coming and going take another four screens */
   painter: 1.4,
   perMetreWalked: 2.9 / 15.1,
@@ -36,11 +48,12 @@ export interface Stretch {
  * more here to slow other parts down; keep them in order and apart.
  */
 export const stretches = ({ jobs, stops }: Counts): readonly Stretch[] => [
-  { from: 0.3, to: 2.7, screens: 4.8 }, // the opening, at half speed
+  { from: 0.3, to: OPENING_ENDS, screens: 4.8 }, // the opening, at half speed
   {
-    from: WORK_LOG.secondJob,
-    to: WORK_LOG.lastJob,
-    screens: Math.max(PACE.least, (jobs - 2) * PACE.perJob)
+    // The jobs, from where the opening ends
+    from: OPENING_ENDS,
+    to: JOBS.last,
+    screens: Math.max(PACE.least, (jobs - 1) * PACE.perJob)
   },
   { from: 5, to: 6, screens: 2 }, // the turn to the cat, at half speed
   { from: 7.25, to: 8.65, screens: 2.8 }, // the easel unfolds and we move into his eyes, at half speed

@@ -30,15 +30,6 @@ const WIPE = { speed: 1.3, growth: 2, covers: 3, done: 9 };
 /** How fast a section's colour changes, per second. */
 const COLOUR_RATE = 3.2;
 
-/** A sheet over the finished picture. It reads the picture from `target`. */
-export interface Overlay {
-  target: WebGLRenderTarget;
-  material: ShaderMaterial;
-  readonly visible: boolean;
-  resize(viewport: Viewport): void;
-  dispose(): void;
-}
-
 const NONE = -1;
 
 const compose = (backdrops: Map<OutfitId, Backdrop>) => /* glsl */ `
@@ -156,15 +147,10 @@ export function createCompositor(renderer: WebGLRenderer, nameText: string) {
     });
   let material = build();
   let building: Promise<void> = Promise.resolve();
-  let overlay: Overlay | undefined;
   let backdrop: OutfitId | null = null;
   let size: Viewport;
 
   return {
-    get overlay() {
-      return overlay;
-    },
-
     /** Draws a world behind a section. Resolves once the graphics card has it ready. */
     addBackdrop(section: OutfitId, added: Backdrop) {
       backdrops.set(section, added);
@@ -188,10 +174,6 @@ export function createCompositor(renderer: WebGLRenderer, nameText: string) {
     },
     /** The colour on show, for the browser tests. */
     colour: () => uniforms.uAfter.value.getHexString(),
-    setOverlay(added: Overlay) {
-      overlay = added;
-      overlay.resize(size);
-    },
 
     resize(viewport: Viewport, { samples }: Quality) {
       if (picture.samples !== samples) {
@@ -201,7 +183,7 @@ export function createCompositor(renderer: WebGLRenderer, nameText: string) {
       }
       picture.setSize(viewport.bufferWidth, viewport.bufferHeight);
       size = viewport;
-      for (const part of [...backdrops.values(), overlay]) part?.resize(viewport);
+      for (const part of backdrops.values()) part.resize(viewport);
       name.resize(viewport);
       uniforms.uName.value = name.texture;
       uniforms.uAspect.value = viewport.width / viewport.height;
@@ -239,17 +221,13 @@ export function createCompositor(renderer: WebGLRenderer, nameText: string) {
       renderer.setClearColor(0, 0);
       renderer.clear();
       renderer.render(scene, camera);
-      // The sheet's own picture takes memory only while the sheet is in view
-      const covered = Boolean(overlay?.visible);
-      overlay?.target.setSize(covered ? size.bufferWidth : 1, covered ? size.bufferHeight : 1);
-      pass.draw(material, covered ? overlay!.target : null);
-      if (covered) pass.draw(overlay!.material, null);
+      pass.draw(material, null);
     },
 
     dispose() {
       picture.dispose();
       material.dispose();
-      for (const part of [liquid, name, pass, overlay, ...backdrops.values()]) part?.dispose();
+      for (const part of [liquid, name, pass, ...backdrops.values()]) part.dispose();
     }
   };
 }

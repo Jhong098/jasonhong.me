@@ -1,0 +1,695 @@
+/* The laptop's screen as a small desktop. desktop.ts builds it and adds .has-desktop; monitor.ts
+   lays .monitor over the lid, whose picture is the wallpaper. Sizes follow the screen (cqw, cqh).
+   Where things are is set by the names at the top of .log, here and for phones below. */
+
+/* Browsers fetch a file only when the page shows one of its letters. fonts/README.md */
+@font-face {
+  font-family: Inter;
+  font-display: swap;
+  font-weight: 500 700;
+  src: url('./fonts/inter-latin.woff2') format('woff2');
+  unicode-range:
+    U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2013-2014,
+    U+2018-201A, U+201C-201E, U+2020, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: Inter;
+  font-display: swap;
+  font-weight: 500 700;
+  src: url('./fonts/inter-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-0130, U+0134-0151, U+0154-017F, U+0192, U+0218-021B, U+1E80-1E85, U+1E9E;
+}
+
+/* The basic letters are in landing.css */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-display: swap;
+  font-weight: 100 800;
+  src: url('./fonts/jetbrains-mono-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range:
+    U+0100-0130, U+0134-0151, U+0154-017F, U+0192, U+0218-021B, U+1E80-1E85, U+1E9E;
+}
+
+.has-desktop.engineer {
+  top: 54%;
+  left: 3.5vw;
+  width: 64vw;
+  padding-bottom: 7vh;
+  transform: translateY(calc(-50% + 26px));
+}
+
+.has-desktop.engineer.on {
+  transform: translateY(-50%);
+}
+
+.has-desktop .monitor {
+  position: relative;
+  height: calc(64vw / 1.66);
+  transform-origin: 0 0;
+}
+
+.has-desktop .log {
+  /* the window in place */
+  --window-left: 22.5cqw;
+  --window-top: 17cqh;
+  --window-width: 63cqw;
+  --window-height: 70cqh;
+  /* the list of jobs */
+  --index-left: 1.8cqw;
+  --index-top: 22cqh;
+  --index-width: 19.4cqw;
+  --bar-height: 4.6cqh;
+  --title-height: 6.6cqh;
+  --filename: max(10px, 1.3cqw);
+  --beside-lights: 10cqw;
+  --ui: Inter, system-ui, sans-serif;
+  --hairline: max(0.6px, 0.09cqw);
+
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  container-type: size;
+  font-family: var(--ui);
+  color: #f5f5f7;
+}
+
+/* --- the bar along the top: a battery and the time --- */
+.menubar {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: var(--bar-height);
+  padding: 0 1.6cqw;
+  font-size: 1.65cqw;
+  font-weight: 600;
+  background: #0b123f73;
+}
+
+.menubar b {
+  position: relative;
+  box-sizing: border-box;
+  width: 2.7cqw;
+  height: 1.35cqw;
+  margin-right: 1.4cqw;
+  border: max(1px, 0.14cqw) solid #ffffffb3;
+  border-radius: 0.42cqw;
+}
+
+.menubar b::before {
+  content: '';
+  position: absolute;
+  inset: 0.17cqw 28% 0.17cqw 0.17cqw;
+  border-radius: 0.2cqw;
+  background: #fff;
+}
+
+.menubar b::after {
+  content: '';
+  position: absolute;
+  top: 28%;
+  left: calc(100% + 0.32cqw);
+  width: 0.22cqw;
+  height: 44%;
+  border-radius: 1px;
+  background: #ffffffb3;
+}
+
+/* --- windows --- */
+.has-desktop.engineer .jobs {
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  font: inherit;
+  background: none;
+}
+
+.has-desktop .window {
+  position: absolute;
+  top: var(--window-top);
+  left: var(--window-left);
+  display: flex;
+  flex-direction: column;
+  width: var(--window-width);
+  height: var(--window-height);
+  padding: 0;
+  overflow: hidden;
+  border-radius: 1.6cqw;
+  background: #1c1d26;
+  box-shadow:
+    0 0 0 max(0.6px, 0.07cqw) #000000a6,
+    inset 0 0 0 var(--hairline) #ffffff2e,
+    0 1.4cqw 3.4cqw #00000073;
+  will-change: transform;
+}
+
+.idle .window {
+  will-change: auto;
+}
+
+/* Out of view, but still there for screen readers */
+.window.gone {
+  opacity: 0;
+  will-change: auto;
+}
+
+.titlebar {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: var(--title-height);
+  background: linear-gradient(#3b3d4a, #30323e);
+  box-shadow: inset 0 var(--hairline) 0 #ffffff33, 0 max(0.6px, 0.07cqw) 0 #00000080;
+}
+
+.filename {
+  max-width: calc(100% - 2 * var(--beside-lights)); /* long names end in dots */
+  overflow: hidden;
+  font-size: var(--filename);
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: #a9aab5;
+}
+
+.front .filename {
+  color: #e9e9ee;
+}
+
+.lights {
+  position: absolute;
+  left: 1.6cqw;
+  display: flex;
+  gap: 0.95cqw;
+}
+
+.lights i {
+  width: 1.55cqw;
+  height: 1.55cqw;
+  border-radius: 50%;
+  background: #5b5d69;
+  transition: background 0.2s;
+}
+
+:is(.front, .calm) .lights i:nth-child(1) {
+  background: #ff5f57;
+}
+
+:is(.front, .calm) .lights i:nth-child(2) {
+  background: #febc2e;
+}
+
+:is(.front, .calm) .lights i:nth-child(3) {
+  background: #28c840;
+}
+
+.window .body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: safe center; /* or desktop.ts could not measure what is too tall */
+  min-height: 0;
+  padding: 0 4cqw 1.5cqh;
+}
+
+/* desktop.ts lowers --fit until a long text fits */
+.has-desktop .window h3 {
+  display: block;
+  margin: 0;
+  font: 700 calc(4.5cqw * var(--fit, 1)) / 1.08 var(--ui);
+  letter-spacing: -0.022em;
+}
+
+.window .about {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.4cqw;
+  margin: 1.1cqh 0 2.6cqh;
+  font-size: calc(2.05cqw * var(--fit, 1));
+  font-weight: 500;
+  line-height: normal;
+  color: #b9bac6;
+}
+
+.has-desktop .window .role {
+  padding: 0;
+  font: inherit;
+  letter-spacing: normal;
+  color: #ffd60a;
+  background: none;
+}
+
+.has-desktop .window .years {
+  font: inherit;
+  color: inherit;
+}
+
+.has-desktop .window .years::before {
+  content: none;
+}
+
+.has-desktop .window .body > p {
+  max-width: none;
+  margin: 0;
+  font: 500 calc(2.45cqw * var(--fit, 1)) / 1.5 var(--font-code);
+  letter-spacing: -0.02em;
+}
+
+.window .body > p :is(b, i, u) {
+  font: inherit;
+  text-decoration: none;
+}
+
+.window .body > p i {
+  color: #ff6482;
+}
+
+.window .body > p u {
+  color: transparent;
+}
+
+.window .product {
+  color: #ffd479;
+}
+
+.window .tool {
+  color: #7ce8c4;
+}
+
+.window .number {
+  font-weight: inherit;
+  color: #ff9fb0;
+}
+
+.window .verb {
+  color: #b8c4ff;
+}
+
+.caret {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 1em;
+}
+
+.caret::after {
+  content: '';
+  position: absolute;
+  bottom: -0.18em;
+  left: 1px;
+  width: max(2px, 0.24cqw);
+  height: 1.2em;
+  border-radius: 2px;
+  background: #0a84ff;
+  animation: caret 1s steps(1) infinite;
+}
+
+/* It stays lit while he types, and stands still where nobody sees it */
+:is(.busy, .idle) .caret::after {
+  animation: none;
+}
+
+.window:not(.front) .caret {
+  display: none;
+}
+
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* --- the list of jobs. With more than fit, it scrolls --- */
+.index {
+  position: absolute;
+  z-index: 3;
+  top: var(--index-top);
+  left: var(--index-left);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6cqh;
+  box-sizing: border-box;
+  width: var(--index-width);
+  max-height: calc(98cqh - var(--index-top));
+  padding: 0.8cqh 0.5cqw;
+  overflow: auto;
+  scrollbar-width: none;
+  border-radius: 1.4cqw;
+  background: #0b123fcc;
+}
+
+.index button {
+  display: flex;
+  flex: 0 1 9.5cqh;
+  align-items: center;
+  gap: 1cqw;
+  min-height: max(24px, 6.7cqh);
+  padding: 0 1cqw;
+  border: 0;
+  border-radius: 1cqw;
+  font: 600 max(9px, 1.5cqw) / normal var(--ui);
+  color: inherit;
+  background: none;
+  cursor: pointer;
+  transition: background 0.25s;
+}
+
+.index button:hover {
+  background: #ffffff1a;
+}
+
+.index button[aria-current] {
+  background: #ffffff33;
+}
+
+.index button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -3px;
+}
+
+.index .file {
+  width: 2.1cqw;
+}
+
+.index b {
+  overflow: hidden;
+  font-weight: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.index span {
+  display: none;
+}
+
+/* --- two things on the desktop itself --- */
+.icons {
+  position: absolute;
+  z-index: 3;
+  top: 19cqh;
+  right: 1.6cqw;
+  display: flex;
+  flex-direction: column;
+  gap: 3.5cqh;
+  width: 10.5cqw;
+}
+
+.icons a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1cqh;
+  font-size: 1.75cqw;
+  font-weight: 600;
+  text-decoration: none;
+  color: #fff;
+  transition: transform 0.3s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.icons a:hover {
+  transform: scale(1.07);
+}
+
+.icons a:active {
+  transform: scale(0.95);
+}
+
+.icons a:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.icons span {
+  padding: 0.1em 0.5em;
+  border-radius: 0.4em;
+  background: #0b123fd9;
+}
+
+.icons .folder {
+  width: 5.8cqw;
+}
+
+.icons .file {
+  width: 4.4cqw;
+}
+
+/* A sheet of paper with a folded corner and three lines of text */
+.file {
+  position: relative;
+  display: block;
+  flex: none;
+  aspect-ratio: 0.8;
+  border-radius: 12%/10%;
+  background: linear-gradient(160deg, var(--from), var(--to));
+  clip-path: polygon(0 0, 68% 0, 100% 25%, 100% 100%, 0 100%);
+}
+
+.file::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 32%;
+  height: 25%;
+  background: #ffffff8c;
+}
+
+.file::after {
+  content: '';
+  position: absolute;
+  top: 44%;
+  right: 22%;
+  left: 18%;
+  height: 34%;
+  background: repeating-linear-gradient(#fff 0 22%, #0000 22% 39%);
+  opacity: 0.92;
+}
+
+.icons .file::after {
+  background: repeating-linear-gradient(#5b6a94 0 22%, #0000 22% 39%);
+}
+
+.folder {
+  position: relative;
+  display: block;
+  aspect-ratio: 1.24;
+  margin-bottom: 0.3cqh;
+  border-radius: 9%/11%;
+  background: linear-gradient(#7cc8ff, #3a9bf4);
+}
+
+.folder::before {
+  content: '';
+  position: absolute;
+  top: -9%;
+  left: 0;
+  width: 42%;
+  height: 22%;
+  border-radius: 18% 30% 0 0;
+  background: #5fb4f7;
+}
+
+/* --- phones: the list runs along the bottom, with the two links under it --- */
+@media (max-aspect-ratio: 1/1) {
+  .has-desktop.engineer,
+  .has-desktop.engineer.on {
+    top: auto;
+    right: 5vw;
+    bottom: calc(2vh + 26px);
+    left: 5vw;
+    width: auto;
+    padding: 0;
+    transform: none;
+  }
+
+  .has-desktop .monitor {
+    height: 50vh;
+  }
+
+  .has-desktop .log {
+    /* The menu is on the right */
+    --room-right: 26px;
+    --window-left: 8px;
+    --window-top: 28px;
+    --window-width: calc(100cqw - 34px);
+    --window-height: calc(100cqh - 146px);
+    --index-left: 8px;
+    --bar-height: 20px;
+    --title-height: 32px;
+    --filename: 11px;
+    --phone-bar: #14205c;
+    --beside-lights: 66px;
+  }
+
+  .menubar {
+    padding: 0 10px;
+    font-size: 11px;
+  }
+
+  .menubar b {
+    width: 19px;
+    height: 10px;
+    margin-right: 9px;
+    border-width: 1px;
+    border-radius: 3px;
+  }
+
+  .menubar b::before {
+    inset: 1px 28% 1px 1px;
+    border-radius: 1px;
+  }
+
+  .menubar b::after {
+    left: calc(100% + 2px);
+    width: 2px;
+  }
+
+  .has-desktop .window {
+    border-radius: 12px;
+  }
+
+  .lights {
+    left: 12px;
+    gap: 7px;
+  }
+
+  .lights i {
+    width: 11px;
+    height: 11px;
+  }
+
+  .window .body {
+    padding: 0 18px 6px;
+  }
+
+  .has-desktop .window h3 {
+    font-size: calc(27px * var(--fit, 1));
+  }
+
+  .window .about {
+    gap: 0 10px;
+    margin: 6px 0 calc(14px * var(--fit, 1));
+    font-size: calc(14px * var(--fit, 1));
+  }
+
+  .has-desktop .window .body > p {
+    font-size: calc(15.5px * var(--fit, 1));
+  }
+
+  .index {
+    top: auto;
+    right: var(--room-right);
+    bottom: 58px;
+    flex-direction: row;
+    gap: 3px;
+    width: auto;
+    height: 54px;
+    max-height: none;
+    padding: 3px;
+    border-radius: 12px;
+    background: var(--phone-bar);
+    clip-path: inset(0 round 12px); /* the corners get lost while it scrolls */
+  }
+
+  /* Wide enough for a finger: many jobs scroll sideways */
+  .index button {
+    flex: 1 0 44px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    height: 48px;
+    padding: 0;
+    border-radius: 9px;
+    font-size: 10px;
+  }
+
+  .index b {
+    display: none;
+  }
+
+  .index span {
+    display: block;
+  }
+
+  .index .file {
+    width: 17px;
+  }
+
+  .icons {
+    top: auto;
+    right: var(--room-right);
+    bottom: 7px;
+    left: var(--index-left);
+    flex-direction: row;
+    gap: 8px;
+    width: auto;
+  }
+
+  .icons a {
+    flex: 1;
+    flex-direction: row;
+    justify-content: center;
+    gap: 9px;
+    height: 44px;
+    border-radius: 11px;
+    font-size: 14px;
+    background: var(--phone-bar);
+  }
+
+  .icons span {
+    padding: 0;
+    background: none;
+  }
+
+  .icons .folder {
+    width: 22px;
+  }
+
+  .icons .file {
+    width: 15px;
+  }
+}
+
+/* --- reduced motion: every window written out, one under another --- */
+.has-desktop .log.calm {
+  overflow: auto;
+  background: var(--blue);
+}
+
+.animated .panel.on .log.calm {
+  pointer-events: auto;
+}
+
+.calm :is(.menubar, .index) {
+  display: none;
+}
+
+.has-desktop .calm .window {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 14px;
+  will-change: auto;
+}
+
+.calm .window .body {
+  padding: 18px 4cqw;
+}
+
+.calm .icons {
+  position: static;
+  flex-direction: row;
+  justify-content: center;
+  width: auto;
+  padding: 0 14px 16px;
+}

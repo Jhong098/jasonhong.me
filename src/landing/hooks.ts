@@ -32,10 +32,13 @@ export function installHooks({ avatar, camera, compositor, cursor, draw, menu, p
     loaded: () => [...sections.ready.keys()],
     loadAll: sections.loadAll,
     inspect: (section: SectionName) => sections.ready.get(section)?.inspect?.(),
-    /** Plays the page for some seconds, drawing only the last frame: drawing here is slow. */
-    play(seconds: number) {
+    /**
+     * Plays the page for some seconds, drawing only the last frame: drawing here is slow. `goal`:
+     * where the visitor has scrolled to.
+     */
+    play(seconds: number, goal = time()) {
       hooks.render(false);
-      for (let t = 0; t < seconds; t += 0.033) draw(0.033, time(), false);
+      for (let t = 0; t < seconds; t += 0.033) draw(0.033, goal, false);
       hooks.render(true);
       draw(0, time(), false);
     },
@@ -66,8 +69,6 @@ export function installHooks({ avatar, camera, compositor, cursor, draw, menu, p
     },
     /** The section colour, without the drawing on it. */
     backdropColour: () => compositor.colour(),
-    /** How solid the glass sheet is, 0 to 1. */
-    glass: () => Number(compositor.overlay?.material.uniforms.uOn.value ?? 0),
     jump: page.jump,
     /** The menu has come to rest and runs no code. */
     menuStill: () => menu!.still,

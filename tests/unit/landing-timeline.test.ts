@@ -15,8 +15,8 @@ import { createStory } from '../../src/landing/story';
 // Recorded from the prototype, so the port can be checked against it number by number.
 import poc from './fixtures/poc.json';
 
-/** The prototype has six jobs and six stops. */
-const POC = { jobs: 6, stops: 6 };
+/** The prototype has five jobs and six stops. */
+const POC = { jobs: 5, stops: 6 };
 const { toScroll, toTimeline, goalFor, length: PAGE_LENGTH } = createScroll(POC);
 
 const advance = (story: ReturnType<typeof createStory>, time: number) =>

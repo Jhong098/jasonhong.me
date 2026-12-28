@@ -2,12 +2,20 @@
 // build with the entry, the field and what is wrong with it.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { defineCollection, z, type SchemaContext } from 'astro:content';
+import { missingLetters } from './letters';
 import { yamlLoader } from './yaml-loader';
 
 const FOLDER = 'src/content/landing';
 const POSTS = 'src/content/blog';
 
 const text = (longest: number) => z.string().trim().min(1, 'is empty').max(longest);
+/** Text on the laptop's screen */
+const screenText = (longest: number) =>
+  text(longest).refine((value) => !missingLetters(value).length, {
+    error: ({ input }) =>
+      `has letters the laptop fonts lack: ${missingLetters(String(input)).join(' ')}. ` +
+      'src/landing/content/letters.ts lists the ones they have'
+  });
 const colour = z.string().regex(/^#[0-9a-f]{6}$/i, 'must look like #1E3CAA');
 /** Place in the file. The loader adds it. */
 const position = z.number();
@@ -15,10 +23,10 @@ const position = z.number();
 const job = z.strictObject({
   id: z.string(),
   position,
-  company: text(28),
-  role: text(40),
-  years: text(16),
-  summary: text(320),
+  company: screenText(28),
+  role: screenText(40),
+  years: screenText(16),
+  summary: screenText(320),
   aboutSummary: text(400).optional()
 });
 
@@ -95,7 +103,7 @@ const picture = ({ image }: SchemaContext) =>
   });
 
 const link = z.strictObject({
-  label: text(30),
+  label: screenText(30),
   href: z.string().regex(/^(\/|https:\/\/|mailto:)/, 'must start with /, https:// or mailto:'),
   external: z.boolean().optional()
 });

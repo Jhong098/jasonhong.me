@@ -11,11 +11,11 @@ const highlight = createHighlighter(colouredWords);
 <section class="panel engineer" id="engineer" aria-labelledby="engineer-title">
   <h2 class="sr" id="engineer-title">{headlines.engineer}</h2>
   <!-- The boxes round the list become the laptop's screen: src/landing/sections/engineer -->
-  <div class="monitor"><div class="log"><div class="win"><ol class="jobs">
+  <div class="monitor"><div class="log"><ol class="jobs">
     {
       jobs.map((job) => (
         <li data-job={job.id}>
-          <p class="years">{`// ${job.years}`}</p>
+          <p class="years">{job.years}</p>
           <h3>
             {job.company} <span class="role">{job.role}</span>
           </h3>
@@ -27,6 +27,6 @@ const highlight = createHighlighter(colouredWords);
         </li>
       ))
     }
-  </ol></div></div></div>
+  </ol></div></div>
   <template class="work-links"><Links links={links.work} /></template>
 </section>

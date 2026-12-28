@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
+import { BASIC_LETTERS, missingLetters, MORE_LETTERS } from '../../src/landing/content/letters';
 import { createHighlighter } from '../../src/landing/content/highlight';
 import { entriesOf } from '../../src/landing/content/yaml-loader';
-import { jobStarts } from '../../src/landing/sections/engineer/job-starts';
+import { JOBS as PLACES } from '../../src/landing/config/timeline';
+import { jobAt, jobStops } from '../../src/landing/sections/engineer/job-stops';
 import { JOBS, PAGE } from '../content';
 
 const highlight = createHighlighter(PAGE.colouredWords);
@@ -59,16 +61,39 @@ describe('content files', () => {
   });
 });
 
-test('jobs start typing evenly, at the prototype\'s pace for six jobs', () => {
-  // The prototype's own times
-  [1.9, 2.75, 3.15, 3.55, 3.9, 4.25].forEach((start, i) =>
-    expect(Math.abs(jobStarts(6)[i] - start)).toBeLessThan(0.051)
-  );
-  for (const count of [1, 2, 3, 9, 14]) {
-    const starts = jobStarts(count);
-    expect(starts).toHaveLength(count);
-    expect(starts).toEqual([...new Set(starts)].sort((a, b) => a - b));
-  }
+describe('jobs on the laptop', () => {
+  test('five jobs are where the prototype has them', () => {
+    [2.25, 2.87, 3.49, 4.11, 4.73].forEach((stop, i) => expect(jobStops(5)[i]).toBeCloseTo(stop, 5));
+    // place() in the prototype's desktop.js: waiting, on the way, held, and between jobs
+    for (const [time, place] of [
+[1.8, -1], [2.03, -0.5], [2.16, 0], [2.34, 0], [2.56, 0.5], [2.78, 1], [3.18, 1.5], [4.64, 4], [5, 4]
+    ]) expect(jobAt(time, jobStops(5)), `at ${time}`).toBeCloseTo(place, 2);
+  });
+
+  test.each([1, 2, 3, 10, 14])('%i jobs each get their turn, in order', (count) => {
+    const stops = jobStops(count);
+    expect(stops).toHaveLength(count);
+    expect(stops.map((stop) => jobAt(stop, stops))).toEqual(stops.map((_, i) => i));
+    expect(jobAt(PLACES.rises, stops)).toBe(-1);
+    let before = -1;
+    for (let time = 1.8; time < 5.2; time += 0.01) {
+      const now = jobAt(time, stops);
+      expect(now).toBeGreaterThanOrEqual(before);
+      before = now;
+    }
+    expect(before).toBe(count - 1);
+  });
+});
+
+test('letters that would fall back to another font are found, accented ones are not', () => {
+  expect(missingLetters('Łódź Café, Škoda & Ørsted – “10+” • €')).toEqual([]);
+  expect(missingLetters('Acme 漢字 Việt')).toEqual(['漢', '字', 'ệ']);
+});
+
+test('the letter list is what the fonts are declared with', () => {
+  const css = readFileSync(new URL('../../src/landing/sections/engineer/desktop.css', import.meta.url), 'utf8');
+  const declared = [...css.matchAll(/unicode-range:([^;]+);/g)].map(([, list]) => list.trim().replace(/\s+/g, ' '));
+  expect(declared).toEqual([BASIC_LETTERS, MORE_LETTERS, MORE_LETTERS]);
 });
 
 test('the landing and About pages read the same list of jobs', () => {
