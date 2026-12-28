@@ -1,6 +1,8 @@
 /* The Painter section with its easel. index.ts adds .has-easel, and .at-easel while we look
    through his eyes. */
 
+/* "Start over" on a finished picture. Until then it says "Finish it" and has the class .sr:
+   there for the keyboard and for screen readers, which cannot paint */
 .has-easel .finish {
   display: block;
   margin-top: 0.4em;
@@ -23,7 +25,6 @@
   visibility: visible;
 }
 
-/* With reduced motion the picture's text is there to read */
 /* See-through buttons over the small easels */
 .has-easel .choose {
   display: none;
@@ -82,5 +83,4 @@
     right: 0;
     bottom: 0;
   }
-
-  }
+}

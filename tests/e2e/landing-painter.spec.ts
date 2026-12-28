@@ -14,6 +14,8 @@ interface Painter {
   ready: boolean;
   painted: number;
   finished: number;
+  shows: number[];
+  headSize: number;
   boxes: Box[];
 }
 const painter = (page: Page) =>
@@ -62,6 +64,8 @@ test('painting most of it completes it, and then it opens at full size', async (
   await openEasel(page);
   const finish = page.locator('.finish');
   await expect(finish).toHaveText('Finish it');
+  await expect(finish, 'out of sight').toHaveCSS('clip-path', 'inset(50%)');
+  expect((await painter(page)).headSize, 'his head is not in the way').toBeLessThan(0.01);
   for (let row = 0; row < 7; row++) {
     for (let column = 0; column <= 3; column++) {
       const x = 0.05 + column * 0.3;
@@ -72,6 +76,7 @@ test('painting most of it completes it, and then it opens at full size', async (
   await play(page, 3);
   expect((await painter(page)).finished).toBe(1);
   await expect(finish).toHaveText('Start over');
+  await expect(finish).toHaveCSS('clip-path', 'none');
 
   await point(page, 0.5, 0.5);
   await page.mouse.down();
@@ -96,7 +101,9 @@ test('a small easel rises when pointed at, swaps pictures, and each keeps its pa
   const before = await painter(page);
   await choice(page, 1).hover();
   await play(page, 1);
-  expect((await painter(page)).boxes[1].y).toBeLessThan(before.boxes[1].y - 15);
+  const raised = await painter(page);
+  expect(raised.boxes[1].y).toBeLessThan(before.boxes[1].y - 15);
+  expect(raised.shows, 'only what was painted has colours').toEqual(PICTURES.map(() => 0));
   await choice(page, 1).click();
   await page.mouse.move(5, 5);
   await play(page, 0.8);
@@ -109,7 +116,10 @@ test('a small easel rises when pointed at, swaps pictures, and each keeps its pa
   expect(back.current).toBe(0);
   expect(back.painted).toBeCloseTo(before.painted, 2);
   // The keyboard goes on to the next button, which finishes the picture
-  await page.locator('.finish').press('Enter');
+  const finish = page.locator('.finish');
+  await expect(finish).toBeFocused();
+  await expect(finish, 'in sight for the keyboard').toHaveCSS('clip-path', 'none');
+  await page.keyboard.press('Enter');
   await play(page, 3);
   expect((await painter(page)).finished).toBe(1);
 });
@@ -212,18 +222,21 @@ test.describe('on a phone', () => {
 test.describe('reduced motion', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
-  test('nothing moves by itself, and a picture is finished at once', async ({ page }) => {
+  test('the pictures are finished, and there is nothing to paint', async ({ page }) => {
     await openEasel(page);
     const before = await painter(page);
-    expect(before).toMatchObject({ current: 0, painted: 0, finished: 0 });
+    expect(before).toMatchObject({ current: 0, painted: 0, finished: 1 });
+    expect(before.shows).toEqual(PICTURES.map(() => 1));
+    await expect(page.locator('.finish')).toHaveCount(0);
     await point(page, 0.5, 0.5);
     await play(page, 2);
     expect(await painter(page)).toEqual(before);
     await choice(page, 1).click();
     await play(page, 0.05);
-    expect(await painter(page)).toMatchObject({ current: 1, finished: 0 });
-    await page.getByRole('button', { name: 'Finish it' }).click();
-    await play(page, 0.05);
     expect(await painter(page)).toMatchObject({ current: 1, finished: 1 });
+    await point(page, 0.5, 0.5);
+    await page.mouse.down();
+    await page.mouse.up();
+    await expect(page.getByRole('dialog', { name: 'Artwork' }).getByRole('img', { name: PICTURES[1].alt })).toBeVisible();
   });
 });

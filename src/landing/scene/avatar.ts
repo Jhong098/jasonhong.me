@@ -37,8 +37,12 @@ const NOD = { from: 2, rate: 9.4, angle: 0.018 };
 /** Radians. The neck takes the first share of a turn and the head the rest. */
 const LOOK = { yaw: 0.6, orbit: 0.7, maxYaw: 0.85, pitch: 0.42, up: -0.28, down: 0.35, neckShare: 0.4 };
 const LOOK_AT_CAT = { yaw: 0.52, pitch: 0.42 };
-/** While we look through his eyes his head is taken away, or it would block the view. */
+/**
+ * While we look through his eyes his head is taken away, or it would block the view: from the
+ * laptop to the cat, and at the easel, where he also leans.
+ */
 const HEAD_HIDDEN = { from: 5.17, to: 5.69 };
+const HEAD_HIDDEN_AT_EASEL = { from: 8.386, to: 10.298 };
 /** After this he looks at the cat only while the yarn is there. */
 const WATCHES_CAT_UNTIL = 5.9;
 const BRUSH_DELAY = 0.25;
@@ -196,7 +200,8 @@ export function createAvatar({ scene: model, animations }: GLTF) {
     Object.assign(looking, { yaw, pitch });
     turn(neck, yaw * LOOK.neckShare, pitch * LOOK.neckShare);
     turn(head, yaw * (1 - LOOK.neckShare), pitch * (1 - LOOK.neckShare));
-    const hidden = !calm && time > HEAD_HIDDEN.from && time < HEAD_HIDDEN.to;
+    const within = ({ from, to }: typeof HEAD_HIDDEN) => time > from && time < to;
+    const hidden = (!calm && within(HEAD_HIDDEN)) || (avatar.hasEasel && within(HEAD_HIDDEN_AT_EASEL));
     head.scale.setScalar(hidden ? 0.001 : 1);
   }
 
@@ -204,6 +209,8 @@ export function createAvatar({ scene: model, animations }: GLTF) {
     root,
     /** 0 to 1: how much he looks at the cat. Set by the Cat section once it has loaded */
     watching: null as number | null,
+    /** The Painter section has loaded, so we look through his eyes there */
+    hasEasel: false,
     /** How far his head is turned, in radians. */
     look: looking,
     /** Speed of the sitting clip, whose hands move over the keys. */

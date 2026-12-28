@@ -67,7 +67,7 @@ export const create: CreateSection = async (context) => {
   const choose = document.createElement('div');
   choose.className = 'choose';
   choose.setAttribute('role', 'group');
-  choose.setAttribute('aria-label', 'Choose a picture to paint');
+  choose.setAttribute('aria-label', calm ? 'Choose a picture' : 'Choose a picture to paint');
   const choices = pictures.map(({ name }, i) => {
     const board = studio.boards[i];
     const made = button('');
@@ -76,7 +76,7 @@ export const create: CreateSection = async (context) => {
       studio.pick(board);
       label();
       // This button is now out of sight, so the keyboard goes on from the next one
-      if (made.matches(':focus-visible')) finish.focus({ preventScroll: true });
+      if (made.matches(':focus-visible')) (calm ? closer[i] : finish).focus({ preventScroll: true });
     });
     const point = (on: boolean) => (event: Event) => {
       if (event instanceof PointerEvent && event.pointerType === 'touch') return;
@@ -93,7 +93,7 @@ export const create: CreateSection = async (context) => {
     else studio.current.finishing = true;
     label();
   });
-  section.append(...closer, finish, choose);
+  section.append(...closer, ...(calm ? [] : [finish]), choose);
   section.classList.add('has-easel');
 
   let labelled: unknown;
@@ -105,6 +105,8 @@ export const create: CreateSection = async (context) => {
     const index = studio.boards.indexOf(current);
     choices.forEach((made, i) => made.setAttribute('aria-pressed', String(i === index)));
     finish.textContent = current.finished === 1 ? 'Start over' : 'Finish it';
+    // For those who cannot paint: out of sight until the keyboard or a screen reader gets there
+    finish.classList.toggle('sr', current.finished < 1);
     compositor.setColour(PAINTER, pictures[index].wall);
   }
   label();
@@ -170,6 +172,7 @@ export const create: CreateSection = async (context) => {
   }
 
   view.move = createCanvasView(camera, widest);
+  avatar.hasEasel = true;
   studio
     .load(({ uniforms }) => {
       prepare.textures(Object.values(uniforms).map(({ value }) => value).filter(isImage));
@@ -216,6 +219,9 @@ export const create: CreateSection = async (context) => {
         ready: boards.every(({ ready }) => ready),
         painted: current.painted,
         finished: current.finished,
+        /** How much of its colours each canvas shows */
+        shows: boards.map(({ uniforms }) => uniforms.uFinished.value as number),
+        headSize: avatar.head.scale.x,
         room: atelier.uniforms.uAtelierPan.value.map(({ x, y }) => [x, y]),
         boxes: boards.map(boxOf)
       };
@@ -223,6 +229,7 @@ export const create: CreateSection = async (context) => {
     dispose() {
       arrive(false);
       view.move = null;
+      avatar.hasEasel = false;
       for (const made of [...closer, finish, choose]) made.remove();
       section.classList.remove('has-easel');
       page.classList.remove('brush', 'can-open');

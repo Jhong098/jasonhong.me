@@ -11,7 +11,6 @@ import type { Picture } from './pictures';
 /** Seconds. */
 const SWAP = 0.6;
 const FINISHING = 2.6;
-const PEEK = { in: 0.5, out: 0.35 };
 /** He starts the picture off himself, which shows what to do: a pause, then strokes. */
 const DEMO = { pause: 0.35, strokes: 1.9, ends: 2.3 };
 /** How closely the paint follows the pointer, per second, and the shortest mark. */
@@ -68,11 +67,9 @@ export function createStudio(avatar: Avatar, pictures: Picture[], calm: boolean)
       group.position.y += (1 - canvas) * DROP;
       group.scale.multiplyScalar(Math.max(0.001, clamp(canvas * 2, 0, 1)));
     }
-    const peeks = board.place > 0 && (board === studio.pointedAt || tall);
-    board.peek = still
-      ? Number(peeks)
-      : clamp(board.peek + (peeks ? dt / PEEK.in : -dt / PEEK.out), 0, 1);
-    board.uniforms.uFinished.value = Math.max(board.finished, ease(board.peek, 0, 1));
+    // With reduced motion there is nothing to paint, only finished pictures
+    if (calm && board.ready) board.finished = 1;
+    board.uniforms.uFinished.value = board.finished;
     group.updateMatrixWorld(true);
   }
 

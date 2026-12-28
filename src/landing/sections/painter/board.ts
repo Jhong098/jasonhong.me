@@ -171,8 +171,6 @@ export function createBoard({ src, aspect }: Picture, place: number, parts: Part
     /** Where it was when it last changed places, and how far it has come since: 0 to 1 */
     from: { position: new Vector3(), turn: new Quaternion(), size: 1 },
     arrived: 1,
-    /** 0 to 1: how much a small easel shows of its colours because it is pointed at */
-    peek: 0,
     ready: false,
     /** Share of the finishing pass that is done. At 1 the whole picture shows */
     finished: 0,

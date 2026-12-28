@@ -156,7 +156,8 @@ An easel unfolds, a canvas drops onto it, and we look through his eyes. The visi
 
 - **Three pictures at most.** The scene has one big easel and two small ones, so a fourth entry in `pictures.yaml` stops the build. One or two work.
 - **Painting and scrolling.** With a finger, only a swipe that starts on an unfinished canvas paints; anywhere else, and once the picture is finished, it scrolls. The listener for this exists only while we stand at the easel, because it slows scrolling down. Tab passes through the buttons to Traveller.
-- **Reduced motion** starts from the ink drawing. Nothing is painted by hand; **Finish it** shows the picture at once. **Without 3D or JavaScript** the pictures are a plain list (`Painter.astro`). The 3D scene reads the pictures from that list.
+- **Finish it** is out of sight until the keyboard or a screen reader reaches it, for visitors who cannot paint. On a finished picture it becomes **Start over**, which everyone sees.
+- **Reduced motion** shows finished pictures, with nothing to paint. **Without 3D or JavaScript** the pictures are a plain list (`Painter.astro`). The 3D scene reads the pictures from that list.
 - The section's camera move is `view.move`, set by `sections/painter/view.ts`. Another section can take the camera along in the same way.
 
 ## From preview to home page
@@ -198,7 +199,7 @@ Copied 2026-12-27 17:47; the easel files 19:17; the Seattle files 19:35; `avatar
 | `passport.js` | `33cf5756fd86` | `stops.yaml`, `sections/traveller/passport.ts`. Its 3D landmarks are not ported: `world-trip.js` replaced them |
 | `diary.js` | `8db562e3bcab` | `sections/traveller/diary.ts` |
 | `make_diary.py` | `8c09c8ec0b4f` | `diary/` |
-| `studio.js` | `586f321c1804` | `sections/painter/` |
+| `studio.js` | `5a7834b9da45` | `sections/painter/` |
 | `viewer.js` | `b7a602e661e3` | `sections/painter/viewer.ts` |
 | `world-city.js` | `42a2acf2b72c` | `backdrops/seattle.ts` |
 | `world/make/city-layers.mjs` | `e9aa9064817b` | `scripts/seattle-layers.mjs`, which draws `images/seattle-layers.png` |
