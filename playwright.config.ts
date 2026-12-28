@@ -8,6 +8,8 @@ export default defineConfig({
   testDir: 'tests/e2e',
   // One browser at a time: drawing 3D without a graphics card uses every core.
   workers: 1,
+  // Software drawing takes twice as long when something else uses the machine.
+  timeout: 90_000,
   forbidOnly: !!process.env.CI,
   reporter: 'list',
   use: { baseURL },

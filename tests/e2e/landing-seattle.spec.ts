@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { at, open } from './hooks';
+import { at, open, STARTS } from './hooks';
 
 type Pans = [x: number, y: number][];
 /** How far each layer has moved: sky, mountain, far towers, near blocks, roof. */
@@ -46,7 +46,7 @@ for (const [name, viewport] of [
       await at(page, time);
       // Wait for the text to slide to its place, then take it away and look at what is behind it
       const log = page.locator('.log');
-      await expect.poll(() => log.evaluate((e) => e.getAnimations({ subtree: true }).filter((a) => a.effect!.getTiming().iterations === 1).length)).toBe(0);
+      await expect.poll(() => log.evaluate((e) => e.getAnimations({ subtree: true }).filter((a) => a.effect!.getTiming().iterations === 1).length), STARTS).toBe(0);
       const texts = await log.evaluate((element) => {
         const list = element.matches('.list');
         const found = [...element.querySelectorAll<HTMLElement>(list ? '.jobs h3, .jobs .role, .jobs .years' : '.tabs button, .now h3, .now .years, .now p span')];
