@@ -82,6 +82,7 @@ export const create: CreateSection = async (context) => {
 
   return {
     root,
+    inspect: () => ({ city: seattle?.uniforms.uCityPan.value.map(({ x, y }) => [x, y]) }),
     resize: log.resize,
     update(frame: Frame) {
       const { dt, now, snap, time, story, visitor, viewport } = frame;
@@ -103,7 +104,7 @@ export const create: CreateSection = async (context) => {
       root.updateWorldMatrix(true, true);
       placeLog(frame);
       // Once we look through his eyes, the view turns around the middle of the screen
-      seattle?.update(camera, now, mix(frame.centre, 0.5, ease(time, 1.26, 1.78)));
+      seattle?.update(camera, now, mix(frame.centre, 0.5, ease(time, 1.26, 1.78)), time);
     },
     dispose() {
       log.dispose();

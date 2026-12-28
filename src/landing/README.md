@@ -68,6 +68,7 @@ Everything the owner edits is in `src/content/landing/`, as Astro content collec
 
 - `images/avatar-wide.webp` and `avatar-tall.webp` are stills of the first animation frame from the landing camera. They hold the avatar's place until 3D is ready, so make them again if the model, light or landing camera changes.
 - `images/social.jpg` is a 1200x630 screenshot of the first screen for link previews.
+- `images/seattle-layers.png` is drawn by `node scripts/seattle-layers.mjs`: five layers that move at their own speed (`LAYERS` in `backdrops/seattle.ts`). It is data for a shader, so it must stay a lossless PNG at its exact size; do not run it through an image optimiser.
 - Astro makes the AVIF and WebP sizes. `tests/e2e/landing-size.spec.ts` holds the budgets: 200 KB for the first screen, 450 KB for all trip photos on a phone.
 
 ## Quality and memory
@@ -80,7 +81,7 @@ Everything the owner edits is in `src/content/landing/`, as Astro content collec
 ## Decided by the owner
 
 - **Outfit change: Overlap.** The new gear starts to appear while the old gear leaves. There is no other version and no switch.
-- **Cat cafe backdrop:** approved as it is in the PoC. **Seattle:** approved too. `seattleBackdrop: false` in `config/options.ts` removes it.
+- **Cat cafe backdrop:** approved as it is in the PoC. **Seattle:** approved too, with its parallax. `seattleBackdrop: false` in `config/options.ts` removes it.
 
 ## Painter's easel
 
@@ -113,12 +114,12 @@ An easel unfolds, a canvas drops onto it, and we look through his eyes. The visi
 
 The PoC may change while it is ported. Before each step, compare its files with these hashes, port any difference, then update the table.
 
-Copied 2026-12-27 17:47; the easel files 19:17. SHA-256, first 12 characters. `world-city.js` has a newer version with parallax, ported next.
+Copied 2026-12-27 17:47; the easel files 19:17; the Seattle files 19:35. SHA-256, first 12 characters.
 
 | PoC file | Hash | Goes to |
 |---|---|---|
 | `avatar-scroll.html` | `31828baf5d74` | layout, components, `landing.css` |
-| `avatar-scroll.js` | `3b6f8b260897` | split as above |
+| `avatar-scroll.js` | `39efb2afb389` | split as above |
 | `scroll-sections.js` | `3278e6d77404` | `sections/cat/yarn.ts`; the gallery is not ported |
 | `scroll-gear.js` | `b10b34b31824` | `scene/gear.ts` |
 | `engineer.js` | `ab77aab0c3a0` | `jobs.yaml`, `sections/engineer/worklog.ts` |
@@ -131,6 +132,7 @@ Copied 2026-12-27 17:47; the easel files 19:17. SHA-256, first 12 characters. `w
 | `diary.js` | `8db562e3bcab` | `sections/diary.ts` |
 | `studio.js` | `586f321c1804` | `sections/painter/` |
 | `viewer.js` | `b7a602e661e3` | `sections/painter/viewer.ts` |
-| `world-city.js` | `09f347ee2a04` | `backdrops/seattle.ts` |
+| `world-city.js` | `42a2acf2b72c` | `backdrops/seattle.ts` |
+| `world/make/city-layers.mjs` | `e9aa9064817b` | `scripts/seattle-layers.mjs`, which draws `images/seattle-layers.png` |
 | `paint-wall.js` | `ead71df4c655` | not ported: an unapproved idea for the Painter section, off by default |
 | `world-cafe.js` | `0b02e29c1386` | `backdrops/cafe/` |
