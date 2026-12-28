@@ -1,6 +1,7 @@
 import { Vector3 } from 'three';
 import { describe, expect, test } from 'vitest';
 import { createCamera } from '../../src/landing/scene/camera';
+import { QUALITY } from '../../src/landing/quality';
 import { createStory } from '../../src/landing/story';
 import type { Frame } from '../../src/landing/types';
 import poc from './fixtures/poc.json';
@@ -14,7 +15,8 @@ function lookFrom(time: number, width: number, height: number) {
   const frame: Frame = {
     dt: 0, now: 0, time, goal: time, snap: true, story, viewport, calm: false,
     pointer: { x: 0, y: 0 }, cursor: { x: 0, y: 0, inside: false },
-    visitor: { chosen: 0, picked: false }, outfit: null
+    visitor: { chosen: 0, picked: false }, outfit: null, centre: 0.5,
+    quality: QUALITY.high
   };
   update(frame);
   return [...camera.position.toArray(), ...camera.getWorldDirection(new Vector3()).toArray()];

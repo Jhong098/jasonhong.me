@@ -2,6 +2,7 @@
 import { Quaternion, Vector3, type PerspectiveCamera } from 'three';
 import type { createPage } from './page';
 import { bytesPerPixel } from './quality';
+import type { Compositor } from './render/compositor';
 import type { Avatar } from './scene/avatar';
 import type { Stage } from './stage';
 import type { Frame } from './types';
@@ -9,18 +10,24 @@ import type { Frame } from './types';
 interface Parts {
   avatar: Avatar;
   camera: PerspectiveCamera;
+  compositor: Compositor;
   cursor: Frame['cursor'];
   draw(dt: number, goal: number, snap: boolean): Frame;
   page: ReturnType<typeof createPage>;
   stage: Stage;
+  /** Resolves when every section has loaded */
+  ready: Promise<void>;
   time(): number;
 }
 
-export function installHooks({ avatar, camera, cursor, draw, page, stage, time }: Parts) {
+export function installHooks({ avatar, camera, compositor, cursor, draw, page, ready, stage, time }: Parts) {
+  let loaded = false;
+  ready.then(() => (loaded = true));
   const turned = new Quaternion();
   const { renderer } = stage;
   const hooks = {
     time,
+    loaded: () => loaded,
     /** Goes to a position and settles there. */
     at(position: number) {
       page.jump(position);
@@ -42,6 +49,8 @@ export function installHooks({ avatar, camera, cursor, draw, page, stage, time }
       avatar.root.parent!.traverseVisible(({ name }) => name && names.push(name));
       return names;
     },
+    /** How solid the glass sheet is, 0 to 1. */
+    glass: () => Number(compositor.overlay?.material.uniforms.uOn.value ?? 0),
     jump: page.jump,
     camera: () => [...camera.position, ...camera.getWorldDirection(new Vector3())],
     /** Degrees the head has turned from straight ahead. */

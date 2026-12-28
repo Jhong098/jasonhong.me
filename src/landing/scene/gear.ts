@@ -4,7 +4,7 @@ import { CapsuleGeometry, Group, Mesh, MeshStandardMaterial, SphereGeometry, typ
 import { disposeTree } from '../dispose';
 import { ease } from '../math';
 import type { OutfitId } from '../outfits';
-import type { Frame, SceneLayer } from '../types';
+import type { Frame, Layer } from '../types';
 import type { Avatar } from './avatar';
 import { advance, spring, type Spring } from './spring';
 
@@ -22,12 +22,12 @@ interface Piece {
   show(amount: number): void;
 }
 
-/** Grows in while dropping the last few centimetres. */
-export function popIn(object: Object3D) {
+/** Grows in while dropping the last few centimetres, or none. */
+export function popIn(object: Object3D, drop = DROP) {
   return (amount: number) => {
     object.visible = amount > 0.01;
     object.scale.setScalar(Math.max(amount, 0.001));
-    object.position.y = (1 - Math.min(amount, 1)) * DROP;
+    object.position.y = (1 - Math.min(amount, 1)) * drop;
   };
 }
 
@@ -95,7 +95,7 @@ export function createGear(avatar: Avatar) {
       }
     },
     dispose: () => hung.forEach(disposeTree)
-  } satisfies Omit<SceneLayer, 'root'> & Record<string, unknown>;
+  } satisfies Layer & Record<string, unknown>;
 }
 
 export type Gear = ReturnType<typeof createGear>;

@@ -5,7 +5,8 @@ import { JOBS } from '@/landing/content/jobs';
 
 <section class="panel engineer" id="engineer" aria-labelledby="engineer-title">
   <h2 class="sr" id="engineer-title">I build software for a living.</h2>
-  <ol class="jobs">
+  <!-- The boxes round the list become the laptop's screen: src/landing/sections/engineer -->
+  <div class="monitor"><div class="log"><div class="win"><ol class="jobs">
     {
       JOBS.map((job) => (
         <li data-job={job.id}>
@@ -21,5 +22,5 @@ import { JOBS } from '@/landing/content/jobs';
         </li>
       ))
     }
-  </ol>
+  </ol></div></div></div>
 </section>

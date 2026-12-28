@@ -10,14 +10,16 @@ export interface Quality {
   samples: number;
   /** Most memory the main picture may take */
   maxBytes: number;
+  /** The work log as bent glass. Without it the panel is solid navy */
+  glass: boolean;
 }
 
 const MB = 1_000_000;
 
 export const QUALITY: Record<QualityName, Quality> = {
-  high: { name: 'high', maxPixelRatio: 1.75, samples: 4, maxBytes: 120 * MB },
-  medium: { name: 'medium', maxPixelRatio: 1.25, samples: 2, maxBytes: 50 * MB },
-  low: { name: 'low', maxPixelRatio: 1, samples: 0, maxBytes: 16 * MB }
+  high: { name: 'high', maxPixelRatio: 1.75, samples: 4, maxBytes: 120 * MB, glass: true },
+  medium: { name: 'medium', maxPixelRatio: 1.25, samples: 2, maxBytes: 50 * MB, glass: true },
+  low: { name: 'low', maxPixelRatio: 1, samples: 0, maxBytes: 16 * MB, glass: false }
 };
 
 /** From best to worst. */

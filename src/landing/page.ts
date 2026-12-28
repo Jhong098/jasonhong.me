@@ -1,6 +1,6 @@
 // The HTML side of the animated page: switches the layout, shows the right text, and turns
 // scrolling and keyboard focus into positions on the timeline.
-import { SECTION_START, TIMELINE_END, WALK } from './config/timeline';
+import { JUMP_COLOURS, SECTION_START, TIMELINE_END, WALK } from './config/timeline';
 import { clamp } from './math';
 import type { OutfitId } from './outfits';
 import { goalFor, PAGE_LENGTH, toScroll } from './scroll';
@@ -9,9 +9,6 @@ import type { StoryState } from './types';
 const ANIMATED = 'animated';
 /** On the first screen, where he can try on outfits. */
 const HERO = 'on-hero';
-/** Where paper, Engineer, Cat and Painter end, for the colour behind a cut. */
-const CUT_COLOURS = [0.6, 5.6, 7.2, 10.7];
-const STOP_SHOWS_FROM = 11.3;
 
 /** Which stop of the trip he is passing. */
 export const stopAt = (walked: number, count: number) =>
@@ -20,7 +17,7 @@ export const stopAt = (walked: number, count: number) =>
 /** Where on the timeline a stop is on show. */
 export const stopTime = (index: number) =>
   Math.max(
-    STOP_SHOWS_FROM,
+    WALK.firstShownFrom,
     WALK.from +
       ((index * WALK.stopSpacing + WALK.firstStop) / WALK.distance) * (TIMELINE_END - WALK.from)
   );
@@ -34,8 +31,8 @@ export function createPage(canvas: HTMLCanvasElement, calm: boolean) {
   let hero: boolean | undefined;
   let stop: number | undefined;
 
-  const jump = (time: number) =>
-    scrollTo({ top: toScroll(time) * canvas.clientHeight, behavior: 'instant' });
+  const jump = (time: number, smooth = false) =>
+    scrollTo({ top: toScroll(time) * canvas.clientHeight, behavior: smooth ? 'smooth' : 'instant' });
 
   /** The section the reader is in on the plain page, or null at the top and in the footer. */
   function sectionInView() {
@@ -97,7 +94,7 @@ export function createPage(canvas: HTMLCanvasElement, calm: boolean) {
 
     /** Hides the picture while the page cuts to a far section. Shows that section's colour. */
     hide(goal: number) {
-      const index = CUT_COLOURS.findIndex((to) => goal < to);
+      const index = JUMP_COLOURS.findIndex((to) => goal < to);
       root.dataset.backdrop = index === 0 ? 'paper' : String(index < 0 ? 3 : index - 1);
       canvas.style.opacity = '0';
     },
@@ -117,3 +114,5 @@ export function createPage(canvas: HTMLCanvasElement, calm: boolean) {
     }
   };
 }
+
+export type Page = ReturnType<typeof createPage>;

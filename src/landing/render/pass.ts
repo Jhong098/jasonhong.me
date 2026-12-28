@@ -22,6 +22,10 @@ export function createPass(renderer: WebGLRenderer) {
       renderer.render(scene, camera);
       renderer.setRenderTarget(null);
     },
+    /** Prepares a material without stopping the page. */
+    async compile(material: ShaderMaterial) {
+      await renderer.compileAsync(new Mesh(geometry, material), camera);
+    },
     dispose: () => geometry.dispose()
   };
 }

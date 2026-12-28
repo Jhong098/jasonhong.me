@@ -6,7 +6,6 @@ import { createCursor, createVisitor } from './input';
 import { createLoader } from './load';
 import { approach, mix } from './math';
 import avatarUrl from './models/avatar.glb?url';
-import headphonesUrl from './models/headphones.glb?url';
 import type { OutfitId } from './outfits';
 import { createPage } from './page';
 import { createCompositor } from './render/compositor';
@@ -15,9 +14,10 @@ import { createCamera } from './scene/camera';
 import { createGear } from './scene/gear';
 import { addLights } from './scene/lights';
 import { createStrokes } from './scene/strokes';
+import { addSections } from './sections';
 import { createStage } from './stage';
 import { createStory } from './story';
-import type { Frame, StoryState, Viewport } from './types';
+import type { Frame, Layer, StoryState, Viewport } from './types';
 
 /**
  * Turns the plain page into the animated one once everything is ready. Until then, and if
@@ -54,7 +54,7 @@ export async function mount(canvas: HTMLCanvasElement): Promise<'animated' | 'st
     scene.add(strokes.root);
     const compositor = createCompositor(stage.renderer, calm);
     const story = createStory();
-    const layers = [avatar, gear, strokes];
+    const layers: Layer[] = [avatar, gear, strokes];
     signal.addEventListener('abort', () => {
       for (const part of [...layers, lights, compositor]) part.dispose();
     });
@@ -78,13 +78,15 @@ export async function mount(canvas: HTMLCanvasElement): Promise<'animated' | 'st
       const frame: Frame = {
         dt, now, time, goal, snap, calm, pointer, cursor, visitor, viewport,
         story: state,
-        outfit: wornNow(state, visitor)
+        outfit: wornNow(state, visitor),
+        centre: 0.5,
+        quality: stage.quality
       };
       page.update(state);
       avatar.update(frame);
       view.update(frame);
       for (const layer of layers) if (layer !== avatar) layer.update(frame);
-      compositor.update(frame, view.centre());
+      compositor.update(frame);
       compositor.render(scene, view.camera);
       return frame;
     };
@@ -108,6 +110,7 @@ export async function mount(canvas: HTMLCanvasElement): Promise<'animated' | 'st
       onResize(next, quality) {
         viewport = next;
         compositor.resize(next, quality);
+        for (const layer of layers) layer.resize?.(next);
       },
       onContextLost: stop
     });
@@ -116,14 +119,18 @@ export async function mount(canvas: HTMLCanvasElement): Promise<'animated' | 'st
     draw(0, page.goal(), true);
     stage.start();
 
-    load(headphonesUrl).then(
-      ({ scene: headphones }) => gear.addHeadphones(headphones),
-      (error) => console.error('The headphones could not be loaded.', error)
-    );
+    performance.mark('landing-live');
+    const { camera } = view;
+    const { renderer } = stage;
+    const context = { avatar, gear, scene, camera, renderer, compositor, page, calm, signal, load };
+    const ready = addSections(context, (layer) => {
+      layers.push(layer);
+      layer.resize?.(viewport);
+    });
 
     if (import.meta.env.PUBLIC_LANDING_HOOKS) {
       const { installHooks } = await import('./hooks');
-      installHooks({ avatar, camera: view.camera, cursor, draw, page, stage, time: () => time });
+      installHooks({ avatar, camera, compositor, cursor, draw, page, stage, ready, time: () => time });
     }
     return 'animated';
   } catch (error) {

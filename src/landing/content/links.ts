@@ -9,6 +9,12 @@ export interface Link {
 
 export const RESUME: Link = { label: 'Resume', href: '/resume.pdf', external: true };
 
+/** Under the finished work log. */
+export const WORK_LINKS: readonly Link[] = [
+  { label: 'open projects', href: '/projects' },
+  { ...RESUME, label: 'open résumé.pdf' }
+];
+
 export const NAV_LINKS: readonly Link[] = [
   { label: 'Blog', href: '/blog' },
   { label: 'Projects', href: '/projects' },

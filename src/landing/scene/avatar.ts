@@ -32,7 +32,6 @@ const POSES: readonly Pose[] = ['idle', 'sit', 'lounge', 'paint', 'walk'];
 /** Seconds. He leaves the ground when he sits down or gets up, and changes pose in the air. */
 const HOP = { duration: 0.52, height: 0.16, changesAt: 0.13, squash: 0.05, squashSeconds: 0.6 };
 const BLEND = { hop: 0.16, quick: 0.25, slow: 0.45, quickBefore: 2 };
-const SIT_SPEED = 0.35;
 /** A small nod while he works. */
 const NOD = { from: 2, rate: 9.4, angle: 0.018 };
 /** Radians. The neck takes the first share of a turn and the head the rest. */
@@ -140,6 +139,7 @@ export function createAvatar({ scene: model, animations }: GLTF) {
   let sincePose = Infinity;
   let turnAmount = 1;
   let catLook = 0;
+  const looking = { yaw: 0, pitch: 0 };
 
   function blendClips({ dt, time, snap }: Frame) {
     const seconds = hopping
@@ -190,6 +190,7 @@ export function createAvatar({ scene: model, animations }: GLTF) {
     let pitch = mix(wanted.pitch * turnAmount, LOOK_AT_CAT.pitch, catLook);
     if (pose === 'sit' && time > NOD.from && !calm) pitch += Math.sin(now * NOD.rate) * NOD.angle;
 
+    Object.assign(looking, { yaw, pitch });
     turn(neck, yaw * LOOK.neckShare, pitch * LOOK.neckShare);
     turn(head, yaw * (1 - LOOK.neckShare), pitch * (1 - LOOK.neckShare));
     const hidden = !calm && time > HEAD_HIDDEN.from && time < HEAD_HIDDEN.to;
@@ -198,6 +199,12 @@ export function createAvatar({ scene: model, animations }: GLTF) {
 
   return {
     root,
+    /** How far his head is turned, in radians. */
+    look: looking,
+    /** Speed of the sitting clip, whose hands move over the keys. */
+    setSitSpeed(speed: number) {
+      clips.sit.action.timeScale = speed;
+    },
     /** What hops and squashes with him */
     body,
     model,
@@ -243,7 +250,6 @@ export function createAvatar({ scene: model, animations }: GLTF) {
       brush.scale.copy(brushSize).multiplyScalar(Math.max(size, 0.001));
 
       clips.walk.action.timeScale = story.pace;
-      clips.sit.action.timeScale = SIT_SPEED;
       // three.js skips bones whose clip value has not changed. Without this the turns add up
       // and his head spins.
       for (const [bone, clipPose] of posed) bone.quaternion.copy(clipPose);

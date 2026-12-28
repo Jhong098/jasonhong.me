@@ -2,8 +2,18 @@
 // screen of scrolling, except in SLOW_ZONES. scroll.ts converts between the two.
 import type { OutfitId } from '../outfits';
 
+/**
+ * How long the Painter section lasts, in screens of scrolling. Everything after it moves along.
+ * It needs at least 1, for the camera to arrive and leave.
+ */
+const PAINTER_LENGTH = 2.9;
+const PAINTER_START = 7.4;
+const PAINTER_END = PAINTER_START + PAINTER_LENGTH;
+/** A position counted from the end of the Painter section. */
+const fromPainterEnd = (distance: number) => Number((PAINTER_END + distance).toFixed(3));
+
 /** The last position. The closing section follows it. */
-export const TIMELINE_END = 13.85;
+export const TIMELINE_END = fromPainterEnd(3.55);
 
 /** Stretches where the page scrolls further for the same distance on the timeline. */
 export const SLOW_ZONES = [
@@ -12,18 +22,23 @@ export const SLOW_ZONES = [
 ] as const;
 
 /** Reduced motion shows only these positions, one still per section. */
-export const REST_POINTS = [0, 3, 6.25, 10, 12.4] as const;
+export const REST_POINTS = [0, 3, 6.25, fromPainterEnd(-0.3), fromPainterEnd(2.1)] as const;
 
 /** Where each section's text is on show, by outfit id. */
 export const PANELS = [
   { from: 1.62, to: 5.1 },
   { from: 5.88, to: 6.85 },
-  { from: 7.4, to: 10.3 },
-  { from: 10.95, to: Infinity }
+  { from: PAINTER_START, to: PAINTER_END },
+  { from: fromPainterEnd(0.65), to: Infinity }
 ] as const;
 
 /** Where links and the keyboard land in each section, by outfit id. */
-export const SECTION_START: Record<OutfitId, number> = { 0: 2.3, 1: 6.2, 2: 7.85, 3: 11.4 };
+export const SECTION_START: Record<OutfitId, number> = {
+  0: 2.3,
+  1: 6.2,
+  2: 7.85,
+  3: fromPainterEnd(1.1)
+};
 
 /** Where things change. Scrolling back, they change again BACKTRACK earlier, so nothing flickers. */
 export const TRIGGERS = {
@@ -35,10 +50,13 @@ export const TRIGGERS = {
   paint: 7.15,
   yellow: 7.2,
   beret: 7.45,
-  travelGear: 10.5,
-  walk: 10.65,
-  pink: 10.7
+  travelGear: fromPainterEnd(0.2),
+  walk: fromPainterEnd(0.35),
+  pink: fromPainterEnd(0.4)
 } as const;
+
+/** Where paper, Engineer, Cat and Painter end, for the colour behind a jump. */
+export const JUMP_COLOURS = [0.6, 5.6, TRIGGERS.yellow, TRIGGERS.pink] as const;
 
 export const BACKTRACK = 0.08;
 /** Closer together where the change is hidden from view or the visitor would notice the gap. */
@@ -48,10 +66,12 @@ export const BACKTRACK_TURN = 0.03;
 /** Walking past the trip's landmarks. */
 export const WALK = {
   /** Scrolling counts as walking from here, just before he sets off */
-  readyFrom: 10.6,
-  from: 10.95,
+  readyFrom: fromPainterEnd(0.3),
+  from: fromPainterEnd(0.65),
   /** Metres walked by the end of the page: past every stop, and a little more */
   distance: 15.1,
+  /** The first stop's page is on show from here */
+  firstShownFrom: fromPainterEnd(1),
   firstStop: 0.5,
   stopSpacing: 2.7,
   /** Metres a second at which the walk plays at its own speed */
@@ -105,8 +125,8 @@ export const CAMERA_PATH: readonly CameraKey[] = [
   // Painter: he stays to the right and the left side is free
   key(7.65,  PAINTER_SIDE, 2.2,  1,    1.1,  0.5,  0.9),
   key(8,     PAINTER_SIDE, 2.2,  1,    1.1,  0.5,  0.9),
-  key(10.15, PAINTER_SIDE, 2.2,  1,    1.1,  0.5,  0.9),
+  key(fromPainterEnd(-0.15), PAINTER_SIDE, 2.2, 1, 1.1, 0.5, 0.9),
   // Traveller
-  key(11.25, -50,          2.4,  0.95, 0.6,  0.27, 0),
-  key(13.85, -53,          2.4,  0.95, 0.6,  0.27, 0)
+  key(fromPainterEnd(0.95), -50, 2.4, 0.95, 0.6, 0.27, 0),
+  key(TIMELINE_END, -53, 2.4, 0.95, 0.6, 0.27, 0)
 ];

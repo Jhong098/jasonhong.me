@@ -14,10 +14,11 @@ export const STARTS = { timeout: 30_000 };
 export const animated = (page: Page) =>
   expect(page.locator('html')).toHaveClass(/animated/, STARTS);
 
+/** Opens the animated page and waits until every section has loaded. */
 export async function open(page: Page, address = PAGE) {
   await page.goto(address);
   await animated(page);
-  await page.waitForFunction(() => window.__landing, null, STARTS);
+  await page.waitForFunction(() => window.__landing?.loaded(), null, STARTS);
 }
 
 export const at = (page: Page, time: number) =>
@@ -27,6 +28,12 @@ export const at = (page: Page, time: number) =>
 export async function frames(page: Page, count: number) {
   const from = await page.evaluate(() => window.__landing.frames());
   await page.waitForFunction((n) => window.__landing.frames() >= n, from + count, STARTS);
+}
+
+/** Scrolls there like a visitor and waits for the page to arrive. */
+export async function scrollTo(page: Page, time: number) {
+  await page.evaluate((t) => window.__landing.jump(t), time);
+  await page.waitForFunction((t) => Math.abs(window.__landing.time() - t) < 0.02, time, STARTS);
 }
 
 export const headTurn = (page: Page) => page.evaluate(() => window.__landing.headTurn());

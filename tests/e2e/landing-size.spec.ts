@@ -1,5 +1,6 @@
 import { brotliCompressSync } from 'node:zlib';
 import { expect, test, type Page } from '@playwright/test';
+import './hooks';
 
 // Budgets from the production plan. Text counts as it is sent live, compressed with Brotli.
 const KB = 1000;
@@ -41,15 +42,28 @@ test('the 3D page is within its budgets', async ({ page }, info) => {
   const loaded = record(page);
   await page.goto('/landing-preview');
   await expect(page.locator('html')).toHaveClass(/animated/, { timeout: 30_000 });
-  const files = await loaded();
+  await page.waitForFunction(() => window.__landing?.loaded(), null, { timeout: 30_000 });
+  const everything = await loaded();
+  // The sections load after the avatar is live. Everything asked for before that counts as first.
+  const later = await page.evaluate(() => {
+    const [live] = performance.getEntriesByName('landing-live');
+    return performance
+      .getEntriesByType('resource')
+      .filter(({ startTime }) => startTime > live.startTime)
+      .map(({ name }) => new URL(name).pathname);
+  });
+  const files = everything.filter(({ path }) => !later.includes(path));
+  const sections = everything.filter(({ path }) => later.includes(path) && path.endsWith('.js'));
   const script = files.filter(({ path }) => /\.(js|wasm)$/.test(path));
   const js = total(files.filter(({ path }) => path.endsWith('.js')));
   info.annotations.push(
     { type: 'script bytes', description: String(js) },
     { type: 'script and decoder bytes', description: String(total(script)) },
+    { type: 'script loaded later', description: list(sections) },
     { type: 'bytes until the avatar is live', description: String(total(files)) }
   );
   expect(files.some(({ path }) => path.endsWith('.glb'))).toBe(true);
+  expect(sections.length, 'sections load after the avatar').toBeGreaterThan(0);
   expect(js, list(script)).toBeLessThan(FIRST_SCRIPT);
   expect(total(files), list(files)).toBeLessThan(LIVE_AVATAR);
 

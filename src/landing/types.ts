@@ -1,6 +1,7 @@
 // Contracts between the landing page modules. See README.md for who implements what.
 import type { Object3D } from 'three';
 import type { OutfitId } from './outfits';
+import type { Quality } from './quality';
 
 /** The clips inside avatar.glb. */
 export type Pose = 'idle' | 'sit' | 'lounge' | 'paint' | 'walk';
@@ -62,6 +63,9 @@ export interface Frame {
   /** Reduced motion: no idle movement, camera drift or bouncing */
   calm: boolean;
   viewport: Viewport;
+  /** Where he stands on the screen, 0 left to 1 right */
+  centre: number;
+  quality: Quality;
 }
 
 /** Anything that lives as long as the page and follows the frame. */

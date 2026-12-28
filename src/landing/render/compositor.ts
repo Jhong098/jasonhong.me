@@ -11,6 +11,7 @@ import {
   type Texture,
   type WebGLRenderer
 } from 'three';
+import { DOTS, type Backdrop } from '../backdrops/pixels';
 import { ease } from '../math';
 import { OUTFITS, type OutfitId } from '../outfits';
 import { PALETTE } from '../palette';
@@ -27,22 +28,56 @@ const LIQUID_LEAVES = { from: 0.3, to: 0.62 };
 /** The new section colour spreads from behind him, faster the further it is. */
 const WIPE = { speed: 1.3, growth: 2, done: 9 };
 
-const COMPOSE = /* glsl */ `
+/** A sheet over the finished picture. It reads the picture from `target`. */
+export interface Overlay {
+  target: WebGLRenderTarget;
+  material: ShaderMaterial;
+  readonly visible: boolean;
+  /** The same uniforms as the last pass, because the paper lies over everything */
+  grain: ReturnType<typeof createGrain>['uniforms'];
+  resize(viewport: Viewport): void;
+  dispose(): void;
+}
+
+const NONE = -1;
+
+const compose = (backdrops: Map<OutfitId, Backdrop>) => /* glsl */ `
   varying vec2 vUv;
   uniform sampler2D uScene, uLiquid, uName;
   uniform vec4 uNamePlace;
   uniform float uWipe, uAspect, uTime, uLiquidOn;
   uniform vec2 uCentre;
+  uniform float uBackdropBefore, uBackdropAfter, uPaper;
   uniform vec3 uBefore, uAfter, uNameColour;
   uniform vec3 uBack[4], uNameIn[4], uEdge[4], uShadow[4], uMiddle[4];
   ${NOISE}
   ${GRAIN}
+  ${backdrops.size ? DOTS : ''}
+  ${[...backdrops.values()].map(({ shader }) => shader).join('')}
+
+  vec3 backdrop(vec3 colour, float section, float near) {
+    ${[...backdrops].map(([id, { call }]) => `if (section == ${id}.) return ${call}(colour, vUv, near);`).join('\n')}
+    return colour;
+  }
+  // The pixels fade out close to him, so he stays easy to see
+  float nearHim() {
+    if (uBackdropBefore < 0. && uBackdropAfter < 0.) return 0.;
+    float covered = 0.;
+    for (int i = 0; i < 8; i++) {
+      float a = float(i) * .785;
+      vec2 way = vec2(cos(a) / uAspect, sin(a));
+      covered += texture2D(uScene, vUv + way * .014).a + texture2D(uScene, vUv + way * .032).a;
+    }
+    return smoothstep(.05, .6, covered / 16.);
+  }
 
   void main() {
     vec2 aspect = vec2(uAspect, 1.);
     float ring = length((vUv - uCentre) * aspect)
       + (cloud((vUv - uCentre) * aspect * 3.2 + uTime * .3) - .5) * .42 * smoothstep(0., .3, uWipe);
-    vec3 behind = mix(uBefore, uAfter, smoothstep(0., .004, uWipe - ring));
+    float near = nearHim();
+    vec3 behind = mix(backdrop(uBefore, uBackdropBefore, near), backdrop(uAfter, uBackdropAfter, near),
+                      smoothstep(0., .004, uWipe - ring));
 
     vec4 dye = texture2D(uLiquid, vUv) * uLiquidOn;
     float most = max(max(dye.x, dye.y), max(dye.z, dye.w));
@@ -67,7 +102,7 @@ const COMPOSE = /* glsl */ `
 
     gl_FragColor = vec4(colour * him.a + behind * (1. - him.a), 1.);
     #include <colorspace_fragment>
-    gl_FragColor.rgb = onPaper(gl_FragColor.rgb);
+    if (uPaper > .5) gl_FragColor.rgb = onPaper(gl_FragColor.rgb);
   }
 `;
 
@@ -95,6 +130,9 @@ export function createCompositor(renderer: WebGLRenderer, calm: boolean) {
     uCentre: { value: new Vector2(0.5, 0.5) },
     uBefore: { value: new Color(PALETTE.paper) },
     uAfter: { value: new Color(PALETTE.paper) },
+    uBackdropBefore: { value: NONE },
+    uBackdropAfter: { value: NONE },
+    uPaper: { value: 1 },
     uNameColour: { value: new Color(PALETTE.pink) },
     uBack: inks('bg'),
     uNameIn: inks('nameColor'),
@@ -103,15 +141,40 @@ export function createCompositor(renderer: WebGLRenderer, calm: boolean) {
     uMiddle: inks('midInk'),
     ...grain.uniforms
   };
-  const compose = new ShaderMaterial({
-    uniforms,
-    vertexShader: FULL_SCREEN,
-    fragmentShader: COMPOSE,
-    depthTest: false
-  });
+  const backdrops = new Map<OutfitId, Backdrop>();
+  const build = () =>
+    new ShaderMaterial({
+      uniforms,
+      vertexShader: FULL_SCREEN,
+      fragmentShader: compose(backdrops),
+      depthTest: false
+    });
+  let material = build();
+  let overlay: Overlay | undefined;
   let backdrop: OutfitId | null = null;
+  let size: Viewport;
 
   return {
+    grain: grain.uniforms,
+    get overlay() {
+      return overlay;
+    },
+
+    /** Draws a world behind a section. Resolves once the graphics card has it ready. */
+    async addBackdrop(section: OutfitId, added: Backdrop) {
+      backdrops.set(section, added);
+      Object.assign(uniforms, added.uniforms);
+      added.resize(size);
+      const next = build();
+      await pass.compile(next);
+      material.dispose();
+      material = next;
+    },
+    setOverlay(added: Overlay) {
+      overlay = added;
+      overlay.resize(size);
+    },
+
     resize(viewport: Viewport, { samples }: Quality) {
       if (picture.samples !== samples) {
         picture.dispose();
@@ -119,19 +182,22 @@ export function createCompositor(renderer: WebGLRenderer, calm: boolean) {
         uniforms.uScene.value = picture.texture;
       }
       picture.setSize(viewport.bufferWidth, viewport.bufferHeight);
+      size = viewport;
+      for (const part of [...backdrops.values(), overlay]) part?.resize(viewport);
       name.resize(viewport);
       uniforms.uName.value = name.texture;
       uniforms.uAspect.value = viewport.width / viewport.height;
       grain.resize(viewport.bufferWidth / viewport.width);
     },
 
-    /** `centre`: where he stands, 0 left to 1 right. New colours spread from there. */
-    update(frame: Frame, centre: number) {
-      const { dt, now, time, snap, story, viewport } = frame;
+    update(frame: Frame) {
+      const { dt, centre, now, time, snap, story, viewport } = frame;
       if (story.backdrop !== backdrop) {
         backdrop = story.backdrop;
         uniforms.uBefore.value.copy(uniforms.uAfter.value);
         uniforms.uAfter.value.set(backdrop === null ? PALETTE.paper : OUTFITS[backdrop].bg);
+        uniforms.uBackdropBefore.value = uniforms.uBackdropAfter.value;
+        uniforms.uBackdropAfter.value = backdrop ?? NONE;
         uniforms.uWipe.value = 0;
       }
       const wipe = uniforms.uWipe.value;
@@ -152,13 +218,18 @@ export function createCompositor(renderer: WebGLRenderer, calm: boolean) {
       renderer.setClearColor(0, 0);
       renderer.clear();
       renderer.render(scene, camera);
-      pass.draw(compose, null);
+      // The sheet's own picture takes memory only while the sheet is in view
+      const covered = Boolean(overlay?.visible);
+      overlay?.target.setSize(covered ? size.bufferWidth : 1, covered ? size.bufferHeight : 1);
+      uniforms.uPaper.value = Number(!covered);
+      pass.draw(material, covered ? overlay!.target : null);
+      if (covered) pass.draw(overlay!.material, null);
     },
 
     dispose() {
       picture.dispose();
-      compose.dispose();
-      for (const part of [liquid, name, grain, pass]) part.dispose();
+      material.dispose();
+      for (const part of [liquid, name, grain, pass, overlay, ...backdrops.values()]) part?.dispose();
     }
   };
 }

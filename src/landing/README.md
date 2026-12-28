@@ -37,7 +37,9 @@ More rows are added as each file arrives.
 | `hooks.ts` | For the browser tests. Built only with `PUBLIC_LANDING_HOOKS=1`, into `dist-test/` | `__at`, `__cam` | 5 | Here |
 | `render/liquid.ts`, `render/name.ts`, `render/grain.ts` | Liquid, name behind him, paper grain | `:88-107`, `pm/grain.js` | 6 | Here |
 | `input.ts`, `scene/gear.ts`, `scene/hair-tuck.ts`, `scene/arm.ts`, `scene/strokes.ts` | Cursor and tried-on outfit; gear on its springs; hair under the cap; arms that reach; brushstrokes between sections | `:114-122`, `:136-139`, `scroll-gear.js`, `pet.js:2-11`, `:72-76` | 6 | Here |
-| `scene/laptop.ts`, `scene/lenses.ts`, `sections/worklog.ts`, `render/glass.ts`, `backdrops/seattle.ts` | Engineer | `:49-56`, `:148-170`, `engineer.js`, `glass.js`, `lens-code.js`, `world-city.js` | 7 | |
+| `sections/index.ts` | Loads the sections one by one, each in its own file, once the avatar is live | | 7 | Here |
+| `sections/engineer/` | `laptop.ts`, `opening.ts` (headphones on, lid open and shut), `worklog.ts`, `letters.ts`, `monitor.ts` (puts the HTML on the laptop's screen), `reflection.ts` (code in his glasses) | `:49-56`, `:148-170`, `engineer.js`, `lens-code.js` | 7 | Here |
+| `render/glass.ts`, `backdrops/pixels.ts`, `backdrops/seattle.ts` | Glass behind the work log; the pixel style of all backdrops; Seattle | `glass.js`, `world-city.js` | 7 | Here |
 | `scene/cat.ts`, `scene/petting.ts`, `backdrops/cafe.ts`, `backdrops/yarn.ts` | Cat | `cat-live.js`, `pet.js`, `world-cafe.js`, `scroll-sections.js:29-46` | 8 | |
 | | Painter: beret and brush. No gallery, see below | `avatar-scroll.js` | 9 | |
 | `sections/passport.ts`, `sections/diary.ts`, `scene/trolley.ts`, `backdrops/landmarks.ts` | Traveller, loaded late | `passport.js`, `diary.js`, `trolley.js` | 10 | |
@@ -61,20 +63,20 @@ More rows are added as each file arrives.
 
 - `quality.ts` has three levels. Each caps the memory of the main picture, 120 MB at most, so a large screen gets fewer pixels, not more memory. A new render target has to fit in the same cap: add it to `bytesPerPixel`.
 - The level drops when frames stay slower than 22 ms. If the lowest level is no faster, the page returns to the level it started at, because something else limits the speed (iPhones in low power mode run at 30 frames a second).
-- Later steps read the level from `Quality` to leave out costly effects.
+- `Quality.glass` is off at the lowest level: the work log then has a plain navy background.
 - Budgets in `landing-size.spec.ts`: 160 KB of script, 1.7 MB until the avatar is live, 2.1 MB for the whole page.
 
 ## Decided by the owner
 
 - **Outfit change: Overlap.** The new gear starts to appear while the old gear leaves. There is no other version and no switch.
-- **Cat cafe backdrop:** approved as it is in the PoC. The Seattle backdrop is not, so it has a switch.
+- **Cat cafe backdrop:** approved as it is in the PoC. **Seattle:** approved too. `seattleBackdrop: false` in `config/options.ts` removes it.
 
 ## Painter's empty slot
 
 The owner has chosen no gallery, so the section shows its headline and nothing else, and no artwork is named or loaded. To add one later:
 
 - **HTML:** pass a component into `<Painter>` in `LandingPage.astro`. It lands in the `<slot />` of `Painter.astro` and is also the version people see without JavaScript.
-- **3D:** add a `SceneLayer` in `sections/` and list it in `index.ts`. The section runs from 7.4 to 10.3 on the timeline.
+- **3D:** add a folder in `sections/` that exports `create`, and list it in `sections/index.ts`. `PAINTER_LENGTH` in `config/timeline.ts` sets how long the section is.
 - **Camera:** it stays with the avatar, who stands to the right with the left side free. A gallery he walks along needs its own camera keys; the PoC's are at `avatar-scroll.js:33-34`.
 
 ## From preview to home page
@@ -99,7 +101,7 @@ The owner has chosen no gallery, so the section shows its headline and nothing e
 
 The PoC may change while it is ported. Before each step, compare its files with these hashes, port any difference, then update the table.
 
-Copied 2026-12-27 17:47. SHA-256, first 12 characters. Last compared: 2026-12-27, step 6, no differences since step 3. In step 3 `avatar-scroll.html`, `avatar-scroll.js` and `world-city.js` had changed: Overlap is fixed, the Painter section is blank by default with the camera staying beside him, and the dot pattern became its own constant. Nothing ported so far was affected.
+Copied 2026-12-27 17:47. SHA-256, first 12 characters. Last compared: 2026-12-27, step 7, no differences since step 3. In step 3 `avatar-scroll.html`, `avatar-scroll.js` and `world-city.js` had changed: Overlap is fixed, the Painter section is blank by default with the camera staying beside him, and the dot pattern became its own constant. Nothing ported so far was affected.
 
 | PoC file | Hash | Goes to |
 |---|---|---|
@@ -107,9 +109,9 @@ Copied 2026-12-27 17:47. SHA-256, first 12 characters. Last compared: 2026-12-27
 | `avatar-scroll.js` | `931a8f84cc0f` | split as above |
 | `scroll-sections.js` | `3278e6d77404` | `backdrops/yarn.ts`; the gallery is not ported |
 | `scroll-gear.js` | `b10b34b31824` | `scene/gear.ts` |
-| `engineer.js` | `ab77aab0c3a0` | `content/jobs.ts`, `sections/worklog.ts` |
+| `engineer.js` | `ab77aab0c3a0` | `content/jobs.ts`, `sections/engineer/worklog.ts` |
 | `glass.js` | `7c41a834425b` | `render/glass.ts` |
-| `lens-code.js` | `6f8d6e227cc3` | `scene/lenses.ts` |
+| `lens-code.js` | `6f8d6e227cc3` | `sections/engineer/reflection.ts` |
 | `cat-live.js` | `1e314236ad56` | `scene/cat.ts` |
 | `pet.js` | `58d835735b7d` | `scene/petting.ts` |
 | `trolley.js` | `e6f6bd7b8dae` | `scene/trolley.ts` |

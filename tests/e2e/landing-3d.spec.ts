@@ -189,7 +189,8 @@ test.describe('phone', () => {
     for (const time of [0, 3, 6.25, 8, 12.4]) {
       await at(page, time);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-      for (const box of await page.locator('.panel.on :is(h2, li.on, .jobs)').all()) {
+      // The work log's text has its own test, in landing-engineer.spec.ts
+      for (const box of await page.locator('.panel.on :is(h2, li.on)').all()) {
         const { x, width } = (await box.boundingBox())!;
         expect(x).toBeGreaterThanOrEqual(0);
         expect(x + width).toBeLessThanOrEqual(390);
