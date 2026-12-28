@@ -7,16 +7,13 @@
   width: min(46vw, 88vh);
   aspect-ratio: 1.42;
   perspective: 1800px;
-  visibility: hidden;
   transform: translateY(60px) rotate(4deg);
   transition:
     opacity 0.3s,
-    visibility 0.3s,
     transform 0.7s cubic-bezier(0.2, 0.9, 0.25, 1);
 }
 
 .animated .has-passport.on {
-  visibility: visible;
   transform: rotate(-1.5deg);
 }
 
@@ -236,13 +233,22 @@
   background: none;
 }
 
+/* The links can always be reached with the keyboard, which brings their page into view */
+.animated .has-passport.shut .stops li {
+  opacity: 0;
+}
+
+.animated .has-passport.shut .stops a {
+  pointer-events: none;
+}
+
 .has-passport .stops :is(.photos, .stamp),
-.has-passport.shut .stops a,
-.has-passport:not(.shut) .open-cover {
+.has-passport .open-cover {
   display: none;
 }
 
-.has-passport :is(.stops a, .open-cover) {
+.has-passport .stops a,
+.has-passport.on.shut .open-cover {
   display: block;
   padding: 12px 18px;
 }
