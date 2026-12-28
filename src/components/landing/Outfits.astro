@@ -1,9 +1,12 @@
 ---
 // Only useful with the live avatar, so the plain page does not show it.
+import { getPage } from '@/landing/content';
 import { OUTFITS } from '@/landing/outfits';
+
+const { hint, outfits } = await getPage();
 ---
 
 <div class="bar outfits" role="group" aria-label="Try on a side of me">
-  {OUTFITS.map(({ name, id }) => <button aria-pressed={id === 0 ? 'true' : 'false'}>{name}</button>)}
+  {OUTFITS.map(({ key, id }) => <button aria-pressed={id === 0 ? 'true' : 'false'}>{outfits[key]}</button>)}
 </div>
-<p class="hint">Click anywhere to change my outfit.</p>
+<p class="hint">{hint}</p>

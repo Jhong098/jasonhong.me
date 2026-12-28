@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
+import { jobStarts } from '../../src/landing/sections/engineer/job-starts';
+import { JOBS, PAGE as PAGE_TEXT } from '../content';
 import { animated, at, open, PAGE, scrollTo, STARTS } from './hooks';
 
 const jobs = (page: Page) => page.locator('.engineer .jobs li');
@@ -16,7 +18,7 @@ test.describe('work log', () => {
     await open(page);
     await page.evaluate(() => window.__landing.pinQuality('low'));
     await scrollTo(page, 2.3);
-    await scrollTo(page, 2.9);
+    await scrollTo(page, jobStarts(JOBS.length)[1] + 0.05);
     const [first, second, third] = await typed(page);
     const lengths = await jobs(page).evaluateAll((items) =>
       items.map((item) => item.querySelector('p:last-child')!.textContent!.length)
@@ -36,8 +38,8 @@ test.describe('work log', () => {
   test('a tab goes to its job, and the end lists every job', async ({ page }) => {
     await open(page);
     await scrollTo(page, 2.3);
-    await page.getByRole('button', { name: 'Go to Hack the North' }).click();
-    await expect(page.locator('.jobs li.now h3')).toContainText('Hack the North', STARTS);
+    await page.getByRole('button', { name: `Go to ${JOBS[3].company}` }).click();
+    await expect(page.locator('.jobs li.now h3')).toContainText(JOBS[3].company, STARTS);
     await at(page, 4.8);
     for (const item of await jobs(page).all()) await expect(item.locator('h3')).toBeInViewport();
     await expect(page.getByRole('link', { name: 'open projects' })).toBeInViewport();
@@ -56,7 +58,8 @@ test.describe('work log', () => {
         window.__landing.jump(to);
         const start = performance.now();
         while (performance.now() - start < 2500) {
-          await new Promise(requestAnimationFrame);
+          // After everything in this frame has run, so the picture is as new as the text
+          await new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
           // During a cut the picture is hidden and stands still
           if (opacity('.stage') < 1) continue;
           const text = opacity('.engineer') * opacity('.monitor');
@@ -70,6 +73,13 @@ test.describe('work log', () => {
     expect(apart.seen).toBeGreaterThan(10);
     expect(apart.far).toEqual([]);
     expect(await page.evaluate(() => window.__landing.glass())).toBeGreaterThan(0.95);
+    // Few frames here fall inside the fade, so also hold the text half way
+    await page.locator('.engineer').evaluate((panel) => {
+      panel.style.transition = 'none';
+      panel.style.opacity = '0.5';
+    });
+    await at(page, 3);
+    expect(await page.evaluate(() => window.__landing.glass())).toBeCloseTo(0.5, 1);
   });
 
   test('the lowest quality has a solid panel instead of glass', async ({ page }) => {
@@ -93,7 +103,7 @@ test.describe('work log', () => {
     await page.waitForFunction(() => window.__landing, null, STARTS);
     await page.evaluate(() => window.__landing.loadAll());
     await at(page, 3);
-    await expect(page.locator('.engineer .jobs')).toContainText('Building finance systems');
+    await expect(page.locator('.engineer .jobs')).toContainText(JOBS[0].summary);
     await expect(page.locator('.engineer .jobs')).toBeInViewport();
   });
 });
@@ -151,7 +161,7 @@ test('the camera rests at the laptop, and quick scrolling back and forth settles
   }
   await scrollTo(page, 6.2);
   await expect(page.locator('.stage')).toHaveCSS('opacity', '1');
-  await expect(page.locator('.panel.on')).toContainText('I answer to cats.');
+  await expect(page.locator('.panel.on')).toContainText(PAGE_TEXT.headlines.cat);
 });
 
 test('his laptop and headphones are only there in Engineer', async ({ page }) => {
@@ -191,7 +201,7 @@ for (const [name, viewport] of [
         }
         return bad;
       });
-    for (const time of [2.02, 2.87, 3.24, 3.6, 4, 4.37, 4.8]) {
+    for (const time of [...jobStarts(JOBS.length).map((start) => start + 0.1), 4.8]) {
       await at(page, time);
       await at(page, time); // the second draw lays out what the first one changed
       await expect.poll(cut, { message: `at ${time}`, ...STARTS }).toEqual([]); // the list slides to its place
@@ -206,7 +216,7 @@ test.describe('reduced motion', () => {
     await open(page);
     await at(page, 3);
     const last = jobs(page).last();
-    await expect(last).toContainText('Monogram');
+    await expect(last).toContainText(JOBS.at(-1)!.company);
     await last.locator('p').last().scrollIntoViewIfNeeded();
     await expect(last.locator('p').last()).toBeInViewport();
     await expect(page.locator('.jobs li.next')).toHaveCount(0);

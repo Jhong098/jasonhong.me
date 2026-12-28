@@ -8,7 +8,7 @@ import poc from './fixtures/poc.json';
 
 function lookFrom(time: number, width: number, height: number) {
   const { camera, update } = createCamera();
-  const story = createStory().advance({ time, goal: time, dt: 0, snap: true, calm: false });
+  const story = createStory(6).advance({ time, goal: time, dt: 0, snap: true, calm: false });
   const viewport = {
     width, height, bufferWidth: width, bufferHeight: height, tall: width < height
   };

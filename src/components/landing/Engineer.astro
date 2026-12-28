@@ -1,14 +1,19 @@
 ---
-import { highlight } from '@/landing/content/highlight';
-import { JOBS } from '@/landing/content/jobs';
+import { getJobs, getPage } from '@/landing/content';
+import { createHighlighter } from '@/landing/content/highlight';
+import Links from './Links.astro';
+
+const { colouredWords, headlines, links } = await getPage();
+const jobs = await getJobs();
+const highlight = createHighlighter(colouredWords);
 ---
 
 <section class="panel engineer" id="engineer" aria-labelledby="engineer-title">
-  <h2 class="sr" id="engineer-title">I build software for a living.</h2>
+  <h2 class="sr" id="engineer-title">{headlines.engineer}</h2>
   <!-- The boxes round the list become the laptop's screen: src/landing/sections/engineer -->
   <div class="monitor"><div class="log"><div class="win"><ol class="jobs">
     {
-      JOBS.map((job) => (
+      jobs.map((job) => (
         <li data-job={job.id}>
           <p class="years">{`// ${job.years}`}</p>
           <h3>
@@ -23,4 +28,5 @@ import { JOBS } from '@/landing/content/jobs';
       ))
     }
   </ol></div></div></div>
+  <template class="work-links"><Links links={links.work} /></template>
 </section>

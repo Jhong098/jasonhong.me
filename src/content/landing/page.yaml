@@ -1,0 +1,42 @@
+# Every other text on the landing page. A comment beside a key says where it shows.
+name: Jason Hong
+title: Jason Hong # browser tab and link previews
+description: Software engineer at Amazon in Seattle. Building finance systems.
+pictureAlt: Jason Hong as a 3D character in a grey hoodie # link previews
+
+headlines:
+  engineer: I build software for a living. # read aloud, not shown
+  cat: I answer to cats.
+  painter: I paint and draw.
+  traveller: I travel to eat and look around.
+
+# The buttons on the first screen
+outfits:
+  engineer: Engineer
+  cat: Cat lover
+  painter: Painter
+  traveller: Traveller
+hint: Click anywhere to change my outfit.
+
+# external: true opens a new tab
+links:
+  top:
+    - { label: Blog, href: /blog }
+    - { label: Projects, href: /projects }
+    - { label: About, href: /about }
+    - { label: Resume, href: /resume.pdf, external: true }
+  work: # under the finished work log
+    - { label: open projects, href: /projects }
+    - { label: open résumé.pdf, href: /resume.pdf, external: true }
+  contact:
+    - { label: Email, href: 'mailto:jhong098@gmail.com' }
+    - { label: GitHub, href: 'https://github.com/Jhong098', external: true }
+    - { label: LinkedIn, href: 'https://linkedin.com/in/jasonhong098', external: true }
+    - { label: Resume, href: /resume.pdf, external: true }
+
+# Words in the job summaries that get a colour, like in a code editor. Numbers such as 30k and
+# 10+ get theirs by themselves.
+colouredWords:
+  products: [Amazon FP&A, Amazon Connect, Amazon Connect Contact Lens, AWS]
+  tools: [LLM-powered, microservices, Node.js, TypeScript, React, Python, Flask, Ruby on Rails, Redux, Qt, C++]
+  verbs: [Building, built, Built, Implemented, Optimized]

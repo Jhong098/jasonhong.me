@@ -1,9 +1,12 @@
 ---
 // The gallery is not decided, so this section shows only its headline. A gallery component
 // goes in the slot from LandingPage.astro; see "Painter's empty slot" in src/landing/README.md.
+import { getPage } from '@/landing/content';
+
+const { headlines } = await getPage();
 ---
 
 <section class="panel painter" id="painter" aria-labelledby="painter-title">
-  <h2 id="painter-title">I paint and draw.</h2>
+  <h2 id="painter-title">{headlines.painter}</h2>
   <slot />
 </section>

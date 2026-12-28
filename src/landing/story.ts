@@ -6,7 +6,8 @@ import {
   PANELS,
   TIMELINE_END,
   TRIGGERS,
-  WALK
+  WALK,
+  walkDistance
 } from './config/timeline';
 import { approach, clamp, mix } from './math';
 import type { OutfitId } from './outfits';
@@ -20,7 +21,7 @@ export interface StoryStep {
   calm: boolean;
 }
 
-export function createStory() {
+export function createStory(stops: number) {
   const passed = new Set<string>();
   /** True after `at`; going back, it stays true a little longer. */
   const past = (name: keyof typeof TRIGGERS, backtrack = BACKTRACK) => {
@@ -37,7 +38,7 @@ export function createStory() {
 
   function walk({ time, goal, dt, snap, calm }: StoryStep) {
     const before = walked;
-    walked = clamp((time - WALK.from) / (TIMELINE_END - WALK.from), 0, 1) * WALK.distance;
+    walked = clamp((time - WALK.from) / (TIMELINE_END - WALK.from), 0, 1) * walkDistance(stops);
     const speed = dt ? (walked - before) / dt : 0;
     const scrolling = Math.abs(goal - time) > 0.02 && time > WALK.readyFrom;
     restingFor = scrolling && !snap ? 0 : restingFor + dt;

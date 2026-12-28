@@ -1,35 +1,64 @@
 // Where everything happens. Positions are on the timeline, not the scroll bar: one unit is one
-// screen of scrolling, except in SLOW_ZONES. scroll.ts converts between the two.
+// screen of scrolling, except in the `stretches` below. scroll.ts converts between the two.
 import type { OutfitId } from '../outfits';
 
-/**
- * How long the Painter section lasts, in screens of scrolling. Everything after it moves along.
- * It needs at least 1, for the camera to arrive and leave.
- */
-const PAINTER_LENGTH = 2.9;
-const PAINTER_START = 7.4;
-const PAINTER_END = PAINTER_START + PAINTER_LENGTH;
-/** A position counted from the end of the Painter section. */
-const fromPainterEnd = (distance: number) => Number((PAINTER_END + distance).toFixed(3));
-
 /** The last position. The closing section follows it. */
-export const TIMELINE_END = fromPainterEnd(3.55);
+export const TIMELINE_END = 13.85;
 
-/** Stretches where the page scrolls further for the same distance on the timeline. */
-export const SLOW_ZONES = [
-  { from: 0.3, to: 2.7, speed: 0.5 }, // the opening
-  { from: 5, to: 6, speed: 0.5 } // the turn to the cat
-] as const;
+/** Where the jobs type themselves, and where the finished list appears. */
+export const WORK_LOG = { firstJob: 1.9, secondJob: 2.75, lastJob: 4.25, list: 4.6 } as const;
 
-/** Reduced motion shows only these positions, one still per section. */
-export const REST_POINTS = [0, 3, 6.25, fromPainterEnd(-0.3), fromPainterEnd(2.1)] as const;
+/** What the length of the page depends on. index.ts counts them in the finished page. */
+export interface Counts {
+  jobs: number;
+  stops: number;
+}
+
+/** How long things take, in screens of scrolling. */
+export const PACE = {
+  perJob: 0.375,
+  /** The middle of the Painter section. Coming and going take about one more screen */
+  painter: 2,
+  perMetreWalked: 2.9 / 15.1,
+  /** However few jobs or stops there are, these stretches keep at least this */
+  least: 0.35
+} as const;
+
+/** A part of the timeline that takes more or fewer screens to scroll than its length. */
+export interface Stretch {
+  from: number;
+  to: number;
+  screens: number;
+}
+
+/**
+ * Positions never move when content is added. Instead these stretches take longer to scroll. Add
+ * more here to slow other parts down; keep them in order and apart.
+ */
+export const stretches = ({ jobs, stops }: Counts): readonly Stretch[] => [
+  { from: 0.3, to: 2.7, screens: 4.8 }, // the opening, at half speed
+  {
+    from: WORK_LOG.secondJob,
+    to: WORK_LOG.lastJob,
+    screens: Math.max(PACE.least, (jobs - 2) * PACE.perJob)
+  },
+  { from: 5, to: 6, screens: 2 }, // the turn to the cat, at half speed
+  { from: 8, to: 10, screens: PACE.painter },
+  { from: WALK.from, to: TIMELINE_END, screens: Math.max(PACE.least, walkDistance(stops) * PACE.perMetreWalked) }
+];
+
+/** Reduced motion shows only these positions: one still per section, and one per stop. */
+export const restPoints = ({ stops }: Counts): readonly number[] => [
+  0, 3, 6.25, 10,
+  ...Array.from({ length: stops }, (_, i) => stopTime(i, stops))
+];
 
 /** Where each section's text is on show, by outfit id. */
 export const PANELS = [
   { from: 1.62, to: 5.1 },
   { from: 5.88, to: 6.85 },
-  { from: PAINTER_START, to: PAINTER_END },
-  { from: fromPainterEnd(0.65), to: Infinity }
+  { from: 7.4, to: 10.3 },
+  { from: 10.95, to: Infinity }
 ] as const;
 
 /** Where links and the keyboard land in each section, by outfit id. */
@@ -37,7 +66,7 @@ export const SECTION_START: Record<OutfitId, number> = {
   0: 2.3,
   1: 6.2,
   2: 7.85,
-  3: fromPainterEnd(1.1)
+  3: 11.4
 };
 
 /** Where things change. Scrolling back, they change again BACKTRACK earlier, so nothing flickers. */
@@ -53,9 +82,9 @@ export const TRIGGERS = {
   paint: 7.15,
   yellow: 7.2,
   beret: 7.45,
-  travelGear: fromPainterEnd(0.2),
-  walk: fromPainterEnd(0.35),
-  pink: fromPainterEnd(0.4)
+  travelGear: 10.5,
+  walk: 10.65,
+  pink: 10.7
 } as const;
 
 /** Where paper, Engineer, Cat and Painter end, for the colour behind a jump. */
@@ -63,13 +92,13 @@ export const JUMP_COLOURS = [0.6, 5.6, TRIGGERS.yellow, TRIGGERS.pink] as const;
 
 export const BACKTRACK = 0.08;
 /** The camera leaves the wider view it has of him on phones. */
-export const LEAVES_PAINTER = [fromPainterEnd(-0.15), fromPainterEnd(0.5)] as const;
+export const LEAVES_PAINTER = [10.15, 10.8] as const;
 /** The brushstrokes that carry the page from Painter to Traveller. */
 export const STROKES_SHOW = {
-  from: fromPainterEnd(-0.1),
-  full: fromPainterEnd(0.4),
-  fades: fromPainterEnd(0.7),
-  gone: fromPainterEnd(1.3)
+  from: 10.2,
+  full: 10.7,
+  fades: 11.0,
+  gone: 11.6
 } as const;
 
 /** Closer together where the change is hidden from view or the visitor would notice the gap. */
@@ -79,12 +108,12 @@ export const BACKTRACK_TURN = 0.03;
 /** Walking past the trip's landmarks. */
 export const WALK = {
   /** Scrolling counts as walking from here, just before he sets off */
-  readyFrom: fromPainterEnd(0.3),
-  from: fromPainterEnd(0.65),
-  /** Metres walked by the end of the page: past every stop, and a little more */
-  distance: 15.1,
+  readyFrom: 10.6,
+  from: 10.95,
+  /** Metres walked after the last stop */
+  after: 1.1,
   /** The first stop's page is on show from here */
-  firstShownFrom: fromPainterEnd(1),
+  firstShownFrom: 11.3,
   firstStop: 0.5,
   stopSpacing: 2.7,
   /** Metres a second at which the walk plays at its own speed */
@@ -96,6 +125,21 @@ export const WALK = {
   /** Seconds he keeps walking after the scrolling stops */
   stopsAfter: 0.3
 } as const;
+
+/** Metres walked by the end of the page: past every stop, and a little more. */
+export const walkDistance = (stops: number) =>
+  WALK.firstStop + Math.max(0, stops - 1) * WALK.stopSpacing + WALK.after;
+
+/** Where on the timeline a stop is on show. */
+export function stopTime(index: number, stops: number) {
+  const passed = (stop: number) =>
+    WALK.from +
+    ((stop * WALK.stopSpacing + WALK.firstStop) / walkDistance(stops)) * (TIMELINE_END - WALK.from);
+  if (index > 0) return passed(index);
+  // He reaches the first stop before its page has settled, so go a little further
+  const halfway = (passed(0) + passed(1)) / 2;
+  return Math.max(passed(0), Math.min(WALK.firstShownFrom, halfway));
+}
 
 export interface CameraKey {
   at: number;
@@ -138,8 +182,8 @@ export const CAMERA_PATH: readonly CameraKey[] = [
   // Painter: he stays to the right and the left side is free
   key(7.65,  PAINTER_SIDE, 2.2,  1,    1.1,  0.5,  0.9),
   key(8,     PAINTER_SIDE, 2.2,  1,    1.1,  0.5,  0.9),
-  key(fromPainterEnd(-0.15), PAINTER_SIDE, 2.2, 1, 1.1, 0.5, 0.9),
+  key(10.15, PAINTER_SIDE, 2.2, 1, 1.1, 0.5, 0.9),
   // Traveller
-  key(fromPainterEnd(0.95), -50, 2.4, 0.95, 0.6, 0.27, 0),
+  key(11.25, -50, 2.4, 0.95, 0.6, 0.27, 0),
   key(TIMELINE_END, -53, 2.4, 0.95, 0.6, 0.27, 0)
 ];

@@ -32,7 +32,6 @@ export const CAT = [0.5, 0.25, 0.12] as const;
 
 /** The name behind him. Sizes and places are shares of the screen. */
 export const NAME = {
-  text: 'Jason Hong',
   width: 0.94,
   height: { wide: 0.42, tall: 0.34 },
   top: { wide: 0.085, tall: 0.09 },

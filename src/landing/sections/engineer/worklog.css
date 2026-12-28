@@ -37,6 +37,7 @@
 .log .tabs {
   display: flex;
   flex: none;
+  flex-wrap: wrap;
   gap: 2px;
   padding: 12px 16px 0;
 }
@@ -108,8 +109,10 @@
 }
 
 .has-log .jobs p:last-child {
+  --size: clamp(17px, 2.05vw, 36px);
+
   max-width: none;
-  font-size: clamp(17px, 2.05vw, 36px);
+  font-size: calc(var(--size) * var(--fit, 1)); /* worklog.ts shrinks long texts */
 }
 
 .has-log .jobs p :is(b, i, u) {
@@ -158,8 +161,11 @@ li:not(.now) .caret {
   }
 }
 
-/* All jobs, one line each */
+/* All jobs, one line each. --row is the most height a line may take, so any number of jobs fits
+   above the links */
 .log.list .jobs {
+  --row: calc((97cqh - 90px) / var(--jobs));
+
   padding: 3cqh 0;
 }
 
@@ -170,7 +176,7 @@ li:not(.now) .caret {
   gap: 1em;
   height: auto;
   margin: 0 14px;
-  padding: 1.5cqh 14px;
+  padding: min(1.5cqh, var(--row) * 0.1) 14px;
   border-radius: 14px;
   line-height: 1.25;
 }
@@ -193,7 +199,7 @@ li:not(.now) .caret {
   flex-wrap: nowrap;
   gap: 1em;
   margin: 0;
-  font-size: clamp(16px, 1.9vw, 32px);
+  font-size: min(clamp(16px, 1.9vw, 32px), var(--row) * 0.6);
 }
 
 .log.list .jobs .role {
@@ -298,27 +304,29 @@ li:not(.now) .caret {
   }
 
   .has-log .jobs p:last-child {
-    font-size: 17px;
+    --size: 17px;
   }
 
   .log.list .jobs {
+    --row: calc((100cqh - 86px) / var(--jobs));
+
     padding: 8px 0;
   }
 
   .log.list .jobs li {
     gap: 0.5em;
     margin: 0 6px;
-    padding: 3px 10px;
+    padding: min(3px, var(--row) * 0.1) 10px;
   }
 
   .log.list .jobs h3 {
     gap: 0.85em;
-    font-size: 15px;
+    font-size: min(15px, var(--row) * 0.6);
   }
 
   .log.list .jobs .role {
     font-size: 11px;
-    white-space: nowrap;
+    line-height: 1.1;
   }
 
   .log.list .jobs .years {

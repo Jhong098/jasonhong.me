@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { PAGE as TEXT } from '../content';
 import { animated, at, open, PAGE, STARTS } from './hooks';
 
 const IN_CAT = 6.25;
@@ -78,7 +79,7 @@ test('the cat comes only when it is wanted: on his shoulder, and in its section'
   // Nobody has moved or scrolled yet
   expect(await page.evaluate(() => window.__landing.loaded())).not.toContain('Cat');
   await page.mouse.click(60, 400);
-  await expect(page.locator('.outfits [aria-pressed=true]')).toHaveText('Cat lover');
+  await expect(page.locator('.outfits [aria-pressed=true]')).toHaveText(TEXT.outfits.cat);
   await page.waitForFunction(() => window.__landing.loaded().includes('Cat'), null, STARTS);
   for (const [time, there] of [[0, true], [0.5, false], [3, false], [5.36, true], [6.25, true], [8, false], [12.4, false]] as const) {
     await at(page, time);

@@ -1,9 +1,9 @@
 // The HTML side of the animated page: switches the layout, shows the right text, and turns
 // scrolling and keyboard focus into positions on the timeline.
-import { JUMP_COLOURS, SECTION_START, TIMELINE_END, WALK } from './config/timeline';
+import { JUMP_COLOURS, SECTION_START, stopTime, WALK } from './config/timeline';
 import { clamp } from './math';
 import type { OutfitId } from './outfits';
-import { goalFor, PAGE_LENGTH, toScroll } from './scroll';
+import { createScroll } from './scroll';
 import type { StoryState } from './types';
 
 const ANIMATED = 'animated';
@@ -14,25 +14,22 @@ const HERO = 'on-hero';
 export const stopAt = (walked: number, count: number) =>
   clamp(Math.round((walked - WALK.firstStop) / WALK.stopSpacing), 0, count - 1);
 
-/** Where on the timeline a stop is on show. */
-export const stopTime = (index: number) =>
-  Math.max(
-    WALK.firstShownFrom,
-    WALK.from +
-      ((index * WALK.stopSpacing + WALK.firstStop) / WALK.distance) * (TIMELINE_END - WALK.from)
-  );
-
 export function createPage(canvas: HTMLCanvasElement, calm: boolean) {
   const root = document.documentElement;
   const main = document.querySelector('main')!;
   const panels = [...main.querySelectorAll<HTMLElement>('.panel')];
   const stops = [...main.querySelectorAll<HTMLElement>('.stops > li')];
+  /** Content decides how long the page is. */
+  const scroll = createScroll({
+    jobs: main.querySelectorAll('.jobs > li').length,
+    stops: stops.length
+  });
   let shown: OutfitId | null | undefined;
   let hero: boolean | undefined;
   let stop: number | undefined;
 
   const jump = (time: number, smooth = false) =>
-    scrollTo({ top: toScroll(time) * canvas.clientHeight, behavior: smooth ? 'smooth' : 'instant' });
+    scrollTo({ top: scroll.toScroll(time) * canvas.clientHeight, behavior: smooth ? 'smooth' : 'instant' });
 
   /** The section the reader is in on the plain page, or null at the top and in the footer. */
   function sectionInView() {
@@ -49,14 +46,16 @@ export function createPage(canvas: HTMLCanvasElement, calm: boolean) {
   }
 
   return {
+    counts: scroll.counts,
+    name: root.querySelector('h1')!.textContent.trim().replace(/\s+/g, ' '),
     jump,
-    goal: () => goalFor(scrollY / canvas.clientHeight, calm),
+    goal: () => scroll.goalFor(scrollY / canvas.clientHeight, calm),
 
     /** Switches to the fixed layout and keeps the reader in the same section. */
     enter(signal: AbortSignal) {
       const section = sectionInView();
       const atEnd = section < 0 && scrollY > innerHeight;
-      main.style.height = `${(PAGE_LENGTH + 1) * 100}lvh`;
+      main.style.height = `${(scroll.length + 1) * 100}lvh`;
       root.classList.add(ANIMATED);
       if (atEnd) scrollTo({ top: root.scrollHeight, behavior: 'instant' });
       else if (section >= 0) jump(SECTION_START[section as OutfitId]);
@@ -69,7 +68,7 @@ export function createPage(canvas: HTMLCanvasElement, calm: boolean) {
           const index = panels.findIndex((panel) => panel.contains(target as Node));
           const stopIndex = stops.findIndex((item) => item.contains(target as Node));
           if (stopIndex >= 0) {
-            if (stopIndex !== stop || shown !== index) jump(stopTime(stopIndex));
+            if (stopIndex !== stop || shown !== index) jump(stopTime(stopIndex, stops.length));
           } else if (index >= 0 && index !== shown) jump(SECTION_START[index as OutfitId]);
         },
         { signal }

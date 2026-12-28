@@ -1,33 +1,45 @@
 // Scroll position to timeline and back. Scroll positions are in screens (viewport heights).
-import { REST_POINTS, SLOW_ZONES, TIMELINE_END } from './config/timeline';
+import { restPoints, stretches, TIMELINE_END, type Counts, type Stretch } from './config/timeline';
 import { clamp } from './math';
 
-const extra = ({ from, to, speed }: (typeof SLOW_ZONES)[number], time: number) =>
-  Math.max(0, Math.min(time, to) - from) * (1 / speed - 1);
+/** Screens this stretch adds before `time`, compared with one screen per unit. */
+function extra({ from, to, screens }: Stretch, time: number) {
+  const length = to - from;
+  return (clamp((time - from) / length, 0, 1)) * (screens - length);
+}
 
-export const toScroll = (time: number) =>
-  SLOW_ZONES.reduce((screens, zone) => screens + extra(zone, time), time);
+export function createScroll(counts: Counts) {
+  const parts = stretches(counts);
+  const rests = restPoints(counts);
 
-export function toTimeline(screens: number) {
-  let position = screens;
-  for (const zone of SLOW_ZONES) {
-    if (position <= zone.from) return position;
-    const inPage = (zone.to - zone.from) / zone.speed;
-    if (position < zone.from + inPage) return zone.from + (position - zone.from) * zone.speed;
-    position -= inPage - (zone.to - zone.from);
+  const toScroll = (time: number) => parts.reduce((sum, part) => sum + extra(part, time), time);
+
+  function toTimeline(screens: number) {
+    let position = screens;
+    for (const { from, to, screens: inPage } of parts) {
+      if (position <= from) return position;
+      if (position < from + inPage) return from + ((position - from) / inPage) * (to - from);
+      position -= inPage - (to - from);
+    }
+    return position;
   }
-  return position;
+
+  return {
+    counts,
+    toScroll,
+    toTimeline,
+    /** Screens to scroll before the closing section arrives. */
+    length: toScroll(TIMELINE_END),
+    /** Where the timeline should be for a scroll position. */
+    goalFor(screens: number, calm: boolean) {
+      const time = clamp(toTimeline(screens), 0, TIMELINE_END);
+      if (!calm) return time;
+      return rests.reduce(
+        (best, rest) => (Math.abs(rest - time) < Math.abs(best - time) ? rest : best),
+        rests[0]
+      );
+    }
+  };
 }
 
-/** Screens to scroll before the closing section arrives. */
-export const PAGE_LENGTH = toScroll(TIMELINE_END);
-
-/** Where the timeline should be for a scroll position. */
-export function goalFor(screens: number, calm: boolean) {
-  const time = clamp(toTimeline(screens), 0, TIMELINE_END);
-  if (!calm) return time;
-  return REST_POINTS.reduce<number>(
-    (best, rest) => (Math.abs(rest - time) < Math.abs(best - time) ? rest : best),
-    REST_POINTS[0]
-  );
-}
+export type Scroll = ReturnType<typeof createScroll>;

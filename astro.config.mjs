@@ -1,11 +1,14 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig, fontProviders } from 'astro/config';
 import react from '@astrojs/react';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
+import { parse } from 'yaml';
 
 /** City names on the passport stamps: the only characters needed from a very large font. */
-const NATIVE_NAMES = '台北九份高雄中大阪京都';
+const STOPS = parse(readFileSync(new URL('./src/content/landing/stops.yaml', import.meta.url), 'utf8'));
+const NATIVE_NAMES = [...new Set(STOPS.map(({ native = '' }) => native).join(''))].sort().join('');
 const PREVIEW_PATH = '/landing-preview';
 
 /**

@@ -1,0 +1,118 @@
+// What the content files in src/content/landing may hold. A mistake stops `pnpm check` and the
+// build with the entry, the field and what is wrong with it.
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { defineCollection, z, type SchemaContext } from 'astro:content';
+import { yamlLoader } from './yaml-loader';
+
+const FOLDER = 'src/content/landing';
+const POSTS = 'src/content/blog';
+
+const text = (longest: number) => z.string().trim().min(1, 'is empty').max(longest);
+/** Place in the file. The loader adds it. */
+const position = z.number();
+
+const job = z.strictObject({
+  id: z.string(),
+  position,
+  company: text(28),
+  role: text(40),
+  years: text(16),
+  summary: text(320),
+  aboutSummary: text(400).optional()
+});
+
+export const LANDMARKS = ['taipei', 'jiufen', 'kaohsiung', 'taichung', 'osaka', 'kyoto'] as const;
+export const STAMP_SHAPES = ['circle', 'hex', 'rect', 'oval', 'diamond', 'octagon'] as const;
+
+/** The post's file, or undefined. Posts are named by their file name without .md or .mdx. */
+const postFile = (id: string) =>
+  [`${POSTS}/${id}.mdx`, `${POSTS}/${id}.md`].find((path) => existsSync(path));
+const postIds = () => readdirSync(POSTS).map((name) => name.replace(/\.mdx?$/, ''));
+
+export const dayHeading = (day: number, city: string) => `Day ${day} - ${city}`;
+
+const stop = ({ image }: SchemaContext) =>
+  z
+    .strictObject({
+      id: z.string(),
+      position,
+      city: text(18),
+      native: z
+        .string()
+        .regex(
+          /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]{1,5}$/u,
+          'must be 1 to 5 Chinese characters or Japanese kana, the only ones in the stamp font. ' +
+            'Leave it out for other scripts'
+        )
+        .optional(),
+      country: text(16),
+      year: z.number().int().min(1990).max(2100),
+      day: z.number().int().positive().optional(),
+      post: z
+        .string()
+        .refine((id) => postFile(id), {
+          error: ({ input }) =>
+            `there is no post "${input}" in ${POSTS}. Posts: ${postIds().join(', ')}`
+        })
+        .optional(),
+      landmark: z.enum(LANDMARKS).optional(),
+      stamp: z
+        .strictObject({
+          shape: z.enum(STAMP_SHAPES),
+          ink: z.string().regex(/^#[0-9a-f]{6}$/i, 'must look like #1E3CAA'),
+          tilt: z.number().min(-20).max(20)
+        })
+        .optional(),
+      photos: z
+        .array(z.strictObject({ file: image(), alt: text(120) }))
+        .min(1, 'needs at least one photo')
+        .max(8)
+    })
+    .superRefine(({ post, day, city }, context) => {
+      const path = post && postFile(post);
+      if (!path || !day) return;
+      const heading = dayHeading(day, city);
+      const headings = readFileSync(path, 'utf8').match(/^#+ .+$/gm) ?? [];
+      if (headings.some((line) => line.replace(/^#+ /, '').trim() === heading)) return;
+      context.addIssue({
+        code: 'custom',
+        path: ['day'],
+        message: `${path} has no heading "${heading}". Correct the day, or leave it out to link to the whole post`
+      });
+    });
+
+const link = z.strictObject({
+  label: text(30),
+  href: z.string().regex(/^(\/|https:\/\/|mailto:)/, 'must start with /, https:// or mailto:'),
+  external: z.boolean().optional()
+});
+const bySection = (longest: number) =>
+  z.strictObject({
+    engineer: text(longest),
+    cat: text(longest),
+    painter: text(longest),
+    traveller: text(longest)
+  });
+const words = z.array(z.string().min(1));
+
+const page = z.strictObject({
+  name: text(24),
+  title: text(70),
+  description: text(200),
+  pictureAlt: text(200),
+  headlines: bySection(60),
+  outfits: bySection(14),
+  hint: text(60),
+  links: z.strictObject({
+    top: z.array(link).max(5),
+    work: z.array(link).max(3),
+    contact: z.array(link).min(1).max(6)
+  }),
+  colouredWords: z.strictObject({ products: words, tools: words, verbs: words })
+});
+
+export const landingCollections = {
+  jobs: defineCollection({ loader: yamlLoader(`${FOLDER}/jobs.yaml`), schema: job }),
+  stops: defineCollection({ loader: yamlLoader(`${FOLDER}/stops.yaml`), schema: stop }),
+  landing: defineCollection({ loader: yamlLoader(`${FOLDER}/page.yaml`, 'page'), schema: page })
+};

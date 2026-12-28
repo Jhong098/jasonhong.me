@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { PAGE as TEXT } from '../content';
 import { at, open, STARTS } from './hooks';
 
 const worn = (page: Page) => page.locator('.outfits [aria-pressed=true]');
@@ -28,11 +29,11 @@ test('a click changes the outfit, a drag does not, and the buttons choose one', 
   await page.mouse.down();
   await page.mouse.move(300, 420, { steps: 5 });
   await page.mouse.up();
-  await expect(worn(page)).toHaveText('Engineer');
+  await expect(worn(page)).toHaveText(TEXT.outfits.engineer);
   await page.mouse.click(60, 400);
-  await expect(worn(page)).toHaveText('Cat lover');
-  await page.getByRole('button', { name: 'Painter' }).click();
-  await expect(worn(page)).toHaveText('Painter');
+  await expect(worn(page)).toHaveText(TEXT.outfits.cat);
+  await page.getByRole('button', { name: TEXT.outfits.painter }).click();
+  await expect(worn(page)).toHaveText(TEXT.outfits.painter);
   expect(await at(page, 0)).toMatchObject({ outfit: 2 });
   // Scrolling puts his own things on, and the choice is there again on the way back
   expect(await at(page, 0.5)).toMatchObject({ outfit: null });
@@ -50,7 +51,7 @@ test('the liquid follows the cursor in the colour of the outfit, and nowhere els
   expect(await share(page, blue)).toBeLessThan(0.02);
   await page.evaluate(() => window.__landing.stroke([0.1, 0.45], [0.3, 0.45], 12));
   expect(await share(page, blue)).toBeGreaterThan(0.5);
-  await page.getByRole('button', { name: 'Painter' }).click();
+  await page.getByRole('button', { name: TEXT.outfits.painter }).click();
   await page.evaluate(() => window.__landing.stroke([0.1, 0.45], [0.3, 0.45], 12));
   expect(await share(page, yellow)).toBeGreaterThan(0.4);
   await at(page, 1.1);
@@ -67,6 +68,6 @@ test.describe('reduced motion', () => {
     await page.evaluate(() => window.__landing.stroke([0.1, 0.45], [0.3, 0.45], 12));
     expect(await share(page, [30, 60, 170])).toBeLessThan(0.02);
     await page.mouse.click(60, 400);
-    await expect(worn(page)).toHaveText('Cat lover');
+    await expect(worn(page)).toHaveText(TEXT.outfits.cat);
   });
 });

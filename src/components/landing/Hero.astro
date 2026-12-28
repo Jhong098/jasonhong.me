@@ -1,6 +1,7 @@
 ---
 // The first screen: the name, and a still of the avatar until the live one is ready.
 import { getImage } from 'astro:assets';
+import { getPage } from '@/landing/content';
 import tall from '@/landing/images/avatar-tall.webp';
 import wide from '@/landing/images/avatar-wide.webp';
 
@@ -9,6 +10,7 @@ const NARROW = '(max-aspect-ratio: 3/4)';
 const FORMATS = ['avif', 'webp'] as const;
 const QUALITY = 60;
 
+const { name } = await getPage();
 const stills = [
   { image: tall, media: NARROW, widths: [480, 780, 1080], sizes: '100vw' },
   { image: wide, media: undefined, widths: [540, 810, 1080], sizes: '75vh' }
@@ -26,7 +28,7 @@ const fallback = await getImage({ src: wide, format: 'webp', width: 810, quality
 ---
 
 <section class="hero" id="top">
-  <h1><span>Jason</span> <span>Hong</span></h1>
+  <h1>{name.split(' ').map((part) => <><span>{part}</span>{' '}</>)}</h1>
   <picture class="poster">
     {sources.map((source) => <source {...source} />)}
     <img src={fallback.src} width={810} height={1080} alt="" fetchpriority="high" decoding="async" />

@@ -2,7 +2,7 @@
 // The whole landing page. Readable as it is; src/landing/index.ts turns it into the animated one.
 import LandingLayout from '@layouts/LandingLayout.astro';
 import { OPTIONS } from '@/landing/config/options';
-import { CONTACT_LINKS, NAV_LINKS } from '@/landing/content/links';
+import { getPage } from '@/landing/content';
 import Cat from './Cat.astro';
 import Engineer from './Engineer.astro';
 import Hero from './Hero.astro';
@@ -15,13 +15,14 @@ interface Props {
   /** Asks search engines to stay away. For the preview address */
   hidden?: boolean;
 }
+const { links } = await getPage();
 ---
 
 <LandingLayout hidden={Astro.props.hidden}>
   {
     OPTIONS.navigation && (
       <nav class="bar" aria-label="Pages">
-        <Links links={NAV_LINKS} />
+        <Links links={links.top} />
       </nav>
     )
   }
@@ -39,7 +40,7 @@ interface Props {
       <footer class="closing">
         <h2 class="sr">Get in touch</h2>
         <nav aria-label="Contact">
-          <Links links={CONTACT_LINKS} />
+          <Links links={links.contact} />
         </nav>
       </footer>
     )

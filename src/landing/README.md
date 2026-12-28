@@ -9,22 +9,30 @@ The page is built at `/landing-preview` until the owner approves it. The prototy
 | To change | Edit |
 |---|---|
 | A colour | `palette.ts` |
-| An outfit's name or colours | `outfits.ts` |
-| A job | `content/jobs.ts`, and `src/pages/about.astro` with it |
-| A stop on the trip | `content/trips.ts`; new Chinese or Japanese characters also go in `NATIVE_NAMES` in `astro.config.mjs` |
-| A trip photo | the file in `images/trips/`, and `content/trip-photos.ts` |
-| The top row or closing links | `content/links.ts` |
+| An outfit's colours | `outfits.ts` |
+| A job, here and on the About page | `src/content/landing/jobs.yaml` |
+| A stop on the trip or its photos | `src/content/landing/stops.yaml`; photos in `photos/` beside it |
+| Headlines, links, outfit names and every other text | `src/content/landing/page.yaml` |
+| How long a job, a stop or a section takes to scroll | `PACE` in `config/timeline.ts` |
 | When something happens, or the camera path | `config/timeline.ts`. `tests/unit/fixtures/poc.json` holds the PoC's values, so update the affected test on purpose |
 | Something undecided on or off | `config/options.ts` |
 
 More rows are added as each file arrives.
+
+## Content
+
+Everything the owner edits is in `src/content/landing/`, as Astro content collections with a strict schema (`content/schema.ts`). They fit better than typed `.ts` files: the blog already works this way, a mistake stops `pnpm check` and the build with the entry and field named, photos can be dropped in at any size, and the text stays out of the browser's scripts.
+
+- Positions on the timeline never move when content is added. `stretches` in `config/timeline.ts` makes parts of it take longer to scroll instead, worked out from the number of jobs and stops.
+- The browser counts jobs and stops in the finished page, so no number is written down twice.
+- `astro.config.mjs` reads the native city names from `stops.yaml` to cut the stamp font down to the characters in use.
 
 ## Modules
 
 | Target | Holds | From the PoC | Step | State |
 |---|---|---|---|---|
 | `palette.ts`, `outfits.ts`, `types.ts` | Colours, outfits, contracts | `avatar-scroll.js:39`, `:80` | 1 | Here |
-| `content/` | Jobs, trips, links: text, alt text and images. No 3D | `engineer.js:2-9`, `passport.js:3` | 2, 3 | Here |
+| `src/content/landing/`, `content/` | The content files, and the code that checks and reads them. No 3D | `engineer.js:2-9`, `passport.js:3` | 2, 3 | Here |
 | `config/options.ts` | One switch per undecided item | | 2 | Here |
 | `src/layouts/LandingLayout.astro`, `src/components/landing/`, `src/styles/landing.css` | The page as plain HTML | `avatar-scroll.html` | 2 | Here |
 | `config/timeline.ts`, `scroll.ts`, `story.ts` | Camera path, thresholds, scroll mapping, what is true when | `avatar-scroll.js:26-38`, `:124`, `:177-188` | 4 | Here, with `camera-path.ts` and `math.ts` |
@@ -111,13 +119,13 @@ Copied 2026-12-27 17:47. SHA-256, first 12 characters. Last compared: 2026-12-27
 | `avatar-scroll.js` | `931a8f84cc0f` | split as above |
 | `scroll-sections.js` | `3278e6d77404` | `sections/cat/yarn.ts`; the gallery is not ported |
 | `scroll-gear.js` | `b10b34b31824` | `scene/gear.ts` |
-| `engineer.js` | `ab77aab0c3a0` | `content/jobs.ts`, `sections/engineer/worklog.ts` |
+| `engineer.js` | `ab77aab0c3a0` | `jobs.yaml`, `sections/engineer/worklog.ts` |
 | `glass.js` | `7c41a834425b` | `render/glass.ts` |
 | `lens-code.js` | `6f8d6e227cc3` | `sections/engineer/reflection.ts` |
 | `cat-live.js` | `1e314236ad56` | `sections/cat/puppet.ts` |
 | `pet.js` | `58d835735b7d` | `scene/arm.ts`, `sections/cat/petting.ts` |
 | `trolley.js` | `e6f6bd7b8dae` | `scene/trolley.ts` |
-| `passport.js` | `33cf5756fd86` | `content/trips.ts`, `sections/passport.ts`, `backdrops/landmarks.ts` |
+| `passport.js` | `33cf5756fd86` | `stops.yaml`, `sections/passport.ts`, `backdrops/landmarks.ts` |
 | `diary.js` | `8db562e3bcab` | `sections/diary.ts` |
 | `viewer.js` | `b7a602e661e3` | not ported unless something other than a gallery needs it |
 | `world-city.js` | `09f347ee2a04` | `backdrops/seattle.ts` |

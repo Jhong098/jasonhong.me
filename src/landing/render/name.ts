@@ -10,9 +10,9 @@ const SPACING = -14;
 const LINE = 330;
 const FIRST_LINE = 320;
 
-function draw(tall: boolean) {
+function draw(name: string, tall: boolean) {
   const family = getComputedStyle(document.documentElement).getPropertyValue('--font-display');
-  const lines = tall ? NAME.text.split(' ') : [NAME.text];
+  const lines = tall ? name.split(' ') : [name];
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d')!;
   const style = () => {
@@ -22,7 +22,7 @@ function draw(tall: boolean) {
   };
   style();
   canvas.width = Math.ceil(Math.max(...lines.map((line) => context.measureText(line).width)) + 50);
-  canvas.height = tall ? 740 : 430;
+  canvas.height = FIRST_LINE + (lines.length - 1) * LINE + (tall ? 90 : 110);
   style(); // setting the size clears it
   lines.forEach((line, i) =>
     context.fillText(line, (canvas.width + SPACING) / 2, FIRST_LINE + i * LINE)
@@ -33,7 +33,7 @@ function draw(tall: boolean) {
 }
 
 /** `texture` is null until the first resize. `place` is left, bottom, width, height of the screen. */
-export function createName() {
+export function createName(name: string) {
   let drawn: ReturnType<typeof draw> | undefined;
   let wasTall: boolean | undefined;
   const place = new Vector4(0, 0, 1, 1);
@@ -46,7 +46,7 @@ export function createName() {
       if (tall === wasTall) return;
       wasTall = tall;
       drawn?.texture.dispose();
-      drawn = draw(tall);
+      drawn = draw(name, tall);
     },
     update(time: number, { width, height, tall }: Viewport) {
       const most = tall ? NAME.height.tall : NAME.height.wide;

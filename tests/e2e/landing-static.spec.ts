@@ -1,7 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { JOBS } from '../../src/landing/content/jobs';
-import { CONTACT_LINKS, NAV_LINKS } from '../../src/landing/content/links';
-import { STOPS, stopLink } from '../../src/landing/content/trips';
+import { JOBS, PAGE as TEXT, STOPS } from '../content';
 
 const PAGE = '/landing-preview';
 
@@ -11,20 +9,22 @@ test.describe('without JavaScript', () => {
   test('every job, stop and link can be read', async ({ page }) => {
     await page.goto(PAGE);
 
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Jason Hong');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(TEXT.name);
     const jobs = page.locator('.jobs li');
     await expect(jobs).toHaveCount(JOBS.length);
     for (const [i, job] of JOBS.entries()) {
       await expect(jobs.nth(i)).toBeVisible();
       await expect(jobs.nth(i)).toContainText(job.summary);
     }
-    for (const stop of STOPS) {
-      await expect(page.getByRole('link', { name: `Read about ${stop.city}` })).toHaveAttribute(
-        'href',
-        stopLink(stop)
-      );
+    const stops = page.locator('.stops > li');
+    await expect(stops).toHaveCount(STOPS.length);
+    for (const [i, { city, photos, post }] of STOPS.entries()) {
+      const stop = stops.nth(i);
+      await expect(stop.getByRole('heading')).toHaveText(city);
+      for (const { alt } of photos) await expect(stop.getByAltText(alt, { exact: true })).toBeVisible();
+      await expect(stop.getByRole('link')).toHaveCount(post ? 1 : 0);
     }
-    for (const [name, links] of [['Pages', NAV_LINKS], ['Contact', CONTACT_LINKS]] as const) {
+    for (const [name, links] of [['Pages', TEXT.links.top], ['Contact', TEXT.links.contact]] as const) {
       for (const { label, href } of links) {
         const link = page.getByRole('navigation', { name }).getByRole('link', { name: label });
         await expect(link).toBeVisible();
@@ -33,11 +33,24 @@ test.describe('without JavaScript', () => {
     }
   });
 
+  test('every trip link opens a post at a heading that exists', async ({ page }) => {
+    await page.goto(PAGE);
+    const links = await page
+      .locator('.stops a')
+      .evaluateAll((all) => all.map((link) => (link as HTMLAnchorElement).href));
+    for (const link of links) {
+      await page.goto(link);
+      const { hash } = new URL(link);
+      if (hash) await expect(page.locator(`[id="${decodeURIComponent(hash.slice(1))}"]`)).toHaveCount(1);
+      else await expect(page.locator('h1').first()).toBeVisible();
+    }
+  });
+
   test('the undecided gallery leaves no trace', async ({ page }) => {
     await page.goto(PAGE);
-    const painter = page.getByRole('region', { name: 'I paint and draw.' });
+    const painter = page.getByRole('region', { name: TEXT.headlines.painter });
     await expect(painter).toBeVisible();
-    await expect(painter).toHaveText('I paint and draw.');
+    await expect(painter).toHaveText(TEXT.headlines.painter);
     await expect(painter.locator('img')).toHaveCount(0);
   });
 });

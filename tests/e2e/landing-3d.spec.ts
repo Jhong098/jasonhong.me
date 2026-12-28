@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { JOBS, PAGE as TEXT } from '../content';
 import { animated, at, frames, headTurn, open, PAGE, STARTS } from './hooks';
 
 test.describe('animated page', () => {
@@ -10,10 +11,10 @@ test.describe('animated page', () => {
 
     for (const [time, pose, colour, text] of [
       [0, 'idle', null, null],
-      [3, 'sit', 0, 'Amazon'],
-      [6.25, 'lounge', 1, 'I answer to cats.'],
-      [8, 'paint', 2, 'I paint and draw.'],
-      [12.4, 'idle', 3, 'I travel to eat and look around.']
+      [3, 'sit', 0, JOBS[0].company],
+      [6.25, 'lounge', 1, TEXT.headlines.cat],
+      [8, 'paint', 2, TEXT.headlines.painter],
+      [12.4, 'idle', 3, TEXT.headlines.traveller]
     ] as const) {
       // Section, colour and gear always change together
       expect(await at(page, time)).toMatchObject({ pose, backdrop: colour, outfit: colour });
@@ -31,7 +32,7 @@ test.describe('animated page', () => {
     await open(page);
     await page.evaluate(() => scrollTo(0, innerHeight * 4));
     await page.waitForFunction(() => window.__landing.time() > 2, null, STARTS);
-    await expect(page.locator('.panel.on')).toContainText('Amazon');
+    await expect(page.locator('.panel.on')).toContainText(JOBS[0].company);
     await page.evaluate(() => scrollTo(0, 0));
     await page.waitForFunction(() => window.__landing.time() === 0, null, STARTS);
     await expect(page.locator('.panel.on')).toHaveCount(0);
@@ -42,10 +43,10 @@ test.describe('animated page', () => {
     const held = new Promise<void>((resolve) => (release = resolve));
     await page.route('**/*.glb', (route) => held.then(() => route.continue()));
     await page.goto(`${PAGE}#painter`);
-    await expect(page.getByRole('heading', { name: 'I paint and draw.' })).toBeInViewport();
+    await expect(page.getByRole('heading', { name: TEXT.headlines.painter })).toBeInViewport();
     release();
     await animated(page);
-    await expect(page.locator('.panel.on')).toHaveText('I paint and draw.');
+    await expect(page.locator('.panel.on')).toHaveText(TEXT.headlines.painter);
   });
 
   test('his head does not spin while the page rests', async ({ page }) => {
@@ -128,7 +129,7 @@ test.describe('falls back to the plain page', () => {
     await at(page, 6.25);
     await page.evaluate(() => window.__landing.loseContext());
     await expect(page.locator('html')).not.toHaveClass(/animated/);
-    await expect(page.getByRole('heading', { name: 'I answer to cats.' })).toBeInViewport();
+    await expect(page.getByRole('heading', { name: TEXT.headlines.cat })).toBeInViewport();
     await expect(page.locator('canvas.stage')).toBeHidden();
     const stopped = await page.evaluate(() => window.__landing.frames());
     await page.waitForTimeout(500);

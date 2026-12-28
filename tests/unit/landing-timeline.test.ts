@@ -1,10 +1,23 @@
 import { describe, expect, test } from 'vitest';
 import { cameraAt } from '../../src/landing/camera-path';
-import { CAMERA_PATH, PANELS, REST_POINTS, SECTION_START, TIMELINE_END } from '../../src/landing/config/timeline';
-import { goalFor, PAGE_LENGTH, toScroll, toTimeline } from '../../src/landing/scroll';
+import {
+  CAMERA_PATH,
+  PACE,
+  PANELS,
+  restPoints,
+  SECTION_START,
+  stopTime,
+  stretches,
+  TIMELINE_END
+} from '../../src/landing/config/timeline';
+import { createScroll } from '../../src/landing/scroll';
 import { createStory } from '../../src/landing/story';
 // Recorded from the prototype, so the port can be checked against it number by number.
 import poc from './fixtures/poc.json';
+
+/** The prototype has six jobs and six stops. */
+const POC = { jobs: 6, stops: 6 };
+const { toScroll, toTimeline, goalFor, length: PAGE_LENGTH } = createScroll(POC);
 
 const advance = (story: ReturnType<typeof createStory>, time: number) =>
   story.advance({ time, goal: time, dt: 0, snap: true, calm: false });
@@ -13,7 +26,8 @@ describe('scroll', () => {
   test('matches the prototype', () => {
     expect(TIMELINE_END).toBe(poc.end);
     expect(PAGE_LENGTH).toBeCloseTo(poc.pageLength, 5);
-    expect(REST_POINTS).toEqual(poc.rest);
+    // The prototype has one still for the whole trip; here every stop has its own
+    expect(restPoints(POC).slice(0, 4)).toEqual(poc.rest.slice(0, 4));
     for (const [time, screens] of poc.scroll) expect(toScroll(time)).toBeCloseTo(screens, 5);
   });
 
@@ -31,7 +45,37 @@ describe('scroll', () => {
   test('reduced motion only stops at rest points', () => {
     const stops = new Set<number>();
     for (let screens = 0; screens <= PAGE_LENGTH; screens += 0.05) stops.add(goalFor(screens, true));
-    expect([...stops]).toEqual([...REST_POINTS]);
+    expect([...stops]).toEqual([...restPoints(POC)]);
+  });
+
+  test.each([[1, 1], [2, 0], [3, 2], [9, 6], [6, 11], [14, 20]])(
+    'works with %i jobs and %i stops',
+    (jobs, stops) => {
+      const counts = { jobs, stops };
+      const scroll = createScroll(counts);
+      let before = -1;
+      for (let time = 0; time <= TIMELINE_END; time += 0.01) {
+        const screens = scroll.toScroll(time);
+        expect(screens).toBeGreaterThan(before);
+        expect(scroll.toTimeline(screens)).toBeCloseTo(time, 9);
+        before = screens;
+      }
+      const times = Array.from({ length: stops }, (_, i) => stopTime(i, stops));
+      expect(times).toEqual([...new Set(times)].sort((a, b) => a - b));
+      expect(times.every((time) => time < TIMELINE_END)).toBe(true);
+    }
+  );
+
+  test('each job and each stop makes the page longer by the same amount', () => {
+    const length = (jobs: number, stops: number) => createScroll({ jobs, stops }).length;
+    expect(length(7, 6) - length(6, 6)).toBeCloseTo(PACE.perJob, 5);
+    expect(length(9, 6) - length(8, 6)).toBeCloseTo(PACE.perJob, 5);
+    expect(length(6, 7) - length(6, 6)).toBeCloseTo(length(6, 12) - length(6, 11), 5);
+  });
+
+  test('stretches are in order and apart', () => {
+    const edges = stretches(POC).flatMap(({ from, to }) => [from, to]);
+    expect(edges).toEqual([...edges].sort((a, b) => a - b));
   });
 });
 
@@ -55,7 +99,7 @@ describe('camera path', () => {
 
 describe('story', () => {
   test('matches the prototype, forwards and then back', () => {
-    const story = createStory();
+    const story = createStory(POC.stops);
     const names = { visitor: 4, none: 4 };
     for (const [way, time, pose, outfit, backdrop, panel] of poc.story) {
       const state = advance(story, Number(time));
@@ -72,7 +116,7 @@ describe('story', () => {
   });
 
   test('nothing flickers when the page rocks by a hair', () => {
-    const story = createStory();
+    const story = createStory(POC.stops);
     for (let time = 0; time < TIMELINE_END; time += 0.01) {
       const step = (at: number) =>
         story.advance({ time: at, goal: at, dt: 0.016, snap: false, calm: false });
@@ -88,7 +132,7 @@ describe('story', () => {
   });
 
   test('he walks while the page scrolls and then stands', () => {
-    const story = createStory();
+    const story = createStory(POC.stops);
     const at = (time: number, goal: number) =>
       story.advance({ time, goal, dt: 0.1, snap: false, calm: false });
     at(12, 12);
@@ -101,12 +145,12 @@ describe('story', () => {
   });
 
   test.each([0, 1, 2, 3] as const)('jumping to section %i shows its own text', (id) => {
-    expect(advance(createStory(), SECTION_START[id]).panel).toBe(id);
+    expect(advance(createStory(POC.stops), SECTION_START[id]).panel).toBe(id);
   });
 
   test('every section has a still for reduced motion', () => {
     for (const { from, to } of PANELS) {
-      expect(REST_POINTS.some((rest) => rest > from && rest < to)).toBe(true);
+      expect(restPoints(POC).some((rest) => rest > from && rest < to)).toBe(true);
     }
   });
 });

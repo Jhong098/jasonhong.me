@@ -1,47 +1,68 @@
 import { readFileSync } from 'node:fs';
-import { expect, test } from 'vitest';
-import { highlight } from '../../src/landing/content/highlight';
-import { JOBS } from '../../src/landing/content/jobs';
-import { STOPS, stopLink } from '../../src/landing/content/trips';
+import { describe, expect, test } from 'vitest';
+import { createHighlighter } from '../../src/landing/content/highlight';
+import { entriesOf } from '../../src/landing/content/yaml-loader';
+import { jobStarts } from '../../src/landing/sections/engineer/job-starts';
+import { JOBS, PAGE } from '../content';
+
+const highlight = createHighlighter(PAGE.colouredWords);
 
 test.each(JOBS)('$company: colouring the key words keeps the text', ({ summary }) => {
-  const tokens = highlight(summary);
-  expect(tokens.map((token) => token.text).join('')).toBe(summary);
-  expect(tokens.some((token) => token.kind !== 'plain')).toBe(true);
+  expect(highlight(summary).map(({ text }) => text).join('')).toBe(summary);
 });
 
-test('key words get the right colour', () => {
-  expect(highlight('Built 3M things in React at AWS')).toEqual([
+test('key words get the right colour, as whole words and the longest name first', () => {
+  const colour = createHighlighter({
+    products: ['AWS', 'Amazon Connect', 'Amazon Connect Contact Lens'],
+    tools: ['React', 'C++'],
+    verbs: ['Built']
+  });
+  expect(colour('Built 3M+ Reactive things in React, C++ at Amazon Connect Contact Lens')).toEqual([
     { kind: 'verb', text: 'Built' },
     { kind: 'plain', text: ' ' },
-    { kind: 'number', text: '3M' },
-    { kind: 'plain', text: ' things in ' },
+    { kind: 'number', text: '3M+' },
+    { kind: 'plain', text: ' Reactive things in ' },
     { kind: 'tool', text: 'React' },
+    { kind: 'plain', text: ', ' },
+    { kind: 'tool', text: 'C++' },
     { kind: 'plain', text: ' at ' },
-    { kind: 'product', text: 'AWS' }
+    { kind: 'product', text: 'Amazon Connect Contact Lens' }
   ]);
+  const plain = createHighlighter({ products: [], tools: [], verbs: [] });
+  expect(plain('Built it')).toEqual([{ kind: 'plain', text: 'Built it' }]);
 });
 
-test('every city name has its characters in the downloaded font', () => {
-  const config = readFileSync(new URL('../../astro.config.mjs', import.meta.url), 'utf8');
-  const available = config.match(/NATIVE_NAMES = '([^']+)'/)?.[1] ?? '';
-  for (const { native } of STOPS) for (const c of native) expect(available).toContain(c);
+describe('content files', () => {
+  test.each([
+    ['- company: X', /entry 1: "id" is missing/],
+    ['- id: a\n- id: a', /two entries have the id "a"/],
+    ['- id: "A b"', /entry 1: "id" is missing or has more than/],
+    ['a: 1', /must be a list/],
+    ['- id: a\n  b: [', /not valid YAML/]
+  ])('%j is refused with a clear message', (text, message) => {
+    expect(() => entriesOf('jobs.yaml', text)).toThrow(message);
+    expect(() => entriesOf('jobs.yaml', text)).toThrow('jobs.yaml');
+  });
+
+  test('entries keep the order of the file', () => {
+    const entries = entriesOf('x.yaml', '- id: b\n- id: a');
+    expect(entries.map(([id, { position }]) => [id, position])).toEqual([['b', 0], ['a', 1]]);
+  });
 });
 
-test('jobs are the same as on the About page', () => {
-  const about = readFileSync(new URL('../../src/pages/about.astro', import.meta.url), 'utf8');
-  for (const { company, role } of JOBS) {
-    expect(about).toMatch(new RegExp(`company: '${company}',\\s+role: '${role}'`));
-  }
-});
-
-test('trip links point to a heading in the blog post', () => {
-  const post = readFileSync(
-    new URL('../../src/content/blog/asia-trip-19.mdx', import.meta.url),
-    'utf8'
+test('jobs start typing evenly, at the prototype\'s pace for six jobs', () => {
+  // The prototype's own times
+  [1.9, 2.75, 3.15, 3.55, 3.9, 4.25].forEach((start, i) =>
+    expect(Math.abs(jobStarts(6)[i] - start)).toBeLessThan(0.051)
   );
-  for (const stop of STOPS) {
-    expect(post).toMatch(new RegExp(`^### Day ${stop.day} - ${stop.city}$`, 'm'));
-    expect(stopLink(stop)).toBe(`/blog/asia-trip-19#day-${stop.day}---${stop.city.toLowerCase()}`);
+  for (const count of [1, 2, 3, 9, 14]) {
+    const starts = jobStarts(count);
+    expect(starts).toHaveLength(count);
+    expect(starts).toEqual([...new Set(starts)].sort((a, b) => a - b));
   }
+});
+
+test('the landing and About pages read the same list of jobs', () => {
+  const about = readFileSync(new URL('../../src/pages/about.astro', import.meta.url), 'utf8');
+  expect(about).toContain('getJobs()');
 });

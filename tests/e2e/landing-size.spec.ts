@@ -1,5 +1,6 @@
 import { brotliCompressSync } from 'node:zlib';
 import { expect, test, type Page } from '@playwright/test';
+import { STOPS } from '../content';
 import './hooks';
 
 // Budgets from the production plan. Text counts as it is sent live, compressed with Brotli.
@@ -126,7 +127,7 @@ test.describe('phone, scrolled to the end', () => {
     await page.waitForLoadState('networkidle');
     const photos = (await loaded()).filter((f) => f.type === 'image' && !f.path.includes('avatar-'));
     test.info().annotations.push({ type: 'bytes', description: String(total(photos)) });
-    expect(photos).toHaveLength(12);
+    expect(photos).toHaveLength(STOPS.flatMap((stop) => stop.photos).length);
     expect(total(photos), list(photos)).toBeLessThan(PHONE_PHOTOS);
   });
 });

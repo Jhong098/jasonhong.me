@@ -1,12 +1,14 @@
 ---
 import { Picture } from 'astro:assets';
-import { TRIP_PHOTOS } from '@/landing/content/trip-photos';
-import { STOPS, stopLink } from '@/landing/content/trips';
+import { getPage, getStops, stopLink } from '@/landing/content';
 import Stamp from './Stamp.astro';
+
+const { headlines } = await getPage();
+const stops = await getStops();
 ---
 
 <section class="panel traveller" id="traveller" aria-labelledby="traveller-title">
-  <h2 id="traveller-title">I travel to eat and look around.</h2>
+  <h2 id="traveller-title">{headlines.traveller}</h2>
   <!-- Uneven ink for the stamps -->
   <svg class="sr" width="0" height="0" aria-hidden="true">
     <filter id="stamp-ink" x="-10%" y="-10%" width="120%" height="120%">
@@ -19,13 +21,13 @@ import Stamp from './Stamp.astro';
   </svg>
   <ol class="stops">
     {
-      STOPS.map((stop) => (
+      stops.map((stop) => (
         <li>
           <h3>{stop.city}</h3>
           <div class="photos">
-            {TRIP_PHOTOS[stop.id].map(({ image, alt }) => (
+            {stop.photos.map(({ file, alt }) => (
               <Picture
-                src={image}
+                src={file}
                 alt={alt}
                 formats={['avif', 'webp']}
                 widths={[240, 360, 540, 800]}
@@ -35,9 +37,11 @@ import Stamp from './Stamp.astro';
             ))}
           </div>
           <Stamp stop={stop} />
-          <a class="button" href={stopLink(stop)}>
-            Read about {stop.city}
-          </a>
+          {stopLink(stop) && (
+            <a class="button" href={stopLink(stop)}>
+              Read about {stop.city}
+            </a>
+          )}
         </li>
       ))
     }

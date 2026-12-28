@@ -110,10 +110,10 @@ const inks = (key: 'bg' | 'nameColor' | 'edge' | 'shadowInk' | 'midInk') => ({
   value: OUTFITS.map((outfit) => new Color(outfit[key]))
 });
 
-export function createCompositor(renderer: WebGLRenderer, calm: boolean) {
+export function createCompositor(renderer: WebGLRenderer, nameText: string, calm: boolean) {
   const pass = createPass(renderer);
   const liquid = createLiquid(pass);
-  const name = createName();
+  const name = createName(nameText);
   const grain = createGrain(calm);
   // 8 bits a channel in sRGB: half the memory of the prototype's 16 bits, without banding.
   let picture = new WebGLRenderTarget(4, 4, { colorSpace: SRGBColorSpace });

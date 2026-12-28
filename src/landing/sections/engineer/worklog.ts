@@ -1,26 +1,20 @@
 // The work log on the laptop: each job types itself as the page scrolls, and letters fly up from
 // the keys to the caret. It reuses the job list already in the page.
-import { WORK_LINKS } from '../../content/links';
+import { WORK_LOG } from '../../config/timeline';
 import { ease } from '../../math';
 import type { Page } from '../../page';
 import type { Frame } from '../../types';
+import { jobStarts } from './job-starts';
 import { createFlyingLetters, randomGlyph } from './letters';
 import './worklog.css';
 
-/** Where the first job types, where the second and last do, and where all of them are listed. */
-const TYPES = { first: 1.9, second: 2.75, last: 4.25, list: 4.6 };
 const SHOWS = { from: 1.75, to: 5.25 };
 const LETTERS_PER_SECOND = 62;
 /** Letters that are still random at the end of the typed text. */
 const UNSETTLED = 5;
-const ALL = 999;
-
-export const jobStarts = (count: number) =>
-  Array.from({ length: count }, (_, i) =>
-    i === 0
-      ? TYPES.first
-      : TYPES.second + ((i - 1) * (TYPES.last - TYPES.second)) / Math.max(1, count - 2)
-  );
+const ALL = 9999;
+/** Share of its normal size a long summary may shrink to. */
+const SMALLEST = 0.5;
 
 const element = <K extends keyof HTMLElementTagNameMap>(tag: K, name = '', text = '') => {
   const made = document.createElement(tag);
@@ -71,14 +65,10 @@ export function createWorkLog(section: HTMLElement, page: Page, calm: boolean) {
     return { item, tab, summary, words, length: summary.textContent!.length, typed: 0 };
   });
   type Job = (typeof jobs)[number];
-  for (const { label, href, external } of WORK_LINKS) {
-    const link = element('a', '', label);
-    link.href = href;
-    if (external) Object.assign(link, { target: '_blank', rel: 'noopener' });
-    links.append(link);
-  }
+  links.append(section.querySelector<HTMLTemplateElement>('.work-links')!.content.cloneNode(true));
   log.prepend(tabs);
   log.querySelector('.win')!.append(links);
+  log.style.setProperty('--jobs', String(items.length));
   section.classList.add('has-log');
   log.classList.toggle('calm', calm);
 
@@ -106,7 +96,20 @@ export function createWorkLog(section: HTMLElement, page: Page, calm: boolean) {
   }
   jobs.forEach((job) => show(job, calm ? ALL : 0));
 
+  /** Makes a long summary smaller until its job fits the screen. */
+  function fit({ item, summary }: Job) {
+    const { paddingTop, paddingBottom } = getComputedStyle(item);
+    const room = item.clientHeight - parseFloat(paddingTop) - parseFloat(paddingBottom);
+    const top = (item.firstElementChild as HTMLElement).offsetTop;
+    summary.style.removeProperty('--fit');
+    for (let size = 1; size > SMALLEST; size -= 0.05) {
+      if (summary.offsetTop + summary.offsetHeight - top <= room) return;
+      summary.style.setProperty('--fit', size.toFixed(2));
+    }
+  }
+
   const letters = createFlyingLetters();
+  let fitted = false;
   let current: number | undefined;
   let listed: boolean | undefined;
   let sinceLetter = 0;
@@ -120,7 +123,7 @@ export function createWorkLog(section: HTMLElement, page: Page, calm: boolean) {
       this.typing = false;
       if (calm) return;
       const index = starts.findLastIndex((start) => time >= start);
-      const all = time >= TYPES.list;
+      const all = time >= WORK_LOG.list;
       const job: Job | undefined = jobs[index];
       for (const done of all ? jobs : jobs.slice(0, Math.max(0, index))) {
         if (done.typed !== ALL) show(done, ALL);
@@ -150,6 +153,10 @@ export function createWorkLog(section: HTMLElement, page: Page, calm: boolean) {
           item.classList.toggle('next', i > index && !all);
           tab.setAttribute('aria-current', String(i === index && !all));
         });
+        if (!all && !fitted) {
+          jobs.forEach(fit);
+          fitted = true;
+        }
         list.style.transform = all || index < 1 ? '' : `translateY(${-job!.item.offsetTop}px)`;
         if (job && !all) job.summary.append(caret);
       }
@@ -166,6 +173,7 @@ export function createWorkLog(section: HTMLElement, page: Page, calm: boolean) {
     /** The lines have moved, so find the current job again. */
     resize() {
       current = undefined;
+      fitted = false;
     },
     letters,
     dispose() {
