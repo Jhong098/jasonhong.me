@@ -25,7 +25,6 @@ const job = z.strictObject({
 /** Pictures the Painter section has a place for. */
 const EASEL_ROOM = 3;
 
-export const LANDMARKS = ['taipei', 'jiufen', 'kaohsiung', 'taichung', 'osaka', 'kyoto'] as const;
 export const STAMP_SHAPES = ['circle', 'hex', 'rect', 'oval', 'diamond', 'octagon'] as const;
 
 /** The post's file, or undefined. Posts are named by their file name without .md or .mdx. */
@@ -59,7 +58,6 @@ const stop = ({ image }: SchemaContext) =>
             `there is no post "${input}" in ${POSTS}. Posts: ${postIds().join(', ')}`
         })
         .optional(),
-      landmark: z.enum(LANDMARKS).optional(),
       stamp: z
         .strictObject({
           shape: z.enum(STAMP_SHAPES),

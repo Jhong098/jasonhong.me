@@ -52,7 +52,7 @@ Everything the owner edits is in `src/content/landing/`, as Astro content collec
 | `sections/cat/` | `puppet.ts` (moves the cat's bones), `petting.ts`, `yarn.ts`. Loads once the visitor moves, clicks or scrolls | `cat-live.js`, `pet.js:12-24`, `scroll-sections.js:29-46` | 8 | Here |
 | `backdrops/cafe/` | The room: `room.ts` (drawings), `toys.ts` (feather and mouse), `pen.ts`, `index.ts` (places them in 3D) | `world-cafe.js` | 8 | Here |
 | `sections/painter/` | `studio.ts` (which canvas stands where, painting), `board.ts` (ink that turns into the picture), `brushwork.ts`, `easels.ts`, `hands.ts` (brush, palette, leaning), `view.ts` (camera), `viewer.ts` (full size). Loads after Engineer | `studio.js`, `avatar-scroll.js`, `viewer.js` | 9 | Here |
-| `sections/passport.ts`, `sections/diary.ts`, `scene/trolley.ts`, `backdrops/landmarks.ts` | Traveller, loaded late | `passport.js`, `diary.js`, `trolley.js` | 10 | |
+| `sections/passport.ts`, `sections/diary.ts`, `scene/trolley.ts` | Traveller, loaded late | `passport.js`, `diary.js`, `trolley.js` | 10 | |
 
 ## Models
 
@@ -128,11 +128,13 @@ Copied 2026-12-27 17:47; the easel files 19:17; the Seattle files 19:35. SHA-256
 | `cat-live.js` | `1e314236ad56` | `sections/cat/puppet.ts` |
 | `pet.js` | `8d24cae7e7d9` | `scene/arm.ts`, `sections/cat/petting.ts` |
 | `trolley.js` | `e6f6bd7b8dae` | `scene/trolley.ts` |
-| `passport.js` | `33cf5756fd86` | `stops.yaml`, `sections/passport.ts`, `backdrops/landmarks.ts` |
+| `passport.js` | `33cf5756fd86` | `stops.yaml`, `sections/passport.ts`. Its 3D landmarks are not ported: being replaced |
 | `diary.js` | `8db562e3bcab` | `sections/diary.ts` |
 | `studio.js` | `586f321c1804` | `sections/painter/` |
 | `viewer.js` | `b7a602e661e3` | `sections/painter/viewer.ts` |
 | `world-city.js` | `42a2acf2b72c` | `backdrops/seattle.ts` |
 | `world/make/city-layers.mjs` | `e9aa9064817b` | `scripts/seattle-layers.mjs`, which draws `images/seattle-layers.png` |
+| `world-trip.js`, `world/trip-layers.png` | | not ported: **pending approval.** The new Traveller background. Until then the background is plain pink; it becomes one backdrop added with `addBackdrop` |
+| `avatar-scroll.js`, `7d4f0771fd0c` | | not ported: **pending approval.** Uses the new Traveller background, and the paint strokes end before the pink |
 | `paint-wall.js` | `ead71df4c655` | not ported: an unapproved idea for the Painter section, off by default |
 | `world-cafe.js` | `0b02e29c1386` | `backdrops/cafe/` |

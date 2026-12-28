@@ -105,7 +105,7 @@ export const STROKES_SHOW = {
 export const BACKTRACK_SIT = 0.03;
 export const BACKTRACK_TURN = 0.03;
 
-/** Walking past the trip's landmarks. */
+/** Walking through the trip. */
 export const WALK = {
   /** Scrolling counts as walking from here, just before he sets off */
   readyFrom: 10.6,

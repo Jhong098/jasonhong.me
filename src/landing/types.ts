@@ -35,7 +35,7 @@ export interface StoryState {
   away: boolean;
   /** The cat sits beside him. On the first screen the visitor's choice decides instead */
   cat: boolean;
-  /** Metres walked past the landmarks */
+  /** Metres walked through the trip */
   walked: number;
   /** Speed of the walk; below zero he walks backwards */
   pace: number;

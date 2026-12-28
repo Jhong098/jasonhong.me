@@ -7,7 +7,6 @@
   year: 2019
   day: 1
   post: asia-trip-19
-  landmark: taipei
   stamp: { shape: circle, ink: '#1E3CAA', tilt: -11 }
   photos:
     - { file: ./photos/yaoyue.jpg, alt: Yao Yue Tea Restaurant in Taipei }
@@ -20,7 +19,6 @@
   year: 2019
   day: 4
   post: asia-trip-19
-  landmark: jiufen
   stamp: { shape: hex, ink: '#17694A', tilt: 8 }
   photos:
     - { file: ./photos/jiufen_1.jpg, alt: Jiufen }
@@ -33,7 +31,6 @@
   year: 2019
   day: 5
   post: asia-trip-19
-  landmark: kaohsiung
   stamp: { shape: rect, ink: '#8A2BA8', tilt: -6 }
   photos:
     - { file: ./photos/kaohsiung_1.jpg, alt: Spring Pavilion in Kaohsiung }
@@ -46,7 +43,6 @@
   year: 2019
   day: 9
   post: asia-trip-19
-  landmark: taichung
   stamp: { shape: oval, ink: '#C2410C', tilt: 10 }
   photos:
     - { file: ./photos/rainbow_village.jpg, alt: Rainbow Village in Taichung }
@@ -59,7 +55,6 @@
   year: 2019
   day: 12
   post: asia-trip-19
-  landmark: osaka
   stamp: { shape: diamond, ink: '#C81E3A', tilt: -8 }
   photos:
     - { file: ./photos/dotonburi.jpg, alt: Dotonbori in Osaka }
@@ -72,7 +67,6 @@
   year: 2019
   day: 16
   post: asia-trip-19
-  landmark: kyoto
   stamp: { shape: octagon, ink: '#1C1A17', tilt: 7 }
   photos:
     - { file: ./photos/kinkakuji.jpg, alt: Kinkaku-ji in Kyoto }
