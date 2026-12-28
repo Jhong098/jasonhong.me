@@ -42,6 +42,7 @@ Everything the owner edits is in `src/content/landing/`, as Astro content collec
 | `start.ts`, `index.ts` | Decides whether to load 3D; then builds each frame, follows the cursor and runs the modules in order | `:110-118`, `:231` | 5 | Here |
 | `stage.ts`, `quality.ts`, `device.ts`, `config/stage.ts` | Renderer, size, loop, resting, context loss; quality levels; kind of device; tuned values | `:41-45` | 5 | Here |
 | `page.ts` | The HTML side: layout switch, text on show, name, section colour, keyboard focus, section links | `:177-193` | 5 | Here |
+| `intro/` | The greeting: `index.ts` (order, skipping), `dots.ts`, `liquid.ts`, `wave.ts`, `config.ts` (times and sizes) | not in the PoC | 11 | Here |
 | `load.ts`, `dispose.ts` | Models and their decoder; freeing memory | `:58-60` | 5 | Here |
 | `scene/avatar.ts`, `scene/camera.ts`, `scene/lights.ts`, `scene/spring.ts` | Avatar, clips, hop, head turn; camera; light; pop-in movement | `:62-71`, `:190-207` | 5 | Here |
 | `render/compositor.ts` | Render targets and order of passes | `:77-104` | 5, 6 | Here, with `pass.ts` and `shaders.ts` |
@@ -85,7 +86,7 @@ Everything the owner edits is in `src/content/landing/`, as Astro content collec
 - `render/prepare.ts` puts each section on the graphics card while the browser is idle, before it is seen. `compositor.compile` builds its shaders for the target they will draw into: a shader built for another target is built again in the first frame.
 - `stage.ts` draws only for `STAGE.restsAfter` seconds after a sign of the visitor, and not in a hidden tab or behind a dialog. Whatever changes the picture by itself has to call `wake`.
 - **Readout:** add `?stats` to the address of a preview for frame times, quality, memory and a button that copies them. `stats/` is left out of production builds.
-- The level drops when frames stay slower than 22 ms. If the lowest level is no faster, the page returns to the level it started at, because something else limits the speed (iPhones in low power mode run at 30 frames a second).
+- A phone that only allows 30 frames a second, such as an iPhone in low power mode, ends at `low` and stays there.
 - `Quality.glass` is off at the lowest level: the menu is then solid.
 - Budgets in `landing-size.spec.ts`: 160 KB of script, 1.7 MB until the avatar is live, 2.1 MB for the whole page.
 
@@ -116,6 +117,18 @@ Everything the owner edits is in `src/content/landing/`, as Astro content collec
 - Only Chromium can bend what is behind the rim. Safari and Firefox show the same menu as frosted glass.
 - After choosing with the keyboard, the focus moves to the section, so Tab carries on from there.
 - Blog, Projects, About and Resume are still in their own row (`OPTIONS.navigation`): the owner has yet to decide where they go.
+
+## Greeting
+
+Dots gather into him, liquid brings the colour and the name, then he waves. The owner chose "Colour, then wave".
+
+- **To adjust it:** every time, distance and angle is in `intro/config.ts`.
+- The dots and the liquid are drawn on a canvas that covers the finished page, so the page below loads, and can be read by search engines and screen readers, as without them. The wave moves the live avatar.
+- It plays once per visit (`greeted` in the session storage), and not with reduced motion, without WebGL, for a link into the page, or on the way back. A key, click, touch or scroll ends it; that click does not change his outfit, but links work.
+- The liquid waits for the 3D. After four seconds the still picture shows instead: `intro-late` in `landing.css` does this even if no script arrives. If the 3D fails it shows at once.
+- At the lowest quality there is no liquid. The other sections load after the greeting.
+- He cannot blink: the model has no eyelids.
+- **To remove it:** delete `intro/`, the script in `LandingLayout.astro` that sets `data-intro`, the canvas in `LandingPage.astro`, the `intro` rules in `landing.css`, and the lines the type check then complains about.
 
 ## Landmarks
 

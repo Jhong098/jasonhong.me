@@ -24,10 +24,11 @@ interface Parts {
   stats: Stats | null;
   sections: Sections;
   time(): number;
+  wave: { raised(): number } | null;
 }
 
 export function installHooks({
-  avatar, camera, compositor, cursor, draw, menu, page, prepare, sections, stage, stats, time
+  avatar, camera, compositor, cursor, draw, menu, page, prepare, sections, stage, stats, time, wave
 }: Parts) {
   const turned = new Quaternion();
   const { renderer } = stage;
@@ -39,6 +40,14 @@ export function installHooks({
     loadAll: sections.loadAll,
     /** Resolves once everything that has loaded is on the graphics card. */
     prepared: prepare.done,
+    /** How far his hand is up in the greeting, 0 to 1. */
+    raised: () => wave?.raised() ?? 0,
+    /** The right hand and the head: where they are and how they are turned. */
+    posture: () =>
+      [avatar.arms.right.hand, avatar.head].flatMap((bone) => [
+        ...bone.getWorldPosition(new Vector3()),
+        ...bone.getWorldQuaternion(new Quaternion())
+      ]),
     wake: stage.wake,
     /** False while the page rests and nothing is drawn. */
     running: () => stage.running,

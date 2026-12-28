@@ -189,8 +189,8 @@ export function createAvatar({ scene: model, animations }: GLTF) {
           yaw: clamp(pointer.x * LOOK.yaw + orbit * LOOK.orbit, -LOOK.maxYaw, LOOK.maxYaw),
           pitch: clamp(pointer.y * LOOK.pitch, LOOK.up, LOOK.down)
         };
-    const yaw = mix(wanted.yaw * turnAmount, LOOK_AT_CAT.yaw, catLook);
-    let pitch = mix(wanted.pitch * turnAmount, LOOK_AT_CAT.pitch, catLook);
+    const yaw = mix(wanted.yaw * turnAmount * (1 - avatar.greeting), LOOK_AT_CAT.yaw, catLook);
+    let pitch = mix(wanted.pitch * turnAmount * (1 - avatar.greeting), LOOK_AT_CAT.pitch, catLook);
     if (pose === 'sit' && time > NOD.from && !calm) pitch += Math.sin(now * NOD.rate) * NOD.angle;
 
     Object.assign(looking, { yaw, pitch });
@@ -204,6 +204,8 @@ export function createAvatar({ scene: model, animations }: GLTF) {
     root,
     /** 0 to 1: how much he looks at the cat. Set by the Cat section once it has loaded */
     watching: null as number | null,
+    /** 0 to 1: how much he looks straight at the visitor instead of the cursor */
+    greeting: 0,
     /** How far his head is turned, in radians. */
     look: looking,
     /** Speed of the sitting clip, whose hands move over the keys. */
