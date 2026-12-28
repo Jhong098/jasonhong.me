@@ -22,7 +22,7 @@ const stops = await getStops();
   <ol class="stops">
     {
       stops.map((stop) => (
-        <li>
+        <li data-stop={stop.id}>
           <h3 class="sr">{stop.city}</h3>
           <div class="photos">
             {stop.photos.map(({ file, alt }) => (
