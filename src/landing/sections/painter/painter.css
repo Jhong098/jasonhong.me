@@ -18,25 +18,12 @@
     visibility 0.35s;
 }
 
-.has-easel .finish[hidden] {
-  display: none;
-}
-
 .at-easel .finish {
   opacity: 1;
   visibility: visible;
 }
 
 /* With reduced motion the picture's text is there to read */
-.has-easel .line {
-  display: none;
-}
-
-.has-easel.calm .line {
-  display: block;
-  margin-top: 0.6em;
-}
-
 /* See-through buttons over the small easels */
 .has-easel .choose {
   display: none;
@@ -96,7 +83,4 @@
     bottom: 0;
   }
 
-  .has-easel.calm .line {
-    font-size: 15px;
   }
-}

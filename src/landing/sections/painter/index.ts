@@ -1,6 +1,7 @@
 // Painter: an easel unfolds in front of him and we look through his eyes. The visitor paints with
 // his hand; the other pictures wait on small easels.
 import { Group } from 'three';
+import { createAtelier } from '../../backdrops/atelier';
 import { finePixelSize } from '../../backdrops/pixels';
 import { disposeTree } from '../../dispose';
 import { ease } from '../../math';
@@ -43,6 +44,9 @@ export const create: CreateSection = async (context) => {
   const root = new Group();
   root.add(studio.root, studio.palette);
 
+  const atelier = await createAtelier(calm);
+  await compositor.addBackdrop(PAINTER, atelier);
+
   let atEasel = false;
   let viewport: Viewport;
   const viewer = createViewer(pictures, calm, (index) => {
@@ -53,8 +57,6 @@ export const create: CreateSection = async (context) => {
     studio.boxOf(board, camera, viewport.width, viewport.height);
 
   // --- buttons: always there for the keyboard; the ones over the small easels are see-through
-  const line = document.createElement('p');
-  line.className = 'line';
   const finish = button('Finish it', 'finish');
   const closer = pictures.map(({ name }, i) => {
     const made = button(`Look closer: ${name}`, 'sr');
@@ -73,7 +75,7 @@ export const create: CreateSection = async (context) => {
       studio.pick(board);
       label();
       // This button is now out of sight, so the keyboard goes on from the next one
-      if (made.matches(':focus-visible') && !finish.hidden) finish.focus({ preventScroll: true });
+      if (made.matches(':focus-visible')) finish.focus({ preventScroll: true });
     });
     const point = (on: boolean) => (event: Event) => {
       if (event instanceof PointerEvent && event.pointerType === 'touch') return;
@@ -90,10 +92,8 @@ export const create: CreateSection = async (context) => {
     else studio.current.finishing = true;
     label();
   });
-  finish.hidden = calm; // with reduced motion every picture is finished from the start
-  section.append(...closer, line, finish, choose);
+  section.append(...closer, finish, choose);
   section.classList.add('has-easel');
-  section.classList.toggle('calm', calm);
 
   let labelled: unknown;
   function label() {
@@ -104,7 +104,6 @@ export const create: CreateSection = async (context) => {
     const index = studio.boards.indexOf(current);
     choices.forEach((made, i) => made.setAttribute('aria-pressed', String(i === index)));
     finish.textContent = current.finished === 1 ? 'Start over' : 'Finish it';
-    line.textContent = pictures[index].line;
     compositor.setColour(PAINTER, pictures[index].wall);
   }
   label();
@@ -181,6 +180,9 @@ export const create: CreateSection = async (context) => {
     },
     update(frame: Frame) {
       const { dt, time, snap, cursor } = frame;
+      if (frame.story.backdrop === PAINTER || compositor.leaving(PAINTER)) {
+        atelier.update(camera, frame.centre, time, frame.viewport.tall);
+      }
       const { coming, going } = lookShares(frame);
       const share = coming * (1 - going);
       const near = share > 0;
@@ -208,14 +210,15 @@ export const create: CreateSection = async (context) => {
         ready: boards.every(({ ready }) => ready),
         painted: current.painted,
         finished: current.finished,
+        room: atelier.uniforms.uAtelierPan.value.map(({ x, y }) => [x, y]),
         boxes: boards.map(boxOf)
       };
     },
     dispose() {
       arrive(false);
       view.move = null;
-      for (const made of [...closer, line, finish, choose]) made.remove();
-      section.classList.remove('has-easel', 'calm');
+      for (const made of [...closer, finish, choose]) made.remove();
+      section.classList.remove('has-easel');
       page.classList.remove('brush', 'can-open');
       viewer.dispose();
       studio.dispose();

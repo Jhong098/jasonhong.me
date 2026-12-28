@@ -136,7 +136,6 @@ export function createStudio(avatar: Avatar, pictures: Picture[], calm: boolean)
     async load() {
       for (const board of boards) {
         await board.load();
-        if (calm) board.finished = 1; // nothing to do and nothing to wait for
       }
     },
     setPixel(size: number) {

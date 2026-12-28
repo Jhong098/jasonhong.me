@@ -93,14 +93,6 @@ export const TRIGGERS = {
 export const JUMP_COLOURS = [0.6, 5.6, TRIGGERS.yellow, TRIGGERS.pink] as const;
 
 export const BACKTRACK = 0.08;
-/** The brushstrokes that carry the page from Painter to Traveller. */
-export const STROKES_SHOW = {
-  from: 10.2,
-  full: 10.7,
-  fades: 11.0,
-  gone: 11.6
-} as const;
-
 /** Closer together where the change is hidden from view or the visitor would notice the gap. */
 export const BACKTRACK_SIT = 0.03;
 export const BACKTRACK_TURN = 0.03;

@@ -212,16 +212,17 @@ test.describe('on a phone', () => {
 test.describe('reduced motion', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
-  test('the pictures are finished, with their text, and nothing moves by itself', async ({ page }) => {
+  test('nothing moves by itself, and a picture is finished at once', async ({ page }) => {
     await openEasel(page);
     const before = await painter(page);
-    expect(before).toMatchObject({ current: 0, finished: 1 });
-    const { alt, kind } = PICTURES[0];
-    await expect(page.locator('.painter .line')).toHaveText(`${alt}. ${kind}.`);
+    expect(before).toMatchObject({ current: 0, painted: 0, finished: 0 });
     await point(page, 0.5, 0.5);
     await play(page, 2);
     expect(await painter(page)).toEqual(before);
     await choice(page, 1).click();
+    await play(page, 0.05);
+    expect(await painter(page)).toMatchObject({ current: 1, finished: 0 });
+    await page.getByRole('button', { name: 'Finish it' }).click();
     await play(page, 0.05);
     expect(await painter(page)).toMatchObject({ current: 1, finished: 1 });
   });

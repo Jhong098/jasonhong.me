@@ -13,7 +13,6 @@ import { createAvatar } from './scene/avatar';
 import { createCamera } from './scene/camera';
 import { createGear } from './scene/gear';
 import { addLights } from './scene/lights';
-import { createStrokes } from './scene/strokes';
 import { createSections } from './sections';
 import { createStage } from './stage';
 import { createStory } from './story';
@@ -50,11 +49,9 @@ export async function mount(canvas: HTMLCanvasElement): Promise<'animated' | 'st
     const view = createCamera();
     const lights = addLights(scene, view.camera, stage.renderer);
     const gear = createGear(avatar);
-    const strokes = createStrokes();
-    scene.add(strokes.root);
     const compositor = createCompositor(stage.renderer, page.name);
     const story = createStory(page.counts.stops);
-    const layers: Layer[] = [avatar, gear, strokes];
+    const layers: Layer[] = [avatar, gear];
     signal.addEventListener('abort', () => {
       for (const part of [...layers, lights, compositor]) part.dispose();
     });

@@ -186,6 +186,8 @@ export function createCompositor(renderer: WebGLRenderer, nameText: string) {
     setColour(section: OutfitId, colour: string) {
       colours.set(section, new Color(colour));
     },
+    /** The colour on show, for the browser tests. */
+    colour: () => uniforms.uAfter.value.getHexString(),
     setOverlay(added: Overlay) {
       overlay = added;
       overlay.resize(size);

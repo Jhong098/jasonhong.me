@@ -62,6 +62,8 @@ export function installHooks({ avatar, camera, compositor, cursor, draw, page, s
       avatar.root.parent!.traverseVisible(({ name }) => name && names.push(name));
       return names;
     },
+    /** The section colour, without the drawing on it. */
+    backdropColour: () => compositor.colour(),
     /** How solid the glass sheet is, 0 to 1. */
     glass: () => Number(compositor.overlay?.material.uniforms.uOn.value ?? 0),
     jump: page.jump,

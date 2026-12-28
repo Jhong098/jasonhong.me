@@ -13,6 +13,7 @@ The page is built at `/landing-preview` until the owner approves it. The prototy
 | A job, here and on the About page | `src/content/landing/jobs.yaml` |
 | A stop on the trip or its photos | `src/content/landing/stops.yaml`; photos in `photos/` beside it |
 | A picture on the easel | `src/content/landing/pictures.yaml`; the image in `pictures/` beside it |
+| The landmark behind him at a stop | `NEW_PLACES` in `scripts/trip-layers.mjs`: see [Landmarks](#landmarks) |
 | Headlines, links, outfit names and every other text | `src/content/landing/page.yaml` |
 | How long a job, a stop or a section takes to scroll | `PACE` in `config/timeline.ts` |
 | When something happens, or the camera path | `config/timeline.ts`. `tests/unit/fixtures/poc.json` holds the PoC's values, so update the affected test on purpose |
@@ -45,13 +46,15 @@ Everything the owner edits is in `src/content/landing/`, as Astro content collec
 | `render/compositor.ts` | Render targets and order of passes | `:77-104` | 5, 6 | Here, with `pass.ts` and `shaders.ts` |
 | `hooks.ts` | For the browser tests. Built only with `PUBLIC_LANDING_HOOKS=1`, into `dist-test/` | `__at`, `__cam` | 5 | Here |
 | `render/liquid.ts`, `render/name.ts` | Liquid, name behind him | `:88-107` | 6 | Here |
-| `input.ts`, `scene/gear.ts`, `scene/hair-tuck.ts`, `scene/arm.ts`, `scene/strokes.ts` | Cursor and tried-on outfit; gear on its springs; hair under the cap; arms that reach; brushstrokes between sections | `:114-122`, `:136-139`, `scroll-gear.js`, `pet.js:2-11`, `:72-76` | 6 | Here |
+| `input.ts`, `scene/gear.ts`, `scene/hair-tuck.ts`, `scene/arm.ts` | Cursor and tried-on outfit; gear on its springs; hair under the cap; arms that reach | `:114-122`, `:136-139`, `scroll-gear.js`, `pet.js:2-11` | 6 | Here |
 | `sections/index.ts` | Loads the sections one by one, each in its own file, once the avatar is live | | 7 | Here |
 | `sections/engineer/` | `laptop.ts`, `opening.ts` (headphones on, lid open and shut), `worklog.ts`, `letters.ts`, `monitor.ts` (puts the HTML on the laptop's screen), `reflection.ts` (code in his glasses) | `:49-56`, `:148-170`, `engineer.js`, `lens-code.js` | 7 | Here |
 | `render/glass.ts`, `backdrops/pixels.ts`, `backdrops/seattle.ts` | Glass behind the work log; the pixel style of all backdrops; Seattle | `glass.js`, `world-city.js` | 7 | Here |
 | `sections/cat/` | `puppet.ts` (moves the cat's bones), `petting.ts`, `yarn.ts`. Loads once the visitor moves, clicks or scrolls | `cat-live.js`, `pet.js:12-24`, `scroll-sections.js:29-46` | 8 | Here |
 | `backdrops/cafe/` | The room: `room.ts` (drawings), `toys.ts` (feather and mouse), `pen.ts`, `index.ts` (places them in 3D) | `world-cafe.js` | 8 | Here |
 | `sections/painter/` | `studio.ts` (which canvas stands where, painting), `board.ts` (ink that turns into the picture), `brushwork.ts`, `easels.ts`, `hands.ts` (brush, palette, leaning), `view.ts` (camera), `viewer.ts` (full size). Loads after Engineer | `studio.js`, `avatar-scroll.js`, `viewer.js` | 9 | Here |
+| `backdrops/layers.ts`, `backdrops/atelier.ts`, `backdrops/trip.ts` | What the layered backdrops share; his studio behind Painter; the trip behind Traveller | `world-studio.js`, `world-trip.js` | 10 | Here |
+| `sections/traveller/` | Shows the trip. Loads during Painter | `avatar-scroll.js` | 10 | Here |
 | `sections/passport.ts`, `sections/diary.ts`, `scene/trolley.ts` | Traveller, loaded late | `passport.js`, `diary.js`, `trolley.js` | 10 | |
 
 ## Models
@@ -68,7 +71,7 @@ Everything the owner edits is in `src/content/landing/`, as Astro content collec
 
 - `images/avatar-wide.webp` and `avatar-tall.webp` are stills of the first animation frame from the landing camera. They hold the avatar's place until 3D is ready, so make them again if the model, light or landing camera changes.
 - `images/social.jpg` is a 1200x630 screenshot of the first screen for link previews.
-- `images/seattle-layers.png` is drawn by `node scripts/seattle-layers.mjs`: five layers that move at their own speed (`LAYERS` in `backdrops/seattle.ts`). It is data for a shader, so it must stay a lossless PNG at its exact size; do not run it through an image optimiser.
+- `images/seattle-layers.png`, `atelier-layers.png` and `trip-layers.png` are drawn by the scripts of the same name in `scripts/`: layers that move at their own speed (`LAYERS` in `backdrops/`). They are data for a shader, so they must stay lossless PNGs at their exact size; do not run them through an image optimiser.
 - Astro makes the AVIF and WebP sizes. `tests/e2e/landing-size.spec.ts` holds the budgets: 200 KB for the first screen, 450 KB for all trip photos on a phone.
 
 ## Quality and memory
@@ -83,6 +86,32 @@ Everything the owner edits is in `src/content/landing/`, as Astro content collec
 - **Outfit change: Overlap.** The new gear starts to appear while the old gear leaves. There is no other version and no switch.
 - **No big text on Cat, Painter and Traveller, and no paper grain.** Their headlines and the city names are headings for screen readers only (`class="sr"`), like Engineer's, on the plain page too. The texts stay in `page.yaml`.
 - **Cat cafe backdrop:** approved as it is in the PoC. **Seattle:** approved too, with its parallax. `seattleBackdrop: false` in `config/options.ts` removes it.
+- **Painter and Traveller backdrops:** approved. The brushstrokes that used to pass behind him are gone.
+
+## Landmarks
+
+Each stop on the trip has a tile of street behind it, found by the stop's `id` in `stops.yaml`. Move or remove a stop and its landmark goes with it.
+
+**A new stop works without a landmark:** he then rests on an ordinary street, in front of the town and hills. To draw one:
+
+1. Open `scripts/trip-layers.mjs` and add a function to `NEW_PLACES`, named after the stop's id. `c` is the middle of the tile and `GY` the ground:
+
+   ```js
+   const NEW_PLACES={
+     seoul(c){
+       street(c-125,c+125,lowTaiwan);   // houses behind it
+       block(c-20,GY-90,40);            // a tower with lit windows
+       roof(c,GY-104,14,30,14);         // a curved roof on top
+     },
+   };
+   ```
+
+2. Run `node scripts/trip-layers.mjs`. It writes `images/trip-layers.png` and `trip-layers.json`, which says where each landmark is. Existing landmarks stay exactly as they were.
+3. Run `pnpm test:e2e landing-backgrounds`.
+
+Two stops can share a landmark: `'taipei-again':'taipei'`.
+
+**A new picture for the easel** needs nothing here: the studio is mixed from the picture's `wall` colour. Pick one that is light enough for the dark shapes to stand out.
 
 ## Painter's easel
 
@@ -90,7 +119,7 @@ An easel unfolds, a canvas drops onto it, and we look through his eyes. The visi
 
 - **Three pictures at most.** The scene has one big easel and two small ones, so a fourth entry in `pictures.yaml` stops the build. One or two work.
 - **Painting and scrolling.** With a finger, only a swipe that starts on an unfinished canvas paints; anywhere else, and once the picture is finished, it scrolls. The listener for this exists only while we stand at the easel, because it slows scrolling down. Tab passes through the buttons to Traveller.
-- **Reduced motion** shows every picture finished, with its text, and nothing to paint. **Without 3D or JavaScript** the pictures are a plain list (`Painter.astro`). The 3D scene reads the pictures from that list.
+- **Reduced motion** starts from the ink drawing. Nothing is painted by hand; **Finish it** shows the picture at once. **Without 3D or JavaScript** the pictures are a plain list (`Painter.astro`). The 3D scene reads the pictures from that list.
 - The section's camera move is `view.move`, set by `sections/painter/view.ts`. Another section can take the camera along in the same way.
 
 ## From preview to home page
@@ -115,12 +144,12 @@ An easel unfolds, a canvas drops onto it, and we look through his eyes. The visi
 
 The PoC may change while it is ported. Before each step, compare its files with these hashes, port any difference, then update the table.
 
-Copied 2026-12-27 17:47; the easel files 19:17; the Seattle files 19:35; `avatar-scroll.html` 22:32. SHA-256, first 12 characters.
+Copied 2026-12-27 17:47; the easel files 19:17; the Seattle files 19:35; `avatar-scroll.html`, `avatar-scroll.js` and the other two backdrops 22:56. SHA-256, first 12 characters.
 
 | PoC file | Hash | Goes to |
 |---|---|---|
-| `avatar-scroll.html` | `f80dadc972be` | layout, components, `landing.css` |
-| `avatar-scroll.js` | `39efb2afb389` | split as above |
+| `avatar-scroll.html` | `7cd4c2ce8d98` | layout, components, `landing.css` |
+| `avatar-scroll.js` | `a7fb9a0936ed` | split as above |
 | `scroll-sections.js` | `3278e6d77404` | `sections/cat/yarn.ts`; the gallery is not ported |
 | `scroll-gear.js` | `b10b34b31824` | `scene/gear.ts` |
 | `engineer.js` | `ab77aab0c3a0` | `jobs.yaml`, `sections/engineer/worklog.ts` |
@@ -129,14 +158,16 @@ Copied 2026-12-27 17:47; the easel files 19:17; the Seattle files 19:35; `avatar
 | `cat-live.js` | `1e314236ad56` | `sections/cat/puppet.ts` |
 | `pet.js` | `8d24cae7e7d9` | `scene/arm.ts`, `sections/cat/petting.ts` |
 | `trolley.js` | `e6f6bd7b8dae` | `scene/trolley.ts` |
-| `passport.js` | `33cf5756fd86` | `stops.yaml`, `sections/passport.ts`. Its 3D landmarks are not ported: being replaced |
+| `passport.js` | `33cf5756fd86` | `stops.yaml`, `sections/passport.ts`. Its 3D landmarks are not ported: `world-trip.js` replaced them |
 | `diary.js` | `8db562e3bcab` | `sections/diary.ts` |
 | `studio.js` | `586f321c1804` | `sections/painter/` |
 | `viewer.js` | `b7a602e661e3` | `sections/painter/viewer.ts` |
 | `world-city.js` | `42a2acf2b72c` | `backdrops/seattle.ts` |
 | `world/make/city-layers.mjs` | `e9aa9064817b` | `scripts/seattle-layers.mjs`, which draws `images/seattle-layers.png` |
-| `world-studio.js` | | **approved, coming next.** The new Painter background |
-| `world-trip.js`, `world/trip-layers.png` | | **approved, coming next.** The new Traveller background. Until then the background is plain pink; it becomes one backdrop added with `addBackdrop` |
-| `avatar-scroll.js`, `721aa8f2b630` | | **approved, coming next.** Uses the two new backgrounds, and the paint strokes end before the pink |
+| `world-studio.js` | `532c1ce9a56b` | `backdrops/atelier.ts` |
+| `world/make/studio-layers.mjs` | `c104e0d25e50` | `scripts/atelier-layers.mjs`, which draws `images/atelier-layers.png` |
+| `world-trip.js` | `ecd2e094b425` | `backdrops/trip.ts`, which finds landmarks by stop id, not by position |
+| `world/make/trip-layers.mjs` | `619728fbfa7f` | `scripts/trip-layers.mjs`, which draws `images/trip-layers.png` |
+| `nav.js`, `nav.css` | | not ported: the menu with a progress bar. The owner has not picked a version |
 | `paint-wall.js` | `ead71df4c655` | not ported: an unapproved idea for the Painter section, off by default |
 | `world-cafe.js` | `0b02e29c1386` | `backdrops/cafe/` |
