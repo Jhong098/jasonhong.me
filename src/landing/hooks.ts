@@ -4,18 +4,19 @@ import type { createPage } from './page';
 import { bytesPerPixel } from './quality';
 import type { Avatar } from './scene/avatar';
 import type { Stage } from './stage';
-import type { StoryState } from './types';
+import type { Frame } from './types';
 
 interface Parts {
   avatar: Avatar;
   camera: PerspectiveCamera;
-  draw(dt: number, goal: number, snap: boolean): StoryState;
+  cursor: Frame['cursor'];
+  draw(dt: number, goal: number, snap: boolean): Frame;
   page: ReturnType<typeof createPage>;
   stage: Stage;
   time(): number;
 }
 
-export function installHooks({ avatar, camera, draw, page, stage, time }: Parts) {
+export function installHooks({ avatar, camera, cursor, draw, page, stage, time }: Parts) {
   const turned = new Quaternion();
   const { renderer } = stage;
   const hooks = {
@@ -23,7 +24,23 @@ export function installHooks({ avatar, camera, draw, page, stage, time }: Parts)
     /** Goes to a position and settles there. */
     at(position: number) {
       page.jump(position);
-      return draw(0, position, true);
+      const { story, outfit, goal } = draw(0, position, true);
+      return { ...story, outfit, goal };
+    },
+    /** Plays `count` steps while the cursor moves along a line, in shares of the screen. */
+    stroke(from: [number, number], to: [number, number], count: number) {
+      for (let i = 0; i <= count; i++) {
+        cursor.x = (from[0] + ((to[0] - from[0]) * i) / count) * 2 - 1;
+        cursor.y = (from[1] + ((to[1] - from[1]) * i) / count) * 2 - 1;
+        cursor.inside = true;
+        draw(0.033, time(), false);
+      }
+    },
+    /** Bones, gear and props that can be seen, by name. */
+    visible() {
+      const names: string[] = [];
+      avatar.root.parent!.traverseVisible(({ name }) => name && names.push(name));
+      return names;
     },
     jump: page.jump,
     camera: () => [...camera.position, ...camera.getWorldDirection(new Vector3())],
@@ -35,6 +52,8 @@ export function installHooks({ avatar, camera, draw, page, stage, time }: Parts)
       return (Math.atan2(forward.x, forward.z) * 180) / Math.PI;
     },
     quality: () => stage.quality.name,
+    /** Software drawing is slow enough to lower the quality, so tests that look closely fix it. */
+    pinQuality: stage.pin,
     pictureBytes: () =>
       renderer.domElement.width *
       renderer.domElement.height *

@@ -1,30 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import type { LandingHooks } from '../../src/landing/hooks';
-
-declare global {
-  interface Window {
-    __landing: LandingHooks;
-  }
-}
-
-const PAGE = '/landing-preview';
-/** Drawing without a graphics card is slow, so waiting for the first picture is too. */
-const STARTS = { timeout: 30_000 };
-
-const animated = (page: Page) => expect(page.locator('html')).toHaveClass(/animated/, STARTS);
-
-async function open(page: Page, address = PAGE) {
-  await page.goto(address);
-  await animated(page);
-  await page.waitForFunction(() => window.__landing, null, STARTS);
-}
-const at = (page: Page, time: number) => page.evaluate((t) => window.__landing.at(t), time);
-/** Lets the page draw a number of frames. */
-async function frames(page: Page, count: number) {
-  const from = await page.evaluate(() => window.__landing.frames());
-  await page.waitForFunction((n) => window.__landing.frames() >= n, from + count, STARTS);
-}
-const headTurn = (page: Page) => page.evaluate(() => window.__landing.headTurn());
+import { expect, test } from '@playwright/test';
+import { animated, at, frames, headTurn, open, PAGE, STARTS } from './hooks';
 
 test.describe('animated page', () => {
   test('each section shows its own text, pose and colour', async ({ page }) => {
@@ -34,14 +9,14 @@ test.describe('animated page', () => {
     await open(page);
 
     for (const [time, pose, colour, text] of [
-      [0, 'idle', 'paper', null],
-      [3, 'sit', '0', 'Amazon'],
-      [6.25, 'lounge', '1', 'I answer to cats.'],
-      [8, 'paint', '2', 'I paint and draw.'],
-      [12.4, 'idle', '3', 'I travel to eat and look around.']
+      [0, 'idle', null, null],
+      [3, 'sit', 0, 'Amazon'],
+      [6.25, 'lounge', 1, 'I answer to cats.'],
+      [8, 'paint', 2, 'I paint and draw.'],
+      [12.4, 'idle', 3, 'I travel to eat and look around.']
     ] as const) {
-      expect((await at(page, time)).pose).toBe(pose);
-      await expect(page.locator('html')).toHaveAttribute('data-backdrop', colour);
+      // Section, colour and gear always change together
+      expect(await at(page, time)).toMatchObject({ pose, backdrop: colour, outfit: colour });
       const shown = page.locator('.panel.on');
       await expect(shown).toHaveCount(text ? 1 : 0);
       if (text) {

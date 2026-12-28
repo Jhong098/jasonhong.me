@@ -110,8 +110,11 @@ export function createCamera() {
     camera.fov = mix(mix(camera.fov, catView, turned), STAGE.fov, ease(outside, 0, 0.55));
   }
 
+  let centre = 0.5;
   return {
     camera,
+    /** Where he stands on the screen, 0 left to 1 right. */
+    centre: () => centre,
     update(frame: Frame) {
       const { time, calm, story, viewport } = frame;
       camera.aspect = viewport.width / viewport.height;
@@ -128,7 +131,8 @@ export function createCamera() {
       // Slide the picture sideways, or up on phones, without turning the camera.
       camera.updateProjectionMatrix();
       const { elements } = camera.projectionMatrix;
-      elements[8] = 1 - 2 * mix(x, 0.5, throughHisEyes);
+      centre = mix(x, 0.5, throughHisEyes);
+      elements[8] = 1 - 2 * centre;
       if (viewport.tall) {
         elements[9] =
           TALL_SHIFT.amount * ease(time, TALL_SHIFT.from, TALL_SHIFT.to) * (1 - throughHisEyes);

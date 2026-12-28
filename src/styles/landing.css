@@ -353,7 +353,7 @@ ol {
 }
 
 /* --- 3D: src/landing/page.ts adds .animated when the first picture is ready.
-   Layers from back to front: colour, name, picture, text, top row and closing links. --- */
+   Layers from back to front: name, picture, text, top row and closing links. --- */
 .stage {
   position: fixed;
   z-index: 2;
@@ -374,10 +374,7 @@ ol {
   display: none;
 }
 
-.animated {
-  transition: background-color 0.4s;
-}
-
+/* The canvas covers the page and draws these colours itself. They show only during a cut. */
 .animated[data-backdrop='0'] {
   background: var(--blue);
 }
@@ -401,8 +398,75 @@ ol {
   height: 100lvh;
 }
 
+/* The picture shows the same name. This one is for screen readers. */
+.animated .hero h1 {
+  opacity: 0;
+}
+
 .animated .closing {
   z-index: 4;
+}
+
+.outfits,
+.hint {
+  display: none;
+}
+
+.animated :is(.outfits, .hint) {
+  transition:
+    opacity 0.3s,
+    visibility 0.3s;
+}
+
+.animated:not(.on-hero) :is(.outfits, .hint) {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.animated .outfits {
+  top: auto;
+  right: auto;
+  bottom: 3.4vh;
+  left: 50%;
+  display: flex;
+  transform: translateX(-50%);
+}
+
+.outfits button {
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 8px;
+  font: 500 15px / 1.2 var(--font-text);
+  white-space: nowrap;
+  color: var(--ink);
+  background: none;
+  cursor: pointer;
+}
+
+.outfits button:hover {
+  background: #ede5d5;
+}
+
+.outfits button[aria-pressed='true'] {
+  color: var(--paper-raised);
+  background: var(--ink);
+}
+
+.hint {
+  position: fixed;
+  z-index: 4;
+  right: 2vw;
+  bottom: 4.4vh;
+  padding: 7px 11px;
+  border-radius: 8px;
+  font-size: 15px;
+  background: var(--paper-raised);
+}
+
+@media (min-width: 1041px) {
+  .animated .hint {
+    display: block;
+  }
 }
 
 /* Text waits in place and fades in. It stays readable to screen readers all the time. */
@@ -491,6 +555,18 @@ ol {
     width: 88vw;
   }
 
+  .animated .outfits {
+    right: 12px;
+    left: 12px;
+    transform: none;
+  }
+
+  .outfits button {
+    flex: 1;
+    padding: 11px 6px;
+    font-size: 14px;
+  }
+
   .animated .engineer {
     bottom: 2vh;
   }
@@ -516,7 +592,6 @@ ol {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animated,
   .animated .panel,
   .animated .stops li {
     transition-duration: 0.01s;

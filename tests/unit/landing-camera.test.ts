@@ -13,7 +13,8 @@ function lookFrom(time: number, width: number, height: number) {
   };
   const frame: Frame = {
     dt: 0, now: 0, time, goal: time, snap: true, story, viewport, calm: false,
-    pointer: { x: 0, y: 0 }
+    pointer: { x: 0, y: 0 }, cursor: { x: 0, y: 0, inside: false },
+    visitor: { chosen: 0, picked: false }, outfit: null
   };
   update(frame);
   return [...camera.position.toArray(), ...camera.getWorldDirection(new Vector3()).toArray()];

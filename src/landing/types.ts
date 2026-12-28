@@ -51,8 +51,14 @@ export interface Frame {
   /** Jump straight to the final state: first frame, and after a cut between sections */
   snap: boolean;
   story: StoryState;
-  /** Cursor, -1 to 1 on both axes, y down. Zero until it first moves */
+  /** Cursor, smoothed: -1 to 1 on both axes, y down. Zero until it first moves */
   pointer: { x: number; y: number };
+  /** The cursor as it is now. `inside` is false after a touch ends or the mouse leaves */
+  cursor: { x: number; y: number; inside: boolean };
+  /** What was tried on in the first screen. The liquid takes the colour of `chosen` */
+  visitor: { chosen: OutfitId; picked: boolean };
+  /** What he wears; null is nothing extra. Headphones belong to Engineer, not the first screen */
+  outfit: OutfitId | null;
   /** Reduced motion: no idle movement, camera drift or bouncing */
   calm: boolean;
   viewport: Viewport;

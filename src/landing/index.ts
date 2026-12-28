@@ -1,17 +1,23 @@
 // Puts the animated page together: loads, builds each Frame, and runs the modules in order.
 import { Scene } from 'three';
 import { STAGE } from './config/stage';
+import { TRIGGERS } from './config/timeline';
+import { createCursor, createVisitor } from './input';
 import { createLoader } from './load';
 import { approach, mix } from './math';
 import avatarUrl from './models/avatar.glb?url';
+import headphonesUrl from './models/headphones.glb?url';
+import type { OutfitId } from './outfits';
 import { createPage } from './page';
 import { createCompositor } from './render/compositor';
 import { createAvatar } from './scene/avatar';
 import { createCamera } from './scene/camera';
+import { createGear } from './scene/gear';
 import { addLights } from './scene/lights';
+import { createStrokes } from './scene/strokes';
 import { createStage } from './stage';
 import { createStory } from './story';
-import type { Frame, Viewport } from './types';
+import type { Frame, StoryState, Viewport } from './types';
 
 /**
  * Turns the plain page into the animated one once everything is ready. Until then, and if
@@ -32,24 +38,33 @@ export async function mount(canvas: HTMLCanvasElement): Promise<'animated' | 'st
 
   try {
     const load = createLoader(signal);
-    const [model] = await Promise.all([load(avatarUrl), document.fonts.ready]);
+    const [model] = await Promise.all([
+      load(avatarUrl),
+      // The name is drawn into a texture, so its font has to be there first
+      document.fonts.ready
+    ]);
 
     const scene = new Scene();
     const avatar = createAvatar(model);
     scene.add(avatar.root);
     const view = createCamera();
     const lights = addLights(scene, view.camera, stage.renderer);
-    const compositor = createCompositor(stage.renderer);
+    const gear = createGear(avatar);
+    const strokes = createStrokes();
+    scene.add(strokes.root);
+    const compositor = createCompositor(stage.renderer, calm);
     const story = createStory();
+    const layers = [avatar, gear, strokes];
     signal.addEventListener('abort', () => {
-      for (const part of [avatar, lights, compositor]) part.dispose();
+      for (const part of [...layers, lights, compositor]) part.dispose();
     });
 
     let viewport!: Viewport;
     let time = 0;
     let now = 0;
     let cutting = 0;
-    const cursor = { x: 0, y: 0 };
+    const cursor = createCursor(signal);
+    const visitor = createVisitor(signal, () => time <= TRIGGERS.leaveHero);
     const pointer = { x: 0, y: 0 };
 
     const draw = (dt: number, goal: number, snap: boolean) => {
@@ -60,12 +75,18 @@ export async function mount(canvas: HTMLCanvasElement): Promise<'animated' | 'st
       pointer.x = mix(pointer.x, cursor.x, rate(STAGE.pointerRate));
       pointer.y = mix(pointer.y, cursor.y, rate(STAGE.pointerRate));
       const state = story.advance({ time, goal, dt, snap, calm });
-      const frame: Frame = { dt, now, time, goal, snap, story: state, pointer, calm, viewport };
-      page.update(state, time);
+      const frame: Frame = {
+        dt, now, time, goal, snap, calm, pointer, cursor, visitor, viewport,
+        story: state,
+        outfit: wornNow(state, visitor)
+      };
+      page.update(state);
       avatar.update(frame);
       view.update(frame);
+      for (const layer of layers) if (layer !== avatar) layer.update(frame);
+      compositor.update(frame, view.centre());
       compositor.render(scene, view.camera);
-      return state;
+      return frame;
     };
 
     const onFrame = (seconds: number) => {
@@ -74,22 +95,14 @@ export async function mount(canvas: HTMLCanvasElement): Promise<'animated' | 'st
       if (cutting > 0) {
         cutting -= dt;
         if (cutting > 0) return;
-        page.fade(false);
+        page.show();
         draw(0, goal, true);
       } else if (Math.abs(goal - time) > (calm ? STAGE.calmCutDistance : STAGE.cutDistance)) {
         cutting = STAGE.cutSeconds;
-        page.fade(true);
+        page.hide(goal);
       } else draw(dt, goal, false);
     };
 
-    addEventListener(
-      'pointermove',
-      ({ clientX, clientY }) => {
-        cursor.x = (clientX / viewport.width) * 2 - 1;
-        cursor.y = (clientY / viewport.height) * 2 - 1;
-      },
-      { passive: true, signal }
-    );
     stage.connect({
       onFrame,
       onResize(next, quality) {
@@ -103,9 +116,14 @@ export async function mount(canvas: HTMLCanvasElement): Promise<'animated' | 'st
     draw(0, page.goal(), true);
     stage.start();
 
+    load(headphonesUrl).then(
+      ({ scene: headphones }) => gear.addHeadphones(headphones),
+      (error) => console.error('The headphones could not be loaded.', error)
+    );
+
     if (import.meta.env.PUBLIC_LANDING_HOOKS) {
       const { installHooks } = await import('./hooks');
-      installHooks({ avatar, camera: view.camera, draw, page, stage, time: () => time });
+      installHooks({ avatar, camera: view.camera, cursor, draw, page, stage, time: () => time });
     }
     return 'animated';
   } catch (error) {
@@ -113,4 +131,10 @@ export async function mount(canvas: HTMLCanvasElement): Promise<'animated' | 'st
     console.error('The 3D page could not start, so the plain page stays.', error);
     return 'static';
   }
+}
+
+/** Engineer's gear stays at the laptop: on the first screen that choice only lights his glasses. */
+function wornNow({ outfit }: StoryState, { chosen }: Frame['visitor']): OutfitId | null {
+  if (outfit === 'visitor') return chosen || null;
+  return outfit === 'none' ? null : outfit;
 }

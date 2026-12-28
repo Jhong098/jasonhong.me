@@ -29,3 +29,13 @@ export const LID = { width: 0.34, height: 0.215, y: 0.305, z: 0.445, open: 0.42 
 export const EYES = [0, 0.75, 0.135] as const;
 /** What we look at when he turns to the cat. */
 export const CAT = [0.5, 0.25, 0.12] as const;
+
+/** The name behind him. Sizes and places are shares of the screen. */
+export const NAME = {
+  text: 'Jason Hong',
+  width: 0.94,
+  height: { wide: 0.42, tall: 0.34 },
+  top: { wide: 0.085, tall: 0.09 },
+  /** It leaves upwards as the camera backs away */
+  leaves: { from: 0.05, to: 0.6, screens: 0.45 }
+} as const;

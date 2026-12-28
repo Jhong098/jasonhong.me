@@ -33,13 +33,23 @@ More rows are added as each file arrives.
 | `page.ts` | The HTML side: layout switch, text on show, name, section colour, keyboard focus, section links | `:177-193` | 5 | Here |
 | `load.ts`, `dispose.ts` | Models and their decoder; freeing memory | `:58-60` | 5 | Here |
 | `scene/avatar.ts`, `scene/camera.ts`, `scene/lights.ts`, `scene/spring.ts` | Avatar, clips, hop, head turn; camera; light; pop-in movement | `:62-71`, `:190-207` | 5 | Here |
-| `render/compositor.ts` | Render targets and order of passes | `:77-104` | 5, 6 | Draws the scene; liquid, name and wipe in step 6 |
+| `render/compositor.ts` | Render targets and order of passes | `:77-104` | 5, 6 | Here, with `pass.ts` and `shaders.ts` |
 | `hooks.ts` | For the browser tests. Built only with `PUBLIC_LANDING_HOOKS=1`, into `dist-test/` | `__at`, `__cam` | 5 | Here |
-| `render/liquid.ts`, `render/grain.ts`, `scene/gear.ts`, `scene/strokes.ts` | Liquid, name, paper grain, outfits' gear | `:72-104`, `scroll-gear.js`, `pm/grain.js` | 6 | |
+| `render/liquid.ts`, `render/name.ts`, `render/grain.ts` | Liquid, name behind him, paper grain | `:88-107`, `pm/grain.js` | 6 | Here |
+| `input.ts`, `scene/gear.ts`, `scene/hair-tuck.ts`, `scene/arm.ts`, `scene/strokes.ts` | Cursor and tried-on outfit; gear on its springs; hair under the cap; arms that reach; brushstrokes between sections | `:114-122`, `:136-139`, `scroll-gear.js`, `pet.js:2-11`, `:72-76` | 6 | Here |
 | `scene/laptop.ts`, `scene/lenses.ts`, `sections/worklog.ts`, `render/glass.ts`, `backdrops/seattle.ts` | Engineer | `:49-56`, `:148-170`, `engineer.js`, `glass.js`, `lens-code.js`, `world-city.js` | 7 | |
 | `scene/cat.ts`, `scene/petting.ts`, `backdrops/cafe.ts`, `backdrops/yarn.ts` | Cat | `cat-live.js`, `pet.js`, `world-cafe.js`, `scroll-sections.js:29-46` | 8 | |
 | | Painter: beret and brush. No gallery, see below | `avatar-scroll.js` | 9 | |
 | `sections/passport.ts`, `sections/diary.ts`, `scene/trolley.ts`, `backdrops/landmarks.ts` | Traveller, loaded late | `passport.js`, `diary.js`, `trolley.js` | 10 | |
+
+## Models
+
+| File | Triangles | From the PoC |
+|---|---|---|
+| `models/avatar.glb` | 62,080 | Copied |
+| `models/headphones.glb` | 9,999 | Reduced in Blender from 39,904 (collapse, sharp edges at 38 degrees) |
+
+`scene/hair-tuck.ts` repeats the cap's inner shape in the shader. If `travel.py` makes a new cap, copy the numbers it prints there and into `tests/unit/landing-hair.test.ts`.
 
 ## Pictures
 
@@ -89,7 +99,7 @@ The owner has chosen no gallery, so the section shows its headline and nothing e
 
 The PoC may change while it is ported. Before each step, compare its files with these hashes, port any difference, then update the table.
 
-Copied 2026-12-27 17:47. SHA-256, first 12 characters. Last compared: 2026-12-27, step 5, no differences since step 3. In step 3 `avatar-scroll.html`, `avatar-scroll.js` and `world-city.js` had changed: Overlap is fixed, the Painter section is blank by default with the camera staying beside him, and the dot pattern became its own constant. Nothing ported so far was affected.
+Copied 2026-12-27 17:47. SHA-256, first 12 characters. Last compared: 2026-12-27, step 6, no differences since step 3. In step 3 `avatar-scroll.html`, `avatar-scroll.js` and `world-city.js` had changed: Overlap is fixed, the Painter section is blank by default with the camera staying beside him, and the dot pattern became its own constant. Nothing ported so far was affected.
 
 | PoC file | Hash | Goes to |
 |---|---|---|

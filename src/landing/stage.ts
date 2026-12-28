@@ -1,7 +1,7 @@
 // The renderer: size, quality, frame loop and a lost graphics context. Knows nothing about what
 // is drawn.
 import { WebGLRenderer } from 'three';
-import { createQualityWatch, pixelRatio, QUALITY, type Quality } from './quality';
+import { createQualityWatch, pixelRatio, QUALITY, type Quality, type QualityName } from './quality';
 import type { Viewport } from './types';
 
 export interface StageEvents {
@@ -44,10 +44,12 @@ export function createStage(canvas: HTMLCanvasElement, signal: AbortSignal) {
     );
   }
 
-  const watch = createQualityWatch(quality.name, (name) => {
+  let pinned = false;
+  const setQuality = (name: QualityName) => {
     quality = QUALITY[name];
     resize();
-  });
+  };
+  const watch = createQualityWatch(quality.name, setQuality);
 
   canvas.addEventListener('webglcontextlost', () => events?.onContextLost(), { signal });
   signal.addEventListener('abort', () => {
@@ -59,6 +61,11 @@ export function createStage(canvas: HTMLCanvasElement, signal: AbortSignal) {
     renderer,
     get quality() {
       return quality;
+    },
+    /** Keeps one level whatever the speed. */
+    pin(name: QualityName) {
+      pinned = true;
+      setQuality(name);
     },
     /** Reports the size straight away. Frames begin with `start`. */
     connect(next: StageEvents) {
@@ -79,7 +86,7 @@ export function createStage(canvas: HTMLCanvasElement, signal: AbortSignal) {
       renderer.setAnimationLoop((now) => {
         const milliseconds = Math.max(0, now - last);
         last = now;
-        watch.frame(milliseconds);
+        if (!pinned) watch.frame(milliseconds);
         events?.onFrame(milliseconds / 1000);
       });
     }

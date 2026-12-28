@@ -1,0 +1,9 @@
+---
+// Only useful with the live avatar, so the plain page does not show it.
+import { OUTFITS } from '@/landing/outfits';
+---
+
+<div class="bar outfits" role="group" aria-label="Try on a side of me">
+  {OUTFITS.map(({ name, id }) => <button aria-pressed={id === 0 ? 'true' : 'false'}>{name}</button>)}
+</div>
+<p class="hint">Click anywhere to change my outfit.</p>

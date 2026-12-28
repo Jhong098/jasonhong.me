@@ -1,14 +1,16 @@
 // The HTML side of the animated page: switches the layout, shows the right text, and turns
 // scrolling and keyboard focus into positions on the timeline.
 import { SECTION_START, TIMELINE_END, WALK } from './config/timeline';
-import { clamp, ease } from './math';
+import { clamp } from './math';
 import type { OutfitId } from './outfits';
 import { goalFor, PAGE_LENGTH, toScroll } from './scroll';
 import type { StoryState } from './types';
 
 const ANIMATED = 'animated';
-/** The name leaves upwards as the camera backs away. */
-const NAME_LEAVES = { from: 0.05, to: 0.6, screens: 0.45 };
+/** On the first screen, where he can try on outfits. */
+const HERO = 'on-hero';
+/** Where paper, Engineer, Cat and Painter end, for the colour behind a cut. */
+const CUT_COLOURS = [0.6, 5.6, 7.2, 10.7];
 const STOP_SHOWS_FROM = 11.3;
 
 /** Which stop of the trip he is passing. */
@@ -26,11 +28,10 @@ export const stopTime = (index: number) =>
 export function createPage(canvas: HTMLCanvasElement, calm: boolean) {
   const root = document.documentElement;
   const main = document.querySelector('main')!;
-  const name = main.querySelector('h1')!;
   const panels = [...main.querySelectorAll<HTMLElement>('.panel')];
   const stops = [...main.querySelectorAll<HTMLElement>('.stops > li')];
   let shown: OutfitId | null | undefined;
-  let backdrop: OutfitId | null | undefined;
+  let hero: boolean | undefined;
   let stop: number | undefined;
 
   const jump = (time: number) =>
@@ -78,16 +79,14 @@ export function createPage(canvas: HTMLCanvasElement, calm: boolean) {
       );
     },
 
-    update({ panel, backdrop: colour, walked }: StoryState, time: number) {
-      const leaving = ease(time, NAME_LEAVES.from, NAME_LEAVES.to) * NAME_LEAVES.screens;
-      name.style.transform = `translateY(${(-leaving * 100).toFixed(2)}lvh)`;
+    update({ panel, walked, hero: onHero }: StoryState) {
       if (panel !== shown) {
         shown = panel;
         panels.forEach((element, i) => element.classList.toggle('on', i === panel));
       }
-      if (colour !== backdrop) {
-        backdrop = colour;
-        root.dataset.backdrop = String(colour ?? 'paper');
+      if (onHero !== hero) {
+        hero = onHero;
+        root.classList.toggle(HERO, hero);
       }
       const next = stopAt(walked, stops.length);
       if (next !== stop) {
@@ -96,19 +95,23 @@ export function createPage(canvas: HTMLCanvasElement, calm: boolean) {
       }
     },
 
-    /** Hides the picture for a moment while the page cuts between far apart sections. */
-    fade(hidden: boolean) {
-      canvas.style.opacity = hidden ? '0' : '';
+    /** Hides the picture while the page cuts to a far section. Shows that section's colour. */
+    hide(goal: number) {
+      const index = CUT_COLOURS.findIndex((to) => goal < to);
+      root.dataset.backdrop = index === 0 ? 'paper' : String(index < 0 ? 3 : index - 1);
+      canvas.style.opacity = '0';
+    },
+    show() {
+      canvas.style.opacity = '';
     },
 
     /** Back to the plain page, in the same section. */
     leave() {
       if (!root.classList.contains(ANIMATED)) return;
       const section = shown;
-      root.classList.remove(ANIMATED);
+      root.classList.remove(ANIMATED, HERO);
       delete root.dataset.backdrop;
       main.style.height = '';
-      name.style.transform = '';
       canvas.style.opacity = '';
       if (section != null) panels[section].scrollIntoView({ behavior: 'instant' });
     }

@@ -1,6 +1,7 @@
 // The avatar: which clip plays, the hop between sitting and standing, and where his head turns.
 import {
   AnimationMixer,
+  Box3,
   CanvasTexture,
   Euler,
   FrontSide,
@@ -8,8 +9,12 @@ import {
   Mesh,
   MeshBasicMaterial,
   PlaneGeometry,
+  Matrix4,
   Quaternion,
+  Vector3,
   type AnimationAction,
+  type BufferGeometry,
+  type MeshStandardMaterial,
   type Object3D
 } from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -18,6 +23,8 @@ import { PANELS } from '../config/timeline';
 import { disposeTree } from '../dispose';
 import { approach, clamp, mix, RADIANS } from '../math';
 import type { Frame, Pose, SceneLayer } from '../types';
+import { createArm } from './arm';
+import { tuckHair } from './hair-tuck';
 import { advance, spring } from './spring';
 
 const POSES: readonly Pose[] = ['idle', 'sit', 'lounge', 'paint', 'walk'];
@@ -34,6 +41,8 @@ const LOOK_AT_CAT = { yaw: 0.52, pitch: 0.42 };
 /** While we look through his eyes his head is taken away, or it would block the view. */
 const HEAD_HIDDEN = { from: 5.17, to: 5.69 };
 const BRUSH_DELAY = 0.25;
+/** Bones that sections move after the clip: arms, and fingers for typing and for the suitcase. */
+const MOVED_BY_SECTIONS = /^(Left|Right)(Arm|ForeArm|Hand|(Index|Middle|Ring|Pinky|Thumb)\d)$/;
 
 const low = (pose: Pose) => pose === 'sit' || pose === 'lounge';
 
@@ -82,6 +91,21 @@ export function createAvatar({ scene: model, animations }: GLTF) {
   const brushSize = brush.scale.clone();
   const brushSpring = spring();
 
+  // Measured while he still stands as he was modelled. Gear that loads later needs these.
+  model.updateMatrixWorld(true);
+  const lenses = part('lenses') as Mesh<BufferGeometry, MeshStandardMaterial>;
+  const eyes = new Box3().setFromObject(lenses, true).getCenter(new Vector3());
+  const anchors = {
+    Head: { bone: head, at: eyes, undo: head.matrixWorld.clone().invert() },
+    Spine: {
+      bone: part('Spine'),
+      at: part('Spine').getWorldPosition(new Vector3()),
+      undo: part('Spine').matrixWorld.clone().invert()
+    }
+  };
+  const arms = { left: createArm(model, 'Left'), right: createArm(model, 'Right') };
+  const tuck = tuckHair(model, eyes);
+
   const mixer = new AnimationMixer(model);
   const clips = Object.fromEntries(
     POSES.map((pose) => {
@@ -92,9 +116,12 @@ export function createAvatar({ scene: model, animations }: GLTF) {
   ) as Record<Pose, { action: AnimationAction; weight: number }>;
 
   /** Bones the page turns after the clip. Their clip pose is put back before the next frame. */
-  const posed = new Map<Object3D, Quaternion>(
-    [neck, head].map((bone) => [bone, bone.quaternion.clone()])
-  );
+  const posed = new Map<Object3D, Quaternion>();
+  model.traverse((bone) => {
+    if (bone === neck || bone === head || MOVED_BY_SECTIONS.test(bone.name)) {
+      posed.set(bone, bone.quaternion.clone());
+    }
+  });
 
   const parentTurn = new Quaternion();
   const turnBy = new Quaternion();
@@ -171,7 +198,29 @@ export function createAvatar({ scene: model, animations }: GLTF) {
 
   return {
     root,
+    /** What hops and squashes with him */
+    body,
+    model,
+    animations,
     head,
+    lenses,
+    arms,
+    /** How far his hair is drawn in under the cap, 0 to 1 */
+    tuck,
+    /**
+     * A holder that follows a bone. Its origin is between his eyes for the head and at the bone
+     * for the spine; its axes are the page's as he was modelled: right, up, forward.
+     */
+    hang(name: keyof typeof anchors) {
+      const { bone, at, undo } = anchors[name];
+      const socket = new Group();
+      socket.matrixAutoUpdate = false;
+      socket.matrix.copy(undo).multiply(new Matrix4().makeTranslation(at));
+      const holder = new Group();
+      socket.add(holder);
+      bone.add(socket);
+      return holder;
+    },
     update(frame) {
       const { dt, snap, calm, story } = frame;
       if (story.pose !== pose) {
@@ -209,7 +258,7 @@ export function createAvatar({ scene: model, animations }: GLTF) {
       mixer.stopAllAction();
       disposeTree(root);
     }
-  } satisfies SceneLayer & { head: Object3D };
+  } satisfies SceneLayer & Record<string, unknown>;
 }
 
 export type Avatar = ReturnType<typeof createAvatar>;
