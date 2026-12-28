@@ -23,6 +23,7 @@ interface Parts {
 export function installHooks({ avatar, camera, compositor, cursor, draw, page, sections, stage, time }: Parts) {
   const turned = new Quaternion();
   const { renderer } = stage;
+  const { render } = renderer;
   const hooks = {
     time,
     /** Sections that have loaded. `loadAll` does not wait until they are needed. */
@@ -31,11 +32,14 @@ export function installHooks({ avatar, camera, compositor, cursor, draw, page, s
     inspect: (section: SectionName) => sections.ready.get(section)?.inspect?.(),
     /** Plays the page for some seconds, drawing only the last frame: drawing here is slow. */
     play(seconds: number) {
-      const { render } = renderer;
-      renderer.render = () => {};
+      hooks.render(false);
       for (let t = 0; t < seconds; t += 0.033) draw(0.033, time(), false);
-      renderer.render = render;
+      hooks.render(true);
       draw(0, time(), false);
+    },
+    /** Everything still moves, but nothing is drawn. */
+    render(on: boolean) {
+      renderer.render = on ? render : () => {};
     },
     /** Goes to a position and settles there. */
     at(position: number) {

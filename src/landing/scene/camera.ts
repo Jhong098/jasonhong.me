@@ -2,7 +2,6 @@
 // round into his eyes to read the laptop, and leaves by turning to the cat.
 import { PerspectiveCamera, Vector3 } from 'three';
 import { cameraAt } from '../camera-path';
-import { LEAVES_PAINTER } from '../config/timeline';
 import { CAT, EYES, LID, STAGE } from '../config/stage';
 import { ease, mix, mixScale, RADIANS } from '../math';
 import type { Frame } from '../types';
@@ -23,6 +22,12 @@ const SCREEN_FILL = { wide: { height: 0.72, width: 0.88 }, tall: { height: 0.56,
 const LOOK_AHEAD = 0.72;
 /** Raises the picture on phones, where the text covers the lower part. */
 const TALL_SHIFT = { amount: -0.34, from: 1.9, to: 2.3 };
+
+/**
+ * A section's own camera move, made after the path. `target` is what the path looks at. Returns
+ * how far it has taken over, 0 to 1, and how much of the phone's shift upwards to keep.
+ */
+export type CameraMove = (frame: Frame, target: Vector3) => { share: number; shift: number };
 
 export function createCamera() {
   const camera = new PerspectiveCamera(STAGE.fov, 1, STAGE.near, STAGE.far);
@@ -45,16 +50,15 @@ export function createCamera() {
     const key = cameraAt(time);
     const { tall } = viewport;
     const nearCat = tall && story.away ? 1 - ease(time, 6.65, 7.4) : 0;
-    const nearPainter = tall ? ease(time, 7.1, 7.65) * (1 - ease(time, ...LEAVES_PAINTER)) : 0;
     const fit = Math.max(1, FITS_FROM / camera.aspect);
-    const view = key.view * fit * (1 + 0.2 * nearCat + 0.38 * nearPainter);
+    const view = key.view * fit * (1 + 0.2 * nearCat);
     const distance = (view / (2 * HALF_FOV)) * MARGIN;
     const angle = key.orbit * (tall ? 0.5 : 1) * RADIANS + (calm ? 0 : pointer.x * DRIFT);
 
     target.set(0, key.lookY, 0);
     camera.position.set(Math.sin(angle) * distance, key.cameraY, Math.cos(angle) * distance);
     camera.lookAt(target);
-    const slide = key.slide - 0.17 * nearCat - 0.18 * key.slide * nearPainter;
+    const slide = key.slide - 0.17 * nearCat;
     camera.position.x -= Math.cos(angle) * slide;
     camera.position.z += Math.sin(angle) * slide;
     return { x: tall ? 0.5 : key.x, distance };
@@ -111,8 +115,10 @@ export function createCamera() {
     camera.fov = mix(mix(camera.fov, catView, turned), STAGE.fov, ease(outside, 0, 0.55));
   }
 
-  return {
+  const view = {
     camera,
+    /** Set by a section that takes the camera along */
+    move: null as CameraMove | null,
     update(frame: Frame) {
       const { time, calm, story, viewport } = frame;
       camera.aspect = viewport.width / viewport.height;
@@ -126,17 +132,22 @@ export function createCamera() {
       const throughHisEyes = inside * (1 - outside);
       if (throughHisEyes > 0) throughEyes(inside, outside, distance, frame);
 
+      const { share, shift } = view.move?.(frame, target) ?? { share: 0, shift: 1 };
+
       // Slide the picture sideways, or up on phones, without turning the camera.
       camera.updateProjectionMatrix();
       const { elements } = camera.projectionMatrix;
-      frame.centre = mix(x, 0.5, throughHisEyes);
+      frame.centre = mix(x, 0.5, Math.max(throughHisEyes, share));
       elements[8] = 1 - 2 * frame.centre;
       if (viewport.tall) {
         elements[9] =
-          TALL_SHIFT.amount * ease(time, TALL_SHIFT.from, TALL_SHIFT.to) * (1 - throughHisEyes);
+          TALL_SHIFT.amount * ease(time, TALL_SHIFT.from, TALL_SHIFT.to) * (1 - throughHisEyes) * shift;
       }
       camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
       camera.updateMatrixWorld();
     }
   };
+  return view;
 }
+
+export type View = ReturnType<typeof createCamera>;

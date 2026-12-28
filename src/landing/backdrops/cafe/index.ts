@@ -23,7 +23,7 @@ import {
 import { disposeTree } from '../../dispose';
 import type { Viewport } from '../../types';
 import { screenRay } from '../../scene/screen-ray';
-import { pixelSize, type Backdrop } from '../pixels';
+import { finePixelSize, type Backdrop } from '../pixels';
 import { createPen, type Pen } from './pen';
 import { drawFloor, drawFurniture, drawRug, drawWall } from './room';
 import { createToys } from './toys';
@@ -68,8 +68,6 @@ const RUG = { size: 1.72, x: 0.1, z: 0.12 };
 const SKIRTING = [[0.009, 0.018], [0.062, 0.012]];
 /** On phones the wall and the furniture move over, so there is something to see beside him. */
 const TALL_MOVES = { wall: { x: -1.02, y: 0.5 }, front: { x: -0.95, y: 0 } };
-/** Smaller pixels on phones, or the room could not be recognised. */
-const TALL_PIXELS = 0.6;
 /** The yarn waits here, on the cat tree. */
 const YARN_SHELF = [1284, 536] as const;
 
@@ -199,9 +197,9 @@ export function createCafe(renderer: WebGLRenderer, camera: PerspectiveCamera, c
       const { feather, mouse } = toys.places();
       return { feather: onScreen(...feather), mouse: onScreen(...mouse) };
     },
-    resize({ width, bufferWidth, bufferHeight, tall: isTall }: Viewport) {
-      const pixel = pixelSize(bufferHeight);
-      const size = isTall ? Math.max(1, Math.round(pixel * TALL_PIXELS)) : pixel;
+    resize(viewport: Viewport) {
+      const { width, bufferWidth, bufferHeight, tall: isTall } = viewport;
+      const size = finePixelSize(viewport);
       uniforms.uCafePixel.value = size;
       uniforms.uCafeView.value = { x: bufferWidth, y: bufferHeight };
       this.cell = (size * width) / bufferWidth;

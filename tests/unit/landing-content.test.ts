@@ -38,10 +38,19 @@ describe('content files', () => {
     ['- id: a\n- id: a', /two entries have the id "a"/],
     ['- id: "A b"', /entry 1: "id" is missing or has more than/],
     ['a: 1', /must be a list/],
+    ['[]', /has no entries/],
     ['- id: a\n  b: [', /not valid YAML/]
   ])('%j is refused with a clear message', (text, message) => {
     expect(() => entriesOf('jobs.yaml', text)).toThrow(message);
     expect(() => entriesOf('jobs.yaml', text)).toThrow('jobs.yaml');
+  });
+
+  test('more entries than there is room for are refused, with the reason', () => {
+    const text = '- id: a\n- id: b\n- id: c';
+    const room = { atMost: 2, because: 'there are two chairs' };
+    expect(() => entriesOf('x.yaml', text, room)).toThrow(
+      'x.yaml has 3 entries, but there is room for 2: there are two chairs.'
+    );
   });
 
   test('entries keep the order of the file', () => {

@@ -215,6 +215,7 @@ export function createAvatar({ scene: model, animations }: GLTF) {
     model,
     animations,
     head,
+    brush,
     lenses,
     arms,
     /** How far his hair is drawn in under the cap, 0 to 1 */

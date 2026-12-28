@@ -1,0 +1,114 @@
+/* The Painter section with its easel. index.ts adds .has-easel, and .at-easel while we look
+   through his eyes. */
+
+.has-easel .finish {
+  display: block;
+  margin-top: 0.4em;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 8px;
+  font: 600 15px / 1.2 var(--font-text);
+  color: var(--paper-raised);
+  background: var(--ink);
+  opacity: 0;
+  visibility: hidden;
+  cursor: pointer;
+  transition:
+    opacity 0.35s,
+    visibility 0.35s;
+}
+
+.has-easel .finish[hidden] {
+  display: none;
+}
+
+.at-easel .finish {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* With reduced motion the picture's text is there to read */
+.has-easel .line {
+  display: none;
+}
+
+.has-easel.calm .line {
+  display: block;
+  margin-top: 0.6em;
+}
+
+/* See-through buttons over the small easels */
+.has-easel .choose {
+  display: none;
+}
+
+.at-easel .choose {
+  display: block;
+}
+
+.at-easel .choose button:not(.sr) {
+  position: fixed;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+/* For the keyboard: out of sight until one has the focus */
+.painter > button.sr:focus-visible {
+  position: static;
+  width: auto;
+  height: auto;
+  margin-top: 12px;
+  padding: 10px 16px;
+  clip-path: none;
+  border: 0;
+  border-radius: 8px;
+  font: 600 15px / 1.4 var(--font-text);
+  color: var(--paper-raised);
+  background: var(--ink);
+}
+
+/* His brush is the cursor */
+.brush,
+.brush body {
+  cursor: none;
+}
+
+.can-open {
+  cursor: pointer;
+}
+
+@media (min-aspect-ratio: 1001/1000) {
+  .animated .has-easel.painter {
+    top: 14vh;
+    left: 4.4vw;
+    width: 22vw;
+  }
+
+  .animated .has-easel.painter h2 {
+    font-size: clamp(24px, min(4.6vw, 8vh), 80px);
+  }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .has-easel h2 {
+    transition: opacity 0.3s;
+  }
+
+  .has-easel.near h2 {
+    opacity: 0;
+  }
+
+  .has-easel .finish {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+  }
+
+  .has-easel.calm .line {
+    font-size: 15px;
+  }
+}

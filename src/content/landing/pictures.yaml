@@ -1,0 +1,22 @@
+# The pictures on the easel, in order. The easel scene has room for three.
+# How to swap one: src/landing/README.md, "Common edits".
+- id: studio
+  file: ./pictures/studio.jpg
+  name: Painting of my studio # on its buttons
+  alt: A studio with a bugler on the easel, an empty chair and a box of fries
+  kind: Painting
+  wall: '#FFCB3D' # the section takes this colour while the picture is on the easel
+
+- id: glass-vessels
+  file: ./pictures/glass-vessels.jpg
+  name: Drawing of glass vessels
+  alt: Glass vessels spilling water
+  kind: Drawing
+  wall: '#A5DCF2'
+
+- id: horned-skull
+  file: ./pictures/horned-skull.jpg
+  name: Drawing of a horned skull
+  alt: A horned skull dressed in denim
+  kind: Drawing
+  wall: '#F7AE85'

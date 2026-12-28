@@ -5,6 +5,7 @@ import { dayHeading } from './schema';
 
 export type Job = CollectionEntry<'jobs'>['data'];
 export type Stop = CollectionEntry<'stops'>['data'];
+export type Picture = CollectionEntry<'pictures'>['data'];
 export type Page = CollectionEntry<'landing'>['data'];
 export type Link = Page['links']['top'][number];
 
@@ -13,6 +14,8 @@ const inOrder = <T extends { data: { position: number } }>(entries: T[]) =>
 
 export const getJobs = async (): Promise<Job[]> => inOrder(await getCollection('jobs'));
 export const getStops = async (): Promise<Stop[]> => inOrder(await getCollection('stops'));
+export const getPictures = async (): Promise<Picture[]> =>
+  inOrder(await getCollection('pictures'));
 export const getPage = async (): Promise<Page> => (await getEntry('landing', 'page'))!.data;
 
 /** Astro's own ids for headings: lower case, spaces to dashes, other signs dropped. */

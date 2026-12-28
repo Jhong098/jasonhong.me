@@ -1,12 +1,13 @@
 import { brotliCompressSync } from 'node:zlib';
 import { expect, test, type Page } from '@playwright/test';
-import { STOPS } from '../content';
+import { PICTURES, STOPS } from '../content';
 import './hooks';
 
 // Budgets from the production plan. Text counts as it is sent live, compressed with Brotli.
 const KB = 1000;
 const FIRST_SCREEN = 200 * KB;
 const PHONE_PHOTOS = 450 * KB;
+const PHONE_PAINTINGS = 300 * KB;
 const FIRST_SCRIPT = 160 * KB;
 const LIVE_AVATAR = 1700 * KB;
 const WHOLE_PAGE = 2100 * KB;
@@ -82,7 +83,7 @@ test('the 3D page is within its budgets', async ({ page }, info) => {
 
   // The rest comes once the visitor does something
   await page.evaluate(() => window.__landing.loadAll());
-  await page.waitForLoadState('networkidle');
+  await page.waitForFunction(() => window.__landing.inspect('Painter')?.ready); // its pictures load last
   const rest = (await loaded()).slice(all.length);
   info.annotations.push(
     { type: 'loaded on demand', description: list(rest) },
@@ -123,12 +124,15 @@ test.describe('phone, scrolled to the end', () => {
   test('photos are small', async ({ page }) => {
     const loaded = record(page);
     await page.goto('/landing-preview');
-    for (const photo of await page.locator('.photos img').all()) await photo.scrollIntoViewIfNeeded();
+    for (const photo of await page.locator('.pictures img, .photos img').all()) await photo.scrollIntoViewIfNeeded();
     await page.waitForLoadState('networkidle');
-    const photos = (await loaded()).filter((f) => f.type === 'image' && !f.path.includes('avatar-'));
-    test.info().annotations.push({ type: 'bytes', description: String(total(photos)) });
+    const images = (await loaded()).filter((f) => f.type === 'image' && !f.path.includes('avatar-'));
+    const paintings = images.slice(0, PICTURES.length); // they come first on the page
+    const photos = images.slice(PICTURES.length);
+    test.info().annotations.push({ type: 'bytes', description: `${total(paintings)} paintings, ${total(photos)} trips` });
     expect(photos).toHaveLength(STOPS.flatMap((stop) => stop.photos).length);
     expect(total(photos), list(photos)).toBeLessThan(PHONE_PHOTOS);
+    expect(total(paintings), list(paintings)).toBeLessThan(PHONE_PAINTINGS);
   });
 });
 });

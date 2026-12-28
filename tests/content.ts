@@ -18,6 +18,13 @@ export const STOPS: {
   post?: string;
   photos: { file: string; alt: string }[];
 }[] = read('stops');
+export const PICTURES: {
+  id: string;
+  name: string;
+  alt: string;
+  kind: string;
+  wall: string;
+}[] = read('pictures');
 export const PAGE: {
   name: string;
   headlines: Record<'engineer' | 'cat' | 'painter' | 'traveller', string>;

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { JOBS, PAGE as TEXT, STOPS } from '../content';
+import { JOBS, PAGE as TEXT, PICTURES, STOPS } from '../content';
 
 const PAGE = '/landing-preview';
 
@@ -46,12 +46,14 @@ test.describe('without JavaScript', () => {
     }
   });
 
-  test('the undecided gallery leaves no trace', async ({ page }) => {
+  test('every picture is shown with its text', async ({ page }) => {
     await page.goto(PAGE);
     const painter = page.getByRole('region', { name: TEXT.headlines.painter });
-    await expect(painter).toBeVisible();
-    await expect(painter).toHaveText(TEXT.headlines.painter);
-    await expect(painter.locator('img')).toHaveCount(0);
+    await expect(painter.getByRole('listitem')).toHaveCount(PICTURES.length);
+    for (const { alt, kind } of PICTURES) {
+      await expect(painter.getByRole('img', { name: alt, exact: true })).toBeVisible();
+      await expect(painter.getByText(`${alt}. ${kind}.`)).toBeVisible();
+    }
   });
 });
 

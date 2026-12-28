@@ -12,7 +12,7 @@ import {
   type WebGLRenderer
 } from 'three';
 import { DOTS, type Backdrop } from '../backdrops/pixels';
-import { ease } from '../math';
+import { approach, ease } from '../math';
 import { OUTFITS, type OutfitId } from '../outfits';
 import { PALETTE } from '../palette';
 import type { Quality } from '../quality';
@@ -27,6 +27,9 @@ import { FULL_SCREEN, NOISE } from './shaders';
 const LIQUID_LEAVES = { from: 0.3, to: 0.62 };
 /** The new section colour spreads from behind him, faster the further it is. */
 const WIPE = { speed: 1.3, growth: 2, covers: 3, done: 9 };
+
+/** How fast a section's colour changes, per second. */
+const COLOUR_RATE = 3.2;
 
 /** A sheet over the finished picture. It reads the picture from `target`. */
 export interface Overlay {
@@ -142,6 +145,7 @@ export function createCompositor(renderer: WebGLRenderer, nameText: string, calm
     ...grain.uniforms
   };
   const backdrops = new Map<OutfitId, Backdrop>();
+  const colours = new Map<OutfitId, Color>();
   const build = () =>
     new ShaderMaterial({
       uniforms,
@@ -178,6 +182,10 @@ export function createCompositor(renderer: WebGLRenderer, nameText: string, calm
     /** This section's backdrop is still being covered by the next colour. */
     leaving: (section: OutfitId) =>
       uniforms.uBackdropBefore.value === section && uniforms.uWipe.value < WIPE.covers,
+    /** Lets a section's colour drift to another one while it is on show. */
+    setColour(section: OutfitId, colour: string) {
+      colours.set(section, new Color(colour));
+    },
     setOverlay(added: Overlay) {
       overlay = added;
       overlay.resize(size);
@@ -208,6 +216,8 @@ export function createCompositor(renderer: WebGLRenderer, nameText: string, calm
         uniforms.uBackdropAfter.value = backdrop ?? NONE;
         uniforms.uWipe.value = 0;
       }
+      const colour = backdrop !== null && colours.get(backdrop);
+      if (colour) uniforms.uAfter.value.lerp(colour, snap ? 1 : approach(COLOUR_RATE, dt));
       const wipe = uniforms.uWipe.value;
       uniforms.uWipe.value = snap
         ? WIPE.done

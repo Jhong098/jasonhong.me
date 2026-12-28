@@ -46,7 +46,7 @@ test.describe('animated page', () => {
     await expect(page.getByRole('heading', { name: TEXT.headlines.painter })).toBeInViewport();
     release();
     await animated(page);
-    await expect(page.locator('.panel.on')).toHaveText(TEXT.headlines.painter);
+    await expect(page.locator('.panel.on h2')).toHaveText(TEXT.headlines.painter);
   });
 
   test('his head does not spin while the page rests', async ({ page }) => {
@@ -171,7 +171,7 @@ test.describe('reduced motion', () => {
         window.__landing.headTurn()
       ]);
     // One in Engineer, seen through his eyes; one where he looks at the cat; one from the side
-    for (const [from, rest] of [[3.3, 3], [6.1, 6.25], [8.5, 10]]) {
+    for (const [from, rest] of [[3.3, 3], [6.1, 6.25], [8.5, 9.4]]) {
       await page.evaluate((t) => window.__landing.jump(t), from);
       await page.waitForFunction((t) => window.__landing.time() === t, rest, STARTS);
       await frames(page, 2);

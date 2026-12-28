@@ -34,6 +34,7 @@ export function createArm(model: Object3D, side: Side) {
   }
 
   return {
+    hand,
     shoulder: () => positionOf(upper),
     /**
      * Moves the wrist towards `goal`. `amount` 0 leaves the clip alone and 1 is all the way;

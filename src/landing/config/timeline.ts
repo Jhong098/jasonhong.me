@@ -17,8 +17,8 @@ export interface Counts {
 /** How long things take, in screens of scrolling. */
 export const PACE = {
   perJob: 0.375,
-  /** The middle of the Painter section. Coming and going take about one more screen */
-  painter: 2,
+  /** At the easel, painting. Coming and going take another four screens */
+  painter: 1.4,
   perMetreWalked: 2.9 / 15.1,
   /** However few jobs or stops there are, these stretches keep at least this */
   least: 0.35
@@ -43,13 +43,15 @@ export const stretches = ({ jobs, stops }: Counts): readonly Stretch[] => [
     screens: Math.max(PACE.least, (jobs - 2) * PACE.perJob)
   },
   { from: 5, to: 6, screens: 2 }, // the turn to the cat, at half speed
-  { from: 8, to: 10, screens: PACE.painter },
+  { from: 7.25, to: 8.65, screens: 2.8 }, // the easel unfolds and we move into his eyes, at half speed
+  { from: 8.65, to: 10.05, screens: PACE.painter },
+  { from: 10.05, to: 10.65, screens: 1.2 }, // and out again
   { from: WALK.from, to: TIMELINE_END, screens: Math.max(PACE.least, walkDistance(stops) * PACE.perMetreWalked) }
 ];
 
 /** Reduced motion shows only these positions: one still per section, and one per stop. */
 export const restPoints = ({ stops }: Counts): readonly number[] => [
-  0, 3, 6.25, 10,
+  0, 3, 6.25, 9.4,
   ...Array.from({ length: stops }, (_, i) => stopTime(i, stops))
 ];
 
@@ -57,7 +59,7 @@ export const restPoints = ({ stops }: Counts): readonly number[] => [
 export const PANELS = [
   { from: 1.62, to: 5.1 },
   { from: 5.88, to: 6.85 },
-  { from: 7.4, to: 10.3 },
+  { from: 7.4, to: 10.1 },
   { from: 10.95, to: Infinity }
 ] as const;
 
@@ -65,7 +67,7 @@ export const PANELS = [
 export const SECTION_START: Record<OutfitId, number> = {
   0: 2.3,
   1: 6.2,
-  2: 7.85,
+  2: 9.2,
   3: 11.4
 };
 
@@ -91,8 +93,6 @@ export const TRIGGERS = {
 export const JUMP_COLOURS = [0.6, 5.6, TRIGGERS.yellow, TRIGGERS.pink] as const;
 
 export const BACKTRACK = 0.08;
-/** The camera leaves the wider view it has of him on phones. */
-export const LEAVES_PAINTER = [10.15, 10.8] as const;
 /** The brushstrokes that carry the page from Painter to Traveller. */
 export const STROKES_SHOW = {
   from: 10.2,
@@ -161,8 +161,6 @@ const key = (
   x: number, slide: number
 ): CameraKey => ({ at, orbit, view, lookY, cameraY, x, slide });
 
-const PAINTER_SIDE = 60;
-
 /** The camera eases from each line to the next. In Engineer, scene/camera.ts takes over. */
 //    at     orbit         view  lookY cameraY x     slide
 export const CAMERA_PATH: readonly CameraKey[] = [
@@ -179,11 +177,12 @@ export const CAMERA_PATH: readonly CameraKey[] = [
   key(5.2,   13,           1.5,  0.47, 0.62, 0.25, 0),
   key(5.85,  13,           1.5,  0.47, 0.62, 0.25, 0),
   key(6.65,  9,            1.5,  0.47, 0.62, 0.25, 0),
-  // Painter: he stays to the right and the left side is free
-  key(7.65,  PAINTER_SIDE, 2.2,  1,    1.1,  0.5,  0.9),
-  key(8,     PAINTER_SIDE, 2.2,  1,    1.1,  0.5,  0.9),
-  key(10.15, PAINTER_SIDE, 2.2, 1, 1.1, 0.5, 0.9),
+  // Painter: beside the easel. sections/painter/view.ts then goes into his eyes and out again
+  key(7.4,   48,           2.15, 0.96, 1.05, 0.6,  0),
+  key(8.8,   48,           2.15, 0.96, 1.05, 0.6,  0),
+  key(9.3,   -50,          2.15, 0.96, 0.9,  0.5,  0),
+  key(10.6,  -50,          2.15, 0.96, 0.9,  0.5,  0),
   // Traveller
-  key(11.25, -50, 2.4, 0.95, 0.6, 0.27, 0),
+  key(11.25, -50,          2.4,  0.95, 0.6,  0.27, 0),
   key(TIMELINE_END, -53, 2.4, 0.95, 0.6, 0.27, 0)
 ];

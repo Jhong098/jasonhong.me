@@ -1,5 +1,6 @@
 // Backdrops are drawn in square pixels: cream dots in an even 8 x 8 pattern, yellow lights, and
 // solid shapes a shade darker than the section colour.
+import type { Viewport } from '../types';
 
 /** A drawn world behind a section. The compositor adds its shader code to the last pass. */
 export interface Backdrop {
@@ -7,7 +8,7 @@ export interface Backdrop {
   shader: string;
   call: string;
   uniforms: Record<string, { value: unknown }>;
-  resize(viewport: import('../types').Viewport): void;
+  resize(viewport: Viewport): void;
   dispose(): void;
 }
 
@@ -30,3 +31,10 @@ export const DOTS = /* glsl */ `
 const ROWS = 300;
 /** Size of a backdrop pixel, in drawing buffer pixels. */
 export const pixelSize = (bufferHeight: number) => Math.max(1, Math.ceil(bufferHeight / ROWS - 0.05));
+
+/** Phones get finer pixels in the cafe and on the canvases. */
+const TALL_PIXELS = 0.6;
+export function finePixelSize({ bufferHeight, tall }: Viewport) {
+  const pixel = pixelSize(bufferHeight);
+  return tall ? Math.max(1, Math.round(pixel * TALL_PIXELS)) : pixel;
+}

@@ -12,6 +12,7 @@ The page is built at `/landing-preview` until the owner approves it. The prototy
 | An outfit's colours | `outfits.ts` |
 | A job, here and on the About page | `src/content/landing/jobs.yaml` |
 | A stop on the trip or its photos | `src/content/landing/stops.yaml`; photos in `photos/` beside it |
+| A picture on the easel | `src/content/landing/pictures.yaml`; the image in `pictures/` beside it |
 | Headlines, links, outfit names and every other text | `src/content/landing/page.yaml` |
 | How long a job, a stop or a section takes to scroll | `PACE` in `config/timeline.ts` |
 | When something happens, or the camera path | `config/timeline.ts`. `tests/unit/fixtures/poc.json` holds the PoC's values, so update the affected test on purpose |
@@ -50,7 +51,7 @@ Everything the owner edits is in `src/content/landing/`, as Astro content collec
 | `render/glass.ts`, `backdrops/pixels.ts`, `backdrops/seattle.ts` | Glass behind the work log; the pixel style of all backdrops; Seattle | `glass.js`, `world-city.js` | 7 | Here |
 | `sections/cat/` | `puppet.ts` (moves the cat's bones), `petting.ts`, `yarn.ts`. Loads once the visitor moves, clicks or scrolls | `cat-live.js`, `pet.js:12-24`, `scroll-sections.js:29-46` | 8 | Here |
 | `backdrops/cafe/` | The room: `room.ts` (drawings), `toys.ts` (feather and mouse), `pen.ts`, `index.ts` (places them in 3D) | `world-cafe.js` | 8 | Here |
-| | Painter: beret and brush. No gallery, see below | `avatar-scroll.js` | 9 | |
+| `sections/painter/` | `studio.ts` (which canvas stands where, painting), `board.ts` (ink that turns into the picture), `brushwork.ts`, `easels.ts`, `hands.ts` (brush, palette, leaning), `view.ts` (camera), `viewer.ts` (full size). Loads after Engineer | `studio.js`, `avatar-scroll.js`, `viewer.js` | 9 | Here |
 | `sections/passport.ts`, `sections/diary.ts`, `scene/trolley.ts`, `backdrops/landmarks.ts` | Traveller, loaded late | `passport.js`, `diary.js`, `trolley.js` | 10 | |
 
 ## Models
@@ -81,13 +82,14 @@ Everything the owner edits is in `src/content/landing/`, as Astro content collec
 - **Outfit change: Overlap.** The new gear starts to appear while the old gear leaves. There is no other version and no switch.
 - **Cat cafe backdrop:** approved as it is in the PoC. **Seattle:** approved too. `seattleBackdrop: false` in `config/options.ts` removes it.
 
-## Painter's empty slot
+## Painter's easel
 
-The owner has chosen no gallery, so the section shows its headline and nothing else, and no artwork is named or loaded. To add one later:
+An easel unfolds, a canvas drops onto it, and we look through his eyes. The visitor paints with his hand; the other two pictures wait on small easels.
 
-- **HTML:** pass a component into `<Painter>` in `LandingPage.astro`. It lands in the `<slot />` of `Painter.astro` and is also the version people see without JavaScript.
-- **3D:** add a folder in `sections/` that exports `create`, and list it in `sections/index.ts`. `PAINTER_LENGTH` in `config/timeline.ts` sets how long the section is.
-- **Camera:** it stays with the avatar, who stands to the right with the left side free. A gallery he walks along needs its own camera keys; the PoC's are at `avatar-scroll.js:33-34`.
+- **Three pictures at most.** The scene has one big easel and two small ones, so a fourth entry in `pictures.yaml` stops the build. One or two work.
+- **Painting and scrolling.** With a finger, only a swipe that starts on an unfinished canvas paints; anywhere else, and once the picture is finished, it scrolls. The listener for this exists only while we stand at the easel, because it slows scrolling down. Tab passes through the buttons to Traveller.
+- **Reduced motion** shows every picture finished, with its text, and nothing to paint. **Without 3D or JavaScript** the pictures are a plain list (`Painter.astro`). The 3D scene reads the pictures from that list.
+- The section's camera move is `view.move`, set by `sections/painter/view.ts`. Another section can take the camera along in the same way.
 
 ## From preview to home page
 
@@ -111,23 +113,24 @@ The owner has chosen no gallery, so the section shows its headline and nothing e
 
 The PoC may change while it is ported. Before each step, compare its files with these hashes, port any difference, then update the table.
 
-Copied 2026-12-27 17:47. SHA-256, first 12 characters. Last compared: 2026-12-27, step 8. Since then `avatar-scroll.html`, `avatar-scroll.js` and `pet.js` have changed and `studio.js` (`586f321c1804`) is new, all for an easel in the Painter section that the owner has not approved, so none of it is ported. It also makes the section scroll slower and moves its still for reduced motion to 9.4. In step 3 `avatar-scroll.html`, `avatar-scroll.js` and `world-city.js` had changed: Overlap is fixed, the Painter section is blank by default with the camera staying beside him, and the dot pattern became its own constant. Nothing ported so far was affected.
+Copied 2026-12-27 17:47; the easel files 19:17. SHA-256, first 12 characters. `world-city.js` has a newer version with parallax, ported next.
 
 | PoC file | Hash | Goes to |
 |---|---|---|
-| `avatar-scroll.html` | `9c495c6db2cd` | layout, components, `landing.css` |
-| `avatar-scroll.js` | `931a8f84cc0f` | split as above |
+| `avatar-scroll.html` | `31828baf5d74` | layout, components, `landing.css` |
+| `avatar-scroll.js` | `3b6f8b260897` | split as above |
 | `scroll-sections.js` | `3278e6d77404` | `sections/cat/yarn.ts`; the gallery is not ported |
 | `scroll-gear.js` | `b10b34b31824` | `scene/gear.ts` |
 | `engineer.js` | `ab77aab0c3a0` | `jobs.yaml`, `sections/engineer/worklog.ts` |
 | `glass.js` | `7c41a834425b` | `render/glass.ts` |
 | `lens-code.js` | `6f8d6e227cc3` | `sections/engineer/reflection.ts` |
 | `cat-live.js` | `1e314236ad56` | `sections/cat/puppet.ts` |
-| `pet.js` | `58d835735b7d` | `scene/arm.ts`, `sections/cat/petting.ts` |
+| `pet.js` | `8d24cae7e7d9` | `scene/arm.ts`, `sections/cat/petting.ts` |
 | `trolley.js` | `e6f6bd7b8dae` | `scene/trolley.ts` |
 | `passport.js` | `33cf5756fd86` | `stops.yaml`, `sections/passport.ts`, `backdrops/landmarks.ts` |
 | `diary.js` | `8db562e3bcab` | `sections/diary.ts` |
-| `viewer.js` | `b7a602e661e3` | not ported unless something other than a gallery needs it |
+| `studio.js` | `586f321c1804` | `sections/painter/` |
+| `viewer.js` | `b7a602e661e3` | `sections/painter/viewer.ts` |
 | `world-city.js` | `09f347ee2a04` | `backdrops/seattle.ts` |
 | `paint-wall.js` | `ead71df4c655` | not ported: an unapproved idea for the Painter section, off by default |
 | `world-cafe.js` | `0b02e29c1386` | `backdrops/cafe/` |

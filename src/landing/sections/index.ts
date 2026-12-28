@@ -15,10 +15,14 @@ interface Entry {
 const active = ({ time, cursor, visitor }: Frame) =>
   time > 0 || visitor.picked || cursor.x !== 0 || cursor.y !== 0;
 
+/** On the timeline: early enough to be ready at normal scrolling speed. */
+const LOADS_FROM = { painter: 4 };
+
 const SECTIONS = {
   Engineer: { load: () => import('./engineer'), wanted: () => true },
   // On the first screen one click brings the cat
-  Cat: { load: () => import('./cat'), wanted: active }
+  Cat: { load: () => import('./cat'), wanted: active },
+  Painter: { load: () => import('./painter'), wanted: ({ goal }) => goal > LOADS_FROM.painter }
 } satisfies Record<string, Entry>;
 
 export type SectionName = keyof typeof SECTIONS;

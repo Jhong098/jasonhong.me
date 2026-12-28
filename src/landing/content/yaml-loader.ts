@@ -7,7 +7,17 @@ import { parse } from 'yaml';
 
 type Entry = Record<string, unknown>;
 
-export function entriesOf(path: string, text: string, single?: string): [string, Entry][] {
+interface Options {
+  /** The file holds one entry with this id instead of a list */
+  single?: string;
+  /** More entries than this do not fit the page, and the reason why */
+  atMost?: number;
+  because?: string;
+}
+
+export function entriesOf(
+  path: string, text: string, { single, atMost = Infinity, because }: Options = {}
+): [string, Entry][] {
   let data: unknown;
   try {
     data = parse(text);
@@ -16,6 +26,10 @@ export function entriesOf(path: string, text: string, single?: string): [string,
   }
   if (single) return [[single, data as Entry]];
   if (!Array.isArray(data)) throw new Error(`${path} must be a list: start each entry with "- id:".`);
+  if (!data.length) throw new Error(`${path} has no entries. It needs at least one.`);
+  if (data.length > atMost) {
+    throw new Error(`${path} has ${data.length} entries, but there is room for ${atMost}: ${because}.`);
+  }
   const seen = new Set<string>();
   return data.map((entry: Entry | null, i) => {
     const id = entry?.id;
@@ -28,15 +42,14 @@ export function entriesOf(path: string, text: string, single?: string): [string,
   });
 }
 
-/** `single`: the file holds one entry with this id instead of a list. */
-export function yamlLoader(path: string, single?: string): Loader {
+export function yamlLoader(path: string, options?: Options): Loader {
   return {
     name: 'landing-yaml',
     async load({ config, store, parseData, watcher }) {
       const url = new URL(path, config.root);
       const filePath = fileURLToPath(url);
       const sync = async () => {
-        const entries = entriesOf(path, await readFile(url, 'utf8'), single);
+        const entries = entriesOf(path, await readFile(url, 'utf8'), options);
         const parsed = await Promise.all(
           entries.map(async ([id, data]) => ({ id, data: await parseData({ id, data, filePath }) }))
         );

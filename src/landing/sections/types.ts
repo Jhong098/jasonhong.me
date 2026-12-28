@@ -3,6 +3,7 @@ import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { Page } from '../page';
 import type { Compositor } from '../render/compositor';
 import type { Avatar } from '../scene/avatar';
+import type { View } from '../scene/camera';
 import type { Gear } from '../scene/gear';
 import type { SceneLayer } from '../types';
 
@@ -12,6 +13,7 @@ export interface SectionContext {
   gear: Gear;
   scene: Scene;
   camera: PerspectiveCamera;
+  view: View;
   renderer: WebGLRenderer;
   compositor: Compositor;
   page: Page;

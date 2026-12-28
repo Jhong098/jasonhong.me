@@ -122,7 +122,7 @@ export async function mount(canvas: HTMLCanvasElement): Promise<'animated' | 'st
     performance.mark('landing-live');
     const { camera } = view;
     const { renderer } = stage;
-    const context = { avatar, gear, scene, camera, renderer, compositor, page, calm, signal, load };
+    const context = { avatar, gear, scene, camera, view, renderer, compositor, page, calm, signal, load };
     const sections = createSections(context);
     sections.resize(viewport);
     layers.push(sections);

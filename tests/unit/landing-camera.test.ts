@@ -4,10 +4,16 @@ import { createCamera } from '../../src/landing/scene/camera';
 import { QUALITY } from '../../src/landing/quality';
 import { createStory } from '../../src/landing/story';
 import type { Frame } from '../../src/landing/types';
+import { createCanvasView } from '../../src/landing/sections/painter/view';
 import poc from './fixtures/poc.json';
 
+/** The first picture on its canvas, as in the prototype */
+const WIDEST = 0.52 * (800 / 1030);
+
 function lookFrom(time: number, width: number, height: number) {
-  const { camera, update } = createCamera();
+  const view = createCamera();
+  const { camera } = view;
+  view.move = createCanvasView(camera, WIDEST);
   const story = createStory(6).advance({ time, goal: time, dt: 0, snap: true, calm: false });
   const viewport = {
     width, height, bufferWidth: width, bufferHeight: height, tall: width < height
@@ -18,7 +24,7 @@ function lookFrom(time: number, width: number, height: number) {
     visitor: { chosen: 0, picked: false }, outfit: null, centre: 0.5,
     quality: QUALITY.high
   };
-  update(frame);
+  view.update(frame);
   return [...camera.position.toArray(), ...camera.getWorldDirection(new Vector3()).toArray()];
 }
 

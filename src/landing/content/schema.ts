@@ -8,6 +8,7 @@ const FOLDER = 'src/content/landing';
 const POSTS = 'src/content/blog';
 
 const text = (longest: number) => z.string().trim().min(1, 'is empty').max(longest);
+const colour = z.string().regex(/^#[0-9a-f]{6}$/i, 'must look like #1E3CAA');
 /** Place in the file. The loader adds it. */
 const position = z.number();
 
@@ -20,6 +21,9 @@ const job = z.strictObject({
   summary: text(320),
   aboutSummary: text(400).optional()
 });
+
+/** Pictures the Painter section has a place for. */
+const EASEL_ROOM = 3;
 
 export const LANDMARKS = ['taipei', 'jiufen', 'kaohsiung', 'taichung', 'osaka', 'kyoto'] as const;
 export const STAMP_SHAPES = ['circle', 'hex', 'rect', 'oval', 'diamond', 'octagon'] as const;
@@ -59,7 +63,7 @@ const stop = ({ image }: SchemaContext) =>
       stamp: z
         .strictObject({
           shape: z.enum(STAMP_SHAPES),
-          ink: z.string().regex(/^#[0-9a-f]{6}$/i, 'must look like #1E3CAA'),
+          ink: colour,
           tilt: z.number().min(-20).max(20)
         })
         .optional(),
@@ -80,6 +84,17 @@ const stop = ({ image }: SchemaContext) =>
         message: `${path} has no heading "${heading}". Correct the day, or leave it out to link to the whole post`
       });
     });
+
+const picture = ({ image }: SchemaContext) =>
+  z.strictObject({
+    id: z.string(),
+    position,
+    file: image(),
+    name: text(40),
+    alt: text(160),
+    kind: text(20),
+    wall: colour
+  });
 
 const link = z.strictObject({
   label: text(30),
@@ -114,5 +129,12 @@ const page = z.strictObject({
 export const landingCollections = {
   jobs: defineCollection({ loader: yamlLoader(`${FOLDER}/jobs.yaml`), schema: job }),
   stops: defineCollection({ loader: yamlLoader(`${FOLDER}/stops.yaml`), schema: stop }),
-  landing: defineCollection({ loader: yamlLoader(`${FOLDER}/page.yaml`, 'page'), schema: page })
+  pictures: defineCollection({
+    loader: yamlLoader(`${FOLDER}/pictures.yaml`, {
+      atMost: EASEL_ROOM,
+      because: 'the easel scene has one big easel and two small ones'
+    }),
+    schema: picture
+  }),
+  landing: defineCollection({ loader: yamlLoader(`${FOLDER}/page.yaml`, { single: 'page' }), schema: page })
 };
