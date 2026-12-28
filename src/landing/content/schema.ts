@@ -128,7 +128,6 @@ const page = z.strictObject({
   hint: text(60),
   recent: z.strictObject({ title: text(30), all: text(30) }),
   links: z.strictObject({
-    top: z.array(link).max(5),
     work: z.array(link).max(3),
     contact: z.array(link).min(1).max(6)
   }),

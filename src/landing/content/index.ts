@@ -7,7 +7,7 @@ export type Job = CollectionEntry<'jobs'>['data'];
 export type Stop = CollectionEntry<'stops'>['data'];
 export type Picture = CollectionEntry<'pictures'>['data'];
 export type Page = CollectionEntry<'landing'>['data'];
-export type Link = Page['links']['top'][number];
+export type Link = Page['links']['contact'][number];
 
 const inOrder = <T extends { data: { position: number } }>(entries: T[]) =>
   entries.map(({ data }) => data as T['data']).sort((a, b) => a.position - b.position);

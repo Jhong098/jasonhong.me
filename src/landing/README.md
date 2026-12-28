@@ -116,7 +116,7 @@ Everything the owner edits is in `src/content/landing/`, as Astro content collec
 - It runs only while something moves. At the lowest quality, and for visitors who ask for less transparency or more contrast, it is solid (`.solid`).
 - Only Chromium can bend what is behind the rim. Safari and Firefox show the same menu as frosted glass.
 - After choosing with the keyboard, the focus moves to the section, so Tab carries on from there.
-- Blog, Projects, About and Resume are still in their own row (`OPTIONS.navigation`): the owner has yet to decide where they go.
+- There is no row of page links at the top: the owner had it removed. Projects and Resume are on the laptop, Resume, the newest posts and the blog on the last screen. Nothing here links to About.
 
 ## Greeting
 

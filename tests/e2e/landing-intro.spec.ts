@@ -155,8 +155,14 @@ test('links work under the dots, and going back shows no greeting', async ({ pag
   await waitsLonger(page);
   await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
   expect(await stage(page)).toBe('dots');
-  await page.locator('nav.bar').getByRole('link').first().click();
-  await expect(page).not.toHaveURL(new RegExp(PAGE));
+  await page.locator('nav.menu').hover();
+  await page.locator('nav.menu a[href="#painter"]').click();
+  await expect(page).toHaveURL(`${PAGE}#painter`);
+  await expect.poll(() => stage(page)).toBe('over');
+
+  await page.goto('about:blank');
+  await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
+  await page.goto('/blog');
   await page.evaluate(() => sessionStorage.clear());
   await page.goBack({ waitUntil: 'domcontentloaded' });
   expect(await stage(page)).toBe('over');

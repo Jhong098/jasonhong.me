@@ -33,11 +33,6 @@ recent:
 
 # external: true opens a new tab
 links:
-  top:
-    - { label: Blog, href: /blog }
-    - { label: Projects, href: /projects }
-    - { label: About, href: /about }
-    - { label: Resume, href: /resume.pdf, external: true }
   work: # icons on the laptop in Engineer: a sheet of paper for files, a folder for the rest
     - { label: Projects, href: /projects }
     - { label: Résumé, href: /resume.pdf, external: true }

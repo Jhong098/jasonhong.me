@@ -24,13 +24,12 @@ test.describe('without JavaScript', () => {
       for (const { alt } of photos) await expect(stop.getByAltText(alt, { exact: true })).toBeVisible();
       await expect(stop.getByRole('link')).toHaveCount(post ? 1 : 0);
     }
-    for (const [name, links] of [['Pages', TEXT.links.top], ['Contact', TEXT.links.contact]] as const) {
-      for (const { label, href } of links) {
-        const link = page.getByRole('navigation', { name }).getByRole('link', { name: label });
-        await expect(link).toBeVisible();
-        await expect(link).toHaveAttribute('href', href);
-      }
+    for (const { label, href } of TEXT.links.contact) {
+      const link = page.getByRole('navigation', { name: 'Contact' }).getByRole('link', { name: label });
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute('href', href);
     }
+    await expect(page.getByRole('navigation', { name: 'Pages' })).toHaveCount(0);
   });
 
   test('the newest posts are listed like on the home page', async ({ page }) => {

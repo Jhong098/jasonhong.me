@@ -21,13 +21,6 @@ const { links } = await getPage();
 ---
 
 <LandingLayout hidden={Astro.props.hidden}>
-  {
-    OPTIONS.navigation && (
-      <nav class="bar" aria-label="Pages">
-        <Links links={links.top} />
-      </nav>
-    )
-  }
   <Menu />
   <canvas class="stage" aria-hidden="true"></canvas>
   <canvas class="intro" aria-hidden="true"></canvas>
