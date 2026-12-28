@@ -5,6 +5,7 @@ import { OPTIONS } from '@/landing/config/options';
 import { CONTACT_LINKS, NAV_LINKS } from '@/landing/content/links';
 import Cat from './Cat.astro';
 import Engineer from './Engineer.astro';
+import Hero from './Hero.astro';
 import Links from './Links.astro';
 import Painter from './Painter.astro';
 import Traveller from './Traveller.astro';
@@ -24,9 +25,7 @@ interface Props {
     )
   }
   <main>
-    <section class="hero" id="top">
-      <h1><span>Jason</span> <span>Hong</span></h1>
-    </section>
+    <Hero />
     <Engineer />
     <Cat />
     <Painter />

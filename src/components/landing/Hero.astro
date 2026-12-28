@@ -1,0 +1,34 @@
+---
+// The first screen: the name, and a still of the avatar until the live one is ready.
+import { getImage } from 'astro:assets';
+import tall from '@/landing/images/avatar-tall.webp';
+import wide from '@/landing/images/avatar-wide.webp';
+
+/** Narrower than this, the camera backs away to fit him, so phones get their own still. */
+const NARROW = '(max-aspect-ratio: 3/4)';
+const FORMATS = ['avif', 'webp'] as const;
+const QUALITY = 60;
+
+const stills = [
+  { image: tall, media: NARROW, widths: [480, 780, 1080], sizes: '100vw' },
+  { image: wide, media: undefined, widths: [540, 810, 1080], sizes: '75vh' }
+];
+
+const sources = await Promise.all(
+  stills.flatMap(({ image, media, widths, sizes }) =>
+    FORMATS.map(async (format) => {
+      const { srcSet } = await getImage({ src: image, format, widths, quality: QUALITY });
+      return { media, sizes, type: `image/${format}`, srcset: srcSet.attribute };
+    })
+  )
+);
+const fallback = await getImage({ src: wide, format: 'webp', width: 810, quality: QUALITY });
+---
+
+<section class="hero" id="top">
+  <h1><span>Jason</span> <span>Hong</span></h1>
+  <picture class="poster">
+    {sources.map((source) => <source {...source} />)}
+    <img src={fallback.src} width={810} height={1080} alt="" fetchpriority="high" decoding="async" />
+  </picture>
+</section>

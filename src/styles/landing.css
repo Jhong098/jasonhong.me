@@ -117,6 +117,24 @@ ol {
   color: var(--pink);
 }
 
+/* A still of the avatar, exactly where the live one appears */
+.poster img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: block;
+  width: auto;
+  height: 100%;
+  transform: translate(-50%, -50%);
+}
+
+@media (max-aspect-ratio: 3/4) {
+  .poster img {
+    width: 100%;
+    height: auto;
+  }
+}
+
 /* --- sections --- */
 .panel {
   position: relative;
@@ -245,6 +263,32 @@ ol {
 
 .stops h3 {
   font: 900 clamp(24px, 2.2vw, 36px) / 1 var(--font-display);
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.photos img {
+  display: block;
+  width: 100%;
+  height: clamp(110px, 20vw, 170px);
+  padding: 7px 7px 20px;
+  object-fit: cover;
+  background: var(--white);
+  box-shadow: 0 3px 9px #0003;
+}
+
+.photos picture:first-child img {
+  transform: rotate(-3deg);
+}
+
+.photos picture:last-child img {
+  transform: rotate(4deg);
 }
 
 .stamp {

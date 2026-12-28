@@ -63,10 +63,12 @@ test('the real fonts load', async ({ page }) => {
   }
 });
 
-test('search engines are kept away from the preview', async ({ page, request }) => {
+test('the preview is hidden from search engines and has a social image', async ({ page, request }) => {
   await page.goto(PAGE);
   await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', /noindex/);
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://jasonhong.me/');
+  const image = await page.locator('meta[property="og:image"]').getAttribute('content');
+  expect((await request.get(new URL(image!).pathname)).headers()['content-type']).toBe('image/jpeg');
   const sitemap = await (await request.get('/sitemap-0.xml')).text();
   expect(sitemap).toContain('/about');
   expect(sitemap).not.toContain('landing');

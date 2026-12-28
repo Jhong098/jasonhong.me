@@ -2,6 +2,7 @@
 // Head and page shell of the landing page. No ClientRouter on purpose: arriving and leaving are
 // full page loads, which is what frees the graphics memory.
 import { Font } from 'astro:assets';
+import social from '@/landing/images/social.jpg';
 import { PALETTE } from '@/landing/palette';
 import '@styles/landing.css';
 
@@ -12,6 +13,7 @@ interface Props {
 const TITLE = 'Jason Hong';
 const DESCRIPTION = 'Software engineer at Amazon in Seattle. Building finance systems.';
 const url = new URL('/', Astro.site).href;
+const socialImage = new URL(social.src, Astro.site).href;
 
 const colours = Object.entries(PALETTE)
   .map(([name, value]) => `--${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}:${value}`)
@@ -32,6 +34,10 @@ const colours = Object.entries(PALETTE)
     <meta property="og:url" content={url} />
     <meta property="og:title" content={TITLE} />
     <meta property="og:description" content={DESCRIPTION} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:width" content={String(social.width)} />
+    <meta property="og:image:height" content={String(social.height)} />
+    <meta property="og:image:alt" content="Jason Hong as a 3D character in a grey hoodie" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/x-icon" href="/static/favicons/favicon.ico" />
     <Font cssVariable="--font-display" preload={[{ weight: 900 }]} />

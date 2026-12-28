@@ -1,4 +1,6 @@
 ---
+import { Picture } from 'astro:assets';
+import { TRIP_PHOTOS } from '@/landing/content/trip-photos';
 import { STOPS, stopLink } from '@/landing/content/trips';
 import Stamp from './Stamp.astro';
 ---
@@ -20,6 +22,18 @@ import Stamp from './Stamp.astro';
       STOPS.map((stop) => (
         <li>
           <h3>{stop.city}</h3>
+          <div class="photos">
+            {TRIP_PHOTOS[stop.id].map(({ image, alt }) => (
+              <Picture
+                src={image}
+                alt={alt}
+                formats={['avif', 'webp']}
+                widths={[240, 360, 540, 800]}
+                sizes="(max-width: 760px) 45vw, 200px"
+                quality={55}
+              />
+            ))}
+          </div>
           <Stamp stop={stop} />
           <a class="button" href={stopLink(stop)}>
             Read about {stop.city}
