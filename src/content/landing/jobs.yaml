@@ -31,9 +31,3 @@
   role: SWE Intern
   years: '2019'
   summary: Implemented customization features on an ad platform managing 3000+ campaigns with Ruby on Rails, React, and Redux.
-
-- id: monogram
-  company: Monogram
-  role: Software Developer Intern
-  years: '2018'
-  summary: Optimized performance and size for a Qt application in C++ and photo-editing software plugins.

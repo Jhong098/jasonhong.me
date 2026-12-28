@@ -2,13 +2,23 @@
 import EditorLayout from '@layouts/EditorLayout.astro';
 import { getJobs } from '@/landing/content';
 
-// The same list as on the landing page: src/content/landing/jobs.yaml
-const experience = (await getJobs()).map(({ company, role, years, summary, aboutSummary }) => ({
+// The jobs on the landing page: src/content/landing/jobs.yaml
+const jobs = (await getJobs()).map(({ company, role, years, summary, aboutSummary }) => ({
   company,
   role,
   period: years.replace(' to now', ' — present'),
   desc: aboutSummary ?? summary
 }));
+// Only on this page
+const experience = [
+  ...jobs,
+  {
+    company: 'Monogram',
+    role: 'Software Developer Intern',
+    period: '2018',
+    desc: 'Optimized performance and size for a Qt application in C++ and photo-editing software plugins.'
+  }
+];
 
 const stack: Record<string, string[]> = {
   Languages: ['TypeScript', 'Python', 'Go'],
