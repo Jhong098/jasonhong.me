@@ -1,5 +1,5 @@
 // The landing page's content as written in its files, so tests follow it when it changes.
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { parse } from 'yaml';
 
 const read = (name: string) =>
@@ -27,8 +27,20 @@ export const PICTURES: {
 }[] = read('pictures');
 export const PAGE: {
   name: string;
+  recent: Record<'title' | 'all', string>;
   headlines: Record<'engineer' | 'cat' | 'painter' | 'traveller', string>;
   outfits: Record<'engineer' | 'cat' | 'painter' | 'traveller', string>;
   links: Record<'top' | 'work' | 'contact', Link[]>;
   colouredWords: { products: string[]; tools: string[]; verbs: string[] };
 } = read('page');
+
+const blog = new URL('../src/content/blog/', import.meta.url);
+/** Published blog posts, newest first. */
+export const POSTS: { id: string; title: string; date: string }[] = readdirSync(blog)
+  .filter((file) => /\.mdx?$/.test(file))
+  .map((file) => ({
+    id: file.replace(/\.mdx?$/, ''),
+    ...parse(readFileSync(new URL(file, blog), 'utf8').split(/^---$/m)[1])
+  }))
+  .filter(({ status = 'published' }) => status === 'published')
+  .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));

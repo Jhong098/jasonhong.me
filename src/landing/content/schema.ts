@@ -116,6 +116,7 @@ const page = z.strictObject({
   headlines: bySection(60),
   outfits: bySection(14),
   hint: text(60),
+  recent: z.strictObject({ title: text(30), all: text(30) }),
   links: z.strictObject({
     top: z.array(link).max(5),
     work: z.array(link).max(3),

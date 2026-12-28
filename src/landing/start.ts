@@ -2,13 +2,15 @@
 const canvas = document.querySelector<HTMLCanvasElement>('canvas.stage');
 
 async function start() {
-  // Asked on a spare canvas: the first answer sticks to the one that is asked.
-  if (!canvas || !document.createElement('canvas').getContext('webgl2')) return;
   try {
+    // Asked on a spare canvas: the first answer sticks to the one that is asked.
+    if (!canvas || !document.createElement('canvas').getContext('webgl2')) return;
     const { mount } = await import('./index');
     await mount(canvas);
   } catch (error) {
     console.error('The 3D code could not be loaded, so the plain page stays.', error);
+  } finally {
+    document.documentElement.classList.remove('starting');
   }
 }
 

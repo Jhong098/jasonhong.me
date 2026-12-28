@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { JOBS, PAGE as TEXT, PICTURES, STOPS } from '../content';
+import { JOBS, PAGE as TEXT, PICTURES, POSTS, STOPS } from '../content';
 
 const PAGE = '/landing-preview';
 
@@ -33,9 +33,24 @@ test.describe('without JavaScript', () => {
     }
   });
 
-  test('sections and cities are headings for screen readers only', async ({ page }) => {
+  test('the newest posts are listed like on the home page', async ({ page }) => {
+    await page.goto('/');
+    const home = await page.locator('.recent-post').evaluateAll((all) => all.map((link) => link.getAttribute('href')));
     await page.goto(PAGE);
-    const names = [...Object.values(TEXT.headlines), ...STOPS.map(({ city }) => city)];
+    const links = page.locator('.recent li a');
+    expect(await links.evaluateAll((all) => all.map((link) => link.getAttribute('href')))).toEqual(home);
+    const newest = POSTS.slice(0, home.length);
+    await expect(links).toHaveText(newest.map(({ title }) => title));
+    expect(home).toEqual(newest.map(({ id }) => `/blog/${id}`));
+    await expect(page.getByRole('heading', { name: TEXT.recent.title })).toHaveCount(newest.length ? 1 : 0);
+  });
+
+  test('sections and cities are headings for screen readers only, except the one without pictures', async ({ page }) => {
+    await page.goto(PAGE);
+    const { cat, ...others } = TEXT.headlines;
+    await expect(page.getByRole('heading', { name: cat })).toBeVisible();
+    await expect(page.getByRole('heading', { name: cat })).toHaveCSS('clip-path', 'none');
+    const names = [...Object.values(others), ...STOPS.map(({ city }) => city)];
     for (const name of names) {
       const heading = page.getByRole('heading', { name, exact: true }); // found in the accessibility tree
       await expect(heading).toHaveCount(1);
@@ -98,6 +113,30 @@ test('the preview is hidden from search engines and has a social image', async (
   const sitemap = await (await request.get('/sitemap-0.xml')).text();
   expect(sitemap).toContain('/about');
   expect(sitemap).not.toContain('landing');
+});
+
+test("Cat's headline does not flash while 3D loads, and shows when it cannot", async ({ page }) => {
+  const { promise: failing, resolve: fail } = Promise.withResolvers<void>();
+  await page.route('**/avatar.*.glb', (route) => failing.then(() => route.abort()));
+  const asked = page.waitForRequest('**/avatar.*.glb');
+  await page.goto(PAGE);
+  await asked;
+  const headline = page.getByRole('heading', { name: TEXT.headlines.cat });
+  await expect(headline).toHaveCSS('clip-path', 'inset(50%)');
+  fail();
+  await expect(headline).toHaveCSS('clip-path', 'none');
+});
+
+test('long post titles stay inside a phone screen', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto(PAGE);
+  const wide = await page.evaluate(() => {
+    const [first, ...rest] = document.querySelectorAll('.recent li a');
+    first.textContent = `${'A rather long title about many things '.repeat(4)}${'x'.repeat(60)}`;
+    for (const link of rest) link.textContent = 'Short';
+    return document.documentElement.scrollWidth;
+  });
+  expect(wide).toBe(360);
 });
 
 for (const width of [360, 390, 768, 1280]) {

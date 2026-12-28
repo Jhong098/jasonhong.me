@@ -15,6 +15,7 @@ The page is built at `/landing-preview` until the owner approves it. The prototy
 | A picture on the easel | `src/content/landing/pictures.yaml`; the image in `pictures/` beside it |
 | The landmark behind him at a stop | `NEW_PLACES` in `scripts/trip-layers.mjs`: see [Landmarks](#landmarks) |
 | Headlines, links, outfit names and every other text | `src/content/landing/page.yaml` |
+| Recent posts on the last screen | Nothing: `src/lib/posts.ts` picks the three newest published ones, for the home page too |
 | How long a job, a stop or a section takes to scroll | `PACE` in `config/timeline.ts` |
 | When something happens, or the camera path | `config/timeline.ts`. `tests/unit/fixtures/poc.json` holds the PoC's values, so update the affected test on purpose |
 | Something undecided on or off | `config/options.ts` |
@@ -85,7 +86,7 @@ Everything the owner edits is in `src/content/landing/`, as Astro content collec
 ## Decided by the owner
 
 - **Outfit change: Overlap.** The new gear starts to appear while the old gear leaves. There is no other version and no switch.
-- **No big text on Cat, Painter and Traveller, and no paper grain.** Their headlines and the city names are headings for screen readers only (`class="sr"`), like Engineer's, on the plain page too. The texts stay in `page.yaml`.
+- **No big text on Cat, Painter and Traveller, and no paper grain.** Their headlines and the city names are headings for screen readers only (`class="sr"`), like Engineer's, on the plain page too. The texts stay in `page.yaml`. The one exception is Cat's headline, which is shown where 3D does not run, because that section has nothing else (`.until-3d`).
 - **Cat cafe backdrop:** approved as it is in the PoC. **Seattle:** approved too, with its parallax. `seattleBackdrop: false` in `config/options.ts` removes it.
 - **Painter and Traveller backdrops:** approved. The brushstrokes that used to pass behind him are gone.
 

@@ -1,11 +1,9 @@
 ---
 import EditorLayout from '@layouts/EditorLayout.astro';
-import { getCollection } from 'astro:content';
 import { OPEN_TO_WORK } from '@lib/config';
+import { recentPosts } from '@lib/posts';
 
-const posts = (await getCollection('blog', ({ data }) => data.status === 'published'))
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
-  .slice(0, 3);
+const posts = await recentPosts();
 
 function formatDate(date: Date) {
   return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short' });

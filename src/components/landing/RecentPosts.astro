@@ -1,0 +1,27 @@
+---
+// The newest blog posts, chosen like on the home page. Nothing at all without posts.
+import { recentPosts } from '@lib/posts';
+import { getPage } from '@/landing/content';
+
+const { recent } = await getPage();
+const posts = await recentPosts();
+const month = (date: Date) =>
+  date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', timeZone: 'UTC' });
+---
+
+{
+  posts.length > 0 && (
+    <section class="recent" aria-labelledby="recent-title">
+      <h2 id="recent-title">{recent.title}</h2>
+      <ul>
+        {posts.map(({ id, data }) => (
+          <li>
+            <a href={`/blog/${id}`}>{data.title}</a>
+            <time datetime={data.date.toISOString().slice(0, 10)}>{month(data.date)}</time>
+          </li>
+        ))}
+      </ul>
+      <a href="/blog">{recent.all}</a>
+    </section>
+  )
+}

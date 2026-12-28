@@ -24,6 +24,8 @@ const colours = Object.entries(PALETTE)
 <html lang="en" style={colours}>
   <head>
     <meta charset="UTF-8" />
+    {/* Before anything is drawn: text for the plain page only does not flash while 3D loads */}
+    <script is:inline>document.documentElement.classList.add('starting')</script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />

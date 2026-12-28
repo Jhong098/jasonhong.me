@@ -53,7 +53,8 @@ ul {
 }
 
 /* Read aloud, not shown */
-.sr {
+.sr,
+:is(.starting, .animated) .until-3d {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -160,9 +161,14 @@ ul {
   background: var(--yellow);
 }
 
-/* Nothing to see until the 3D page starts, so half a screen of colour is enough */
+/* Only a headline until the 3D page starts, so half a screen is enough */
 .cat {
   min-height: 50vh;
+}
+
+.until-3d {
+  font: 900 clamp(34px, 4.6vw, 80px) / 1 var(--font-display);
+  letter-spacing: -0.025em;
 }
 
 .traveller {
@@ -343,6 +349,38 @@ ul {
   text-decoration: underline;
   text-decoration-thickness: 0.06em;
   text-underline-offset: 0.1em;
+}
+
+.recent {
+  max-width: 46rem;
+  margin-top: 12vh;
+  font-size: clamp(17px, 1.35vw, 21px);
+}
+
+.recent h2 {
+  margin-bottom: 0.6em;
+  font: 900 clamp(24px, 2.4vw, 36px) / 1.1 var(--font-display);
+}
+
+.recent li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5em;
+  padding: 0.7em 0;
+}
+
+.recent li a {
+  overflow-wrap: anywhere;
+}
+
+.recent time {
+  flex: none;
+  font: 500 0.8em / 1.9 var(--font-code);
+}
+
+.recent > a {
+  display: inline-block;
+  margin-top: 0.7em;
 }
 
 @media (max-aspect-ratio: 1/1) {

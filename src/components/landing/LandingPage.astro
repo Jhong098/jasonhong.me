@@ -9,6 +9,7 @@ import Hero from './Hero.astro';
 import Links from './Links.astro';
 import Outfits from './Outfits.astro';
 import Painter from './Painter.astro';
+import RecentPosts from './RecentPosts.astro';
 import Traveller from './Traveller.astro';
 
 interface Props {
@@ -42,6 +43,7 @@ const { links } = await getPage();
         <nav aria-label="Contact">
           <Links links={links.contact} />
         </nav>
+        <RecentPosts />
       </footer>
     )
   }
