@@ -1,12 +1,9 @@
 // Contracts between the landing page modules. See README.md for who implements what.
-import type { Object3D, PerspectiveCamera, Scene, Texture, WebGLRenderer } from 'three';
+import type { Object3D, Scene } from 'three';
 import type { OutfitId } from './outfits';
 
-/**
- * Where the visitor is in the scroll story. 'after' is the closing section: panels are
- * released and its links sit above the canvas.
- */
-export type SectionState = 'before' | OutfitId | 'after';
+/** The clips inside avatar.glb. */
+export type Pose = 'idle' | 'sit' | 'lounge' | 'paint' | 'walk';
 
 export interface Viewport {
   /** CSS pixels */
@@ -15,87 +12,69 @@ export interface Viewport {
   /** Drawing buffer pixels */
   bufferWidth: number;
   bufferHeight: number;
-  portrait: boolean;
+  /** Taller than wide: phones and narrow windows */
+  tall: boolean;
+}
+
+/**
+ * What should be true at this point of the page. Worked out by story.ts from the timeline
+ * alone, so it can be tested without a browser.
+ */
+export interface StoryState {
+  pose: Pose;
+  /** Outfit the scroll asks for; null is the landing page, where the visitor chooses */
+  outfit: OutfitId | null;
+  /** Section colour; null is paper */
+  backdrop: OutfitId | null;
+  /** Panel of text on show; null between sections */
+  panel: OutfitId | null;
+  /** On the landing page, where a click changes his outfit */
+  hero: boolean;
+  /** He has put the laptop down and turned to the cat */
+  away: boolean;
 }
 
 /** Everything a module may know about the current frame. Built once per frame by index.ts. */
 export interface Frame {
-  /** Seconds since the last frame, capped at RENDER.maxFrameTime */
+  /** Seconds since the last frame, capped at STAGE.maxFrameTime */
   dt: number;
-  /** Seconds since the start */
-  elapsed: number;
-  /** Smoothed scroll through the photo-to-avatar takeover, 0 to 1 */
-  progress: number;
-  /** Stays 'before' until progress passes TAKEOVER.sectionsBegin */
-  section: SectionState;
-  /** Smoothed cursor, -1 to 1 on both axes, y up. Zero when calm */
+  /** Seconds of animation so far; stands still while nothing is drawn */
+  now: number;
+  /** Position on the timeline (config/timeline.ts), smoothed. Not the scroll position */
+  time: number;
+  /** Where `time` is heading */
+  goal: number;
+  /** Jump straight to the final state: first frame, and after a cut between sections */
+  snap: boolean;
+  story: StoryState;
+  /** Cursor, -1 to 1 on both axes, y down. Zero until it first moves */
   pointer: { x: number; y: number };
-  /** Reduced motion: no camera drift, idle movement or bouncing */
+  /** Reduced motion: no idle movement, camera drift or bouncing */
   calm: boolean;
+  viewport: Viewport;
 }
 
 /** Anything that lives as long as the page and follows the frame. */
 export interface Layer {
-  resize(viewport: Viewport): void;
+  resize?(viewport: Viewport): void;
   update(frame: Frame): void;
-  /** Frees geometries, materials, textures and render targets */
+  /** Frees geometries, materials, textures, render targets and listeners */
   dispose(): void;
 }
 
-/** A complete picture: the hero (photo, name) or the avatar in its sections. */
-export interface View extends Layer {
-  scene: Scene;
-  camera: PerspectiveCamera;
-}
-
-/** The dye simulation. Runs its own offscreen pass in `simulate`. */
-export interface Liquid extends Layer {
-  /** Outfit colour the brush paints with; null lifts the brush */
-  setDye(id: OutfitId | null): void;
-  simulate(renderer: WebGLRenderer): void;
-  /** Read after `simulate`: two textures take turns, so do not keep a reference */
-  readonly mask: Texture;
-}
-
-/**
- * The placeholder and the final model both implement this, so swapping them touches one file.
- * It works out pose, gear, head turn and idle movement from the frame.
- */
-export interface Avatar extends Layer {
+/** Something in the 3D scene. There is one scene and one camera for the whole page. */
+export interface SceneLayer extends Layer {
   root: Object3D;
 }
 
-export type LoadAvatar = (signal: AbortSignal) => Promise<Avatar>;
-
-/** Owns every render target and the order of passes. Nothing else draws to the screen. */
-export interface Compositor {
-  resize(viewport: Viewport): void;
-  render(frame: Frame): void;
-  dispose(): void;
+/** What the compositor needs each frame. Only the compositor draws to the screen. */
+export interface Picture {
+  scene: Scene;
+  frame: Frame;
 }
-
-export interface StageEvents {
-  onFrame(dt: number, elapsed: number): void;
-  onResize(viewport: Viewport): void;
-  /** The page goes back to its static layout */
-  onContextLost(): void;
-}
-
-/** Renderer, environment light, size and loop. Knows nothing about what is drawn. */
-export interface Stage {
-  renderer: WebGLRenderer;
-  /** Shared by both views */
-  environment: Texture;
-  /** Reports the current size straight away, then starts the loop */
-  start(events: StageEvents): void;
-  dispose(): void;
-}
-
-/** Returns null when WebGL is unavailable. */
-export type CreateStage = (canvas: HTMLCanvasElement) => Stage | null;
 
 /**
  * Starts the animated page. Aborting the signal cleans up at any moment, including while
- * assets are still loading. 'static' means the plain page was left as it was.
+ * models are still loading. 'static' means the plain page was left as it was.
  */
 export type Mount = (root: HTMLElement, signal: AbortSignal) => Promise<'animated' | 'static'>;
