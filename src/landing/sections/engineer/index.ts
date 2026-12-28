@@ -104,7 +104,7 @@ export const create: CreateSection = async (context) => {
       root.updateWorldMatrix(true, true);
       placeLog(frame);
       // Once we look through his eyes, the view turns around the middle of the screen
-      seattle?.update(camera, now, mix(frame.centre, 0.5, ease(time, 1.26, 1.78)), time);
+      seattle?.update(camera, mix(frame.centre, 0.5, ease(time, 1.26, 1.78)), time);
     },
     dispose() {
       log.dispose();

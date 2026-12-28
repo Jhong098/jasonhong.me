@@ -11,7 +11,7 @@ import {
   type Texture,
   type WebGLRenderer
 } from 'three';
-import { DOTS, type Backdrop } from '../backdrops/pixels';
+import { CELLS, DOTS, pixelSize, type Backdrop } from '../backdrops/pixels';
 import { approach, ease } from '../math';
 import { OUTFITS, type OutfitId } from '../outfits';
 import { PALETTE } from '../palette';
@@ -51,7 +51,7 @@ const compose = (backdrops: Map<OutfitId, Backdrop>) => /* glsl */ `
   uniform vec3 uBefore, uAfter, uNameColour;
   uniform vec3 uBack[4], uNameIn[4], uEdge[4], uShadow[4], uMiddle[4];
   ${NOISE}
-  ${backdrops.size ? DOTS : ''}
+  ${backdrops.size ? DOTS + CELLS : ''}
   ${[...backdrops.values()].map(({ shader }) => shader).join('')}
 
   vec3 backdrop(vec3 colour, float section, float near) {
@@ -61,22 +61,29 @@ const compose = (backdrops: Map<OutfitId, Backdrop>) => /* glsl */ `
   // The pixels fade out close to him, so he stays easy to see
   float nearHim() {
     if (uBackdropBefore < 0. && uBackdropAfter < 0.) return 0.;
-    float covered = 0.;
-    for (int i = 0; i < 8; i++) {
-      float a = float(i) * .785;
-      vec2 way = vec2(cos(a) / uAspect, sin(a));
-      covered += texture2D(uScene, vUv + way * .014).a + texture2D(uScene, vUv + way * .032).a;
-    }
-    return smoothstep(.05, .6, covered / 16.);
+    vec2 x = vec2(1. / uAspect, 0.), y = vec2(0., 1.);
+    vec2 up = (x + y) * .0226, down = (x - y) * .0226; // a wide cross and a narrow one between
+    x *= .014;
+    y *= .014;
+    return smoothstep(.05, .6, (
+      texture2D(uScene, vUv + x).a + texture2D(uScene, vUv - x).a +
+      texture2D(uScene, vUv + y).a + texture2D(uScene, vUv - y).a +
+      texture2D(uScene, vUv + up).a + texture2D(uScene, vUv - up).a +
+      texture2D(uScene, vUv + down).a + texture2D(uScene, vUv - down).a) / 8.);
   }
 
   void main() {
     vec2 aspect = vec2(uAspect, 1.);
     float ring = length((vUv - uCentre) * aspect)
       + (cloud((vUv - uCentre) * aspect * 3.2 + uTime * .3) - .5) * .42 * smoothstep(0., .3, uWipe);
-    float near = nearHim();
-    vec3 behind = mix(backdrop(uBefore, uBackdropBefore, near), backdrop(uAfter, uBackdropAfter, near),
-                      smoothstep(0., .004, uWipe - ring));
+    float wiped = smoothstep(0., .004, uWipe - ring);
+    vec4 him = texture2D(uScene, vUv);
+    vec3 behind = uAfter;
+    if (him.a < .996) { // only draw what can be seen: not behind him, and not the section that is gone
+      float near = nearHim();
+      if (wiped > 0.) behind = backdrop(uAfter, uBackdropAfter, near);
+      if (wiped < 1.) behind = mix(backdrop(uBefore, uBackdropBefore, near), behind, wiped);
+    }
 
     vec4 dye = texture2D(uLiquid, vUv) * uLiquidOn;
     float most = max(max(dye.x, dye.y), max(dye.z, dye.w));
@@ -92,7 +99,6 @@ const compose = (backdrops: Map<OutfitId, Backdrop>) => /* glsl */ `
     float letter = q.x > 0. && q.x < 1. && q.y > 0. && q.y < 1. ? texture2D(uName, q).a : 0.;
     behind = mix(behind, mix(uNameColour, mix(edge, nameIn, inside), wet), letter);
 
-    vec4 him = texture2D(uScene, vUv);
     vec3 colour = him.rgb / max(him.a, 1e-3);
     float light = sqrt(clamp(dot(colour, vec3(.2126, .7152, .0722)), 0., 1.));
     vec3 print = mix(mix(shadow, middle, smoothstep(.30, .40, light)),
@@ -122,6 +128,9 @@ export function createCompositor(renderer: WebGLRenderer, nameText: string) {
     uNamePlace: { value: name.place },
     uWipe: { value: WIPE.done },
     uAspect: { value: 1 },
+    uView: { value: new Vector2(1, 1) },
+    uPixel: { value: 3 },
+    uNow: { value: 0 },
     uTime: { value: 0 },
     uLiquidOn: { value: 1 },
     uCentre: { value: new Vector2(0.5, 0.5) },
@@ -194,6 +203,8 @@ export function createCompositor(renderer: WebGLRenderer, nameText: string) {
       name.resize(viewport);
       uniforms.uName.value = name.texture;
       uniforms.uAspect.value = viewport.width / viewport.height;
+      uniforms.uView.value.set(viewport.bufferWidth, viewport.bufferHeight);
+      uniforms.uPixel.value = pixelSize(viewport.bufferHeight);
     },
 
     update(frame: Frame) {
@@ -214,6 +225,7 @@ export function createCompositor(renderer: WebGLRenderer, nameText: string) {
         : Math.min(WIPE.done, wipe + dt * (WIPE.speed + wipe * WIPE.growth));
       uniforms.uCentre.value.x = centre;
       uniforms.uTime.value = now;
+      if (!frame.calm) uniforms.uNow.value = now;
       uniforms.uLiquidOn.value = 1 - ease(time, LIQUID_LEAVES.from, LIQUID_LEAVES.to);
       if (uniforms.uLiquidOn.value > 0) liquid.update(frame);
       uniforms.uLiquid.value = liquid.texture;
