@@ -1,0 +1,31 @@
+---
+import { STOPS, stopLink } from '@/landing/content/trips';
+import Stamp from './Stamp.astro';
+---
+
+<section class="panel traveller" id="traveller" aria-labelledby="traveller-title">
+  <h2 id="traveller-title">I travel to eat and look around.</h2>
+  <!-- Uneven ink for the stamps -->
+  <svg class="sr" width="0" height="0" aria-hidden="true">
+    <filter id="stamp-ink" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" result="rough" />
+      <feDisplacementMap in="SourceGraphic" in2="rough" scale="2.4" result="edge" />
+      <feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="3" seed="4" />
+      <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -6 4.5" />
+      <feComposite in="edge" operator="in" />
+    </filter>
+  </svg>
+  <ol class="stops">
+    {
+      STOPS.map((stop) => (
+        <li>
+          <h3>{stop.city}</h3>
+          <Stamp stop={stop} />
+          <a class="button" href={stopLink(stop)}>
+            Read about {stop.city}
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</section>

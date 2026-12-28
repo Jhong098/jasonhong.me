@@ -6,6 +6,8 @@ const baseURL = `http://127.0.0.1:${PORT}`;
 
 export default defineConfig({
   testDir: 'tests/e2e',
+  // One browser at a time: drawing 3D without a graphics card uses every core.
+  workers: 1,
   forbidOnly: !!process.env.CI,
   reporter: 'list',
   use: { baseURL },

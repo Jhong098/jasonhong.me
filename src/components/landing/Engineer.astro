@@ -1,0 +1,25 @@
+---
+import { highlight } from '@/landing/content/highlight';
+import { JOBS } from '@/landing/content/jobs';
+---
+
+<section class="panel engineer" id="engineer" aria-labelledby="engineer-title">
+  <h2 class="sr" id="engineer-title">I build software for a living.</h2>
+  <ol class="jobs">
+    {
+      JOBS.map((job) => (
+        <li data-job={job.id}>
+          <p class="years">{`// ${job.years}`}</p>
+          <h3>
+            {job.company} <span class="role">{job.role}</span>
+          </h3>
+          <p>
+            {highlight(job.summary).map(({ kind, text }) =>
+              kind === 'plain' ? text : <span class={kind}>{text}</span>
+            )}
+          </p>
+        </li>
+      ))
+    }
+  </ol>
+</section>

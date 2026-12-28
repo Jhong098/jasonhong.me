@@ -28,6 +28,10 @@
 /* The landing page uses plain CSS. Without these, words in its code become utility classes here. */
 @source not "../landing";
 @source not "../../tests";
+@source not "../components/landing";
+@source not "../layouts/LandingLayout.astro";
+@source not "./landing.css";
+@source not "../../astro.config.mjs";
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {

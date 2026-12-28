@@ -1,12 +1,64 @@
-import { defineConfig } from 'astro/config';
+import { defineConfig, fontProviders } from 'astro/config';
 import react from '@astrojs/react';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
+/** City names on the passport stamps: the only characters needed from a very large font. */
+const NATIVE_NAMES = '台北九份高雄中大阪京都';
+const PREVIEW_PATH = '/landing-preview';
+
+/**
+ * The new landing page, before it replaces the home page. Left out of production builds, so
+ * merging early cannot publish it. src/landing/README.md says how to swap it in.
+ */
+const landingPreview = {
+  name: 'landing-preview',
+  hooks: {
+    'astro:config:setup': ({ injectRoute }) => {
+      if (process.env.VERCEL_ENV === 'production') return;
+      injectRoute({ pattern: PREVIEW_PATH, entrypoint: './src/landing/preview.astro' });
+    }
+  }
+};
+
 export default defineConfig({
   site: 'https://jasonhong.me',
-  integrations: [react(), mdx(), sitemap()],
+  integrations: [
+    react(),
+    mdx(),
+    sitemap({ filter: (page) => !page.includes(PREVIEW_PATH) }),
+    landingPreview
+  ],
+  // Landing page fonts, downloaded at build time and served from /_astro/fonts. The Fontshare
+  // files must never be committed: their licence forbids sharing them through a repository.
+  fonts: [
+    {
+      provider: fontProviders.fontshare(),
+      name: 'Cabinet Grotesk',
+      cssVariable: '--font-display',
+      weights: [800, 900],
+      styles: ['normal'],
+      fallbacks: ['sans-serif']
+    },
+    {
+      provider: fontProviders.fontshare(),
+      name: 'Switzer',
+      cssVariable: '--font-text',
+      weights: [400, 500, 600],
+      styles: ['normal'],
+      fallbacks: ['system-ui', 'sans-serif']
+    },
+    {
+      provider: fontProviders.google(),
+      name: 'Noto Sans TC',
+      cssVariable: '--font-native',
+      weights: [900],
+      styles: ['normal'],
+      fallbacks: ['sans-serif'],
+      options: { experimental: { glyphs: [NATIVE_NAMES] } }
+    }
+  ],
   vite: {
     plugins: [tailwindcss()],
     resolve: {

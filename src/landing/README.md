@@ -10,6 +10,10 @@ The page is built at `/landing-preview` until the owner approves it. The prototy
 |---|---|
 | A colour | `palette.ts` |
 | An outfit's name or colours | `outfits.ts` |
+| A job | `content/jobs.ts`, and `src/pages/about.astro` with it |
+| A stop on the trip | `content/trips.ts`; new Chinese or Japanese characters also go in `NATIVE_NAMES` in `astro.config.mjs` |
+| The top row or closing links | `content/links.ts` |
+| Something undecided on or off | `config/options.ts` |
 
 More rows are added as each file arrives.
 
@@ -18,9 +22,9 @@ More rows are added as each file arrives.
 | Target | Holds | From the PoC | Step | State |
 |---|---|---|---|---|
 | `palette.ts`, `outfits.ts`, `types.ts` | Colours, outfits, contracts | `avatar-scroll.js:39`, `:80` | 1 | Here |
-| `content/` | Jobs, artworks, trips, links: text, alt text and images. No 3D | `engineer.js:2-7`, `avatar-scroll.js:139`, `passport.js:3` | 2, 3 | |
-| `config/options.ts` | One switch per undecided item | `?gear=`, `?gallery=` | 2 | |
-| `src/layouts/LandingLayout.astro`, `src/components/landing/`, `src/styles/landing.css` | The page as plain HTML | `avatar-scroll.html` | 2 | |
+| `content/` | Jobs, trips, links: text, alt text and images. No 3D | `engineer.js:2-9`, `passport.js:3` | 2, 3 | Here, images in step 3 |
+| `config/options.ts` | One switch per undecided item | | 2 | Here |
+| `src/layouts/LandingLayout.astro`, `src/components/landing/`, `src/styles/landing.css` | The page as plain HTML | `avatar-scroll.html` | 2 | Here |
 | `config/timeline.ts`, `scroll.ts`, `story.ts` | Camera path, thresholds, scroll mapping, what is true when | `avatar-scroll.js:26-38`, `:124`, `:177-188` | 4 | |
 | `index.ts`, `stage.ts`, `quality.ts`, `input.ts` | Start, loop, size, quality levels, context loss, pointer | `:41-45`, `:110-118`, `:231` | 5 | |
 | `scene/avatar.ts`, `scene/camera.ts` | Avatar, clips, head turn; camera | `:62-71`, `:190-207` | 5 | |
@@ -28,8 +32,28 @@ More rows are added as each file arrives.
 | `render/liquid.ts`, `render/grain.ts`, `scene/gear.ts`, `scene/strokes.ts` | Liquid, name, paper grain, outfits' gear | `:72-104`, `scroll-gear.js`, `pm/grain.js` | 6 | |
 | `scene/laptop.ts`, `scene/lenses.ts`, `sections/worklog.ts`, `render/glass.ts`, `backdrops/seattle.ts` | Engineer | `:49-56`, `:148-170`, `engineer.js`, `glass.js`, `lens-code.js`, `world-city.js` | 7 | |
 | `scene/cat.ts`, `scene/petting.ts`, `backdrops/cafe.ts`, `backdrops/yarn.ts` | Cat | `cat-live.js`, `pet.js`, `world-cafe.js`, `scroll-sections.js:29-46` | 8 | |
-| `sections/gallery.ts`, `sections/viewer.ts` | Painter | `scroll-sections.js:4-27`, `viewer.js` | 9 | |
+| | Painter: beret and brush. No gallery, see below | `avatar-scroll.js` | 9 | |
 | `sections/passport.ts`, `sections/diary.ts`, `scene/trolley.ts`, `backdrops/landmarks.ts` | Traveller, loaded late | `passport.js`, `diary.js`, `trolley.js` | 10 | |
+
+## Decided by the owner
+
+- **Outfit change: Overlap.** The new gear starts to appear while the old gear leaves. There is no other version and no switch.
+- **Cat cafe backdrop:** approved as it is in the PoC. The Seattle backdrop is not, so it has a switch.
+
+## Painter's empty slot
+
+The owner has chosen no gallery, so the section shows its headline and nothing else, and no artwork is named or loaded. To add one later:
+
+- **HTML:** pass a component into `<Painter>` in `LandingPage.astro`. It lands in the `<slot />` of `Painter.astro` and is also the version people see without JavaScript.
+- **3D:** add a `SceneLayer` in `sections/` and list it in `index.ts`. The section runs from 7.4 to 10.3 on the timeline.
+- **Camera:** it stays with the avatar, who stands to the right with the left side free. A gallery he walks along needs its own camera keys; the PoC's are at `avatar-scroll.js:33-34`.
+
+## From preview to home page
+
+`/landing-preview` is added by `landingPreview` in `astro.config.mjs`. It is `noindex`, left out of the sitemap, and skipped when `VERCEL_ENV` is `production`, so an early merge does not publish it. That needs Vercel's system environment variables to be exposed to builds; check it before any merge.
+
+- **To go live (step 14):** make `src/pages/index.astro` render `<LandingPage />` without `hidden`, then delete `src/landing/preview.astro`, `landingPreview`, `PREVIEW_PATH` and the sitemap filter.
+- **To drop it:** delete those same pieces, `src/landing/`, `src/components/landing/`, `LandingLayout.astro`, `landing.css` and `fonts` in the config.
 
 ## Rules between modules
 
@@ -46,13 +70,13 @@ More rows are added as each file arrives.
 
 The PoC may change while it is ported. Before each step, compare its files with these hashes, port any difference, then update the table.
 
-Copied 2026-12-27 17:31. SHA-256, first 12 characters. Last compared: 2026-12-27, step 1, no differences.
+Copied 2026-12-27 17:42. SHA-256, first 12 characters. Last compared: 2026-12-27, step 2, no differences.
 
 | PoC file | Hash | Goes to |
 |---|---|---|
 | `avatar-scroll.html` | `9adc1628ef84` | layout, components, `landing.css` |
 | `avatar-scroll.js` | `3a4f06b42166` | split as above |
-| `scroll-sections.js` | `3278e6d77404` | `sections/gallery.ts`, `backdrops/yarn.ts` |
+| `scroll-sections.js` | `3278e6d77404` | `backdrops/yarn.ts`; the gallery is not ported |
 | `scroll-gear.js` | `b10b34b31824` | `scene/gear.ts` |
 | `engineer.js` | `ab77aab0c3a0` | `content/jobs.ts`, `sections/worklog.ts` |
 | `glass.js` | `7c41a834425b` | `render/glass.ts` |
@@ -62,6 +86,6 @@ Copied 2026-12-27 17:31. SHA-256, first 12 characters. Last compared: 2026-12-27
 | `trolley.js` | `e6f6bd7b8dae` | `scene/trolley.ts` |
 | `passport.js` | `33cf5756fd86` | `content/trips.ts`, `sections/passport.ts`, `backdrops/landmarks.ts` |
 | `diary.js` | `8db562e3bcab` | `sections/diary.ts` |
-| `viewer.js` | `b7a602e661e3` | `sections/viewer.ts` |
+| `viewer.js` | `b7a602e661e3` | not ported unless something other than a gallery needs it |
 | `world-city.js` | `f232ccfe7219` | `backdrops/seattle.ts` |
 | `world-cafe.js` | `0b02e29c1386` | `backdrops/cafe.ts` |

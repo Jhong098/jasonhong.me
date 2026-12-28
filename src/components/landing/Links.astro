@@ -1,0 +1,15 @@
+---
+import type { Link } from '@/landing/content/links';
+
+interface Props {
+  links: readonly Link[];
+}
+---
+
+{
+  Astro.props.links.map(({ label, href, external }) => (
+    <a href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined}>
+      {label}
+    </a>
+  ))
+}

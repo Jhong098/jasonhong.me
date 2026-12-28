@@ -1,0 +1,44 @@
+---
+// Head and page shell of the landing page. No ClientRouter on purpose: arriving and leaving are
+// full page loads, which is what frees the graphics memory.
+import { Font } from 'astro:assets';
+import { PALETTE } from '@/landing/palette';
+import '@styles/landing.css';
+
+interface Props {
+  hidden?: boolean;
+}
+
+const TITLE = 'Jason Hong';
+const DESCRIPTION = 'Software engineer at Amazon in Seattle. Building finance systems.';
+const url = new URL('/', Astro.site).href;
+
+const colours = Object.entries(PALETTE)
+  .map(([name, value]) => `--${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}:${value}`)
+  .join(';');
+---
+
+<!doctype html>
+<html lang="en" style={colours}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{TITLE}</title>
+    <meta name="description" content={DESCRIPTION} />
+    <meta name="theme-color" content={PALETTE.paper} />
+    {Astro.props.hidden && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={url} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={url} />
+    <meta property="og:title" content={TITLE} />
+    <meta property="og:description" content={DESCRIPTION} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/x-icon" href="/static/favicons/favicon.ico" />
+    <Font cssVariable="--font-display" preload={[{ weight: 900 }]} />
+    <Font cssVariable="--font-text" />
+    <Font cssVariable="--font-native" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
