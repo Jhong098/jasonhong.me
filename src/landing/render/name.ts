@@ -54,7 +54,8 @@ export function createName(name: string) {
       const { aspect } = drawn!;
       const h = Math.min(most, (NAME.width * width) / height / aspect);
       const w = (h * aspect * height) / width;
-      const rise = ease(time, NAME.leaves.from, NAME.leaves.to) * NAME.leaves.screens;
+      // In very wide windows it is taller and has further to go, or its "g" would stay in view
+      const rise = ease(time, NAME.leaves.from, NAME.leaves.to) * Math.max(NAME.leaves.screens, top + h);
       place.set(0.5 - w / 2, 1 - top - h + rise, w, h);
     },
     dispose: () => drawn?.texture.dispose()
