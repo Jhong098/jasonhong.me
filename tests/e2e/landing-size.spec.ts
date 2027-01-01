@@ -12,7 +12,7 @@ const FIRST_SCRIPT = 160 * KB;
 const LIVE_AVATAR = 1700 * KB;
 const WHOLE_PAGE = 2100 * KB;
 /** Vercel compresses these, WebAssembly included. Images, fonts and models are sent as they are. */
-const COMPRESSED = /\.(js|css|wasm)$|^\/landing-preview$/;
+const COMPRESSED = /\.(js|css|wasm)$|^\/$/;
 
 interface Loaded {
   path: string;
@@ -42,7 +42,7 @@ const list = (files: Loaded[]) => files.map(({ path, bytes }) => `${bytes} ${pat
 
 test('the 3D page is within its budgets', async ({ page }, info) => {
   const loaded = record(page);
-  await page.goto('/landing-preview');
+  await page.goto('/');
   await expect(page.locator('html')).toHaveClass(/animated/, { timeout: 30_000 });
   await page.waitForFunction(() => window.__landing?.loaded().includes('Engineer'), null, {
     timeout: 30_000
@@ -109,7 +109,7 @@ for (const [name, viewport, deviceScaleFactor] of [
 
     test('the first screen is small', async ({ page }, info) => {
       const loaded = record(page);
-      await page.goto('/landing-preview', { waitUntil: 'networkidle' });
+      await page.goto('/', { waitUntil: 'networkidle' });
       const files = await loaded();
       info.annotations.push({ type: 'bytes', description: String(total(files)) });
       expect(files.some(({ path }) => path.includes('avatar-'))).toBe(true);
@@ -123,7 +123,7 @@ test.describe('phone, scrolled to the end', () => {
 
   test('photos are small', async ({ page }) => {
     const loaded = record(page);
-    await page.goto('/landing-preview');
+    await page.goto('/');
     for (const photo of await page.locator('.pictures img, .photos img').all()) await photo.scrollIntoViewIfNeeded();
     await page.waitForLoadState('networkidle');
     const images = (await loaded()).filter((f) => f.type === 'image' && !f.path.includes('avatar-'));

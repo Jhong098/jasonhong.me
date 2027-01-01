@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { JOBS, PAGE as TEXT, PICTURES, POSTS, STOPS } from '../content';
 
-const PAGE = '/landing-preview';
+const PAGE = '/';
+/** src/lib/posts.ts */
+const RECENT = 3;
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
@@ -32,16 +34,16 @@ test.describe('without JavaScript', () => {
     await expect(page.getByRole('navigation', { name: 'Pages' })).toHaveCount(0);
   });
 
-  test('the newest posts are listed like on the home page', async ({ page }) => {
-    await page.goto('/');
-    const home = await page.locator('.recent-post').evaluateAll((all) => all.map((link) => link.getAttribute('href')));
+  test('the newest posts are listed', async ({ page }) => {
     await page.goto(PAGE);
     const links = page.locator('.recent li a');
-    expect(await links.evaluateAll((all) => all.map((link) => link.getAttribute('href')))).toEqual(home);
-    const newest = POSTS.slice(0, home.length);
+    const newest = POSTS.slice(0, RECENT);
     await expect(links).toHaveText(newest.map(({ title }) => title));
-    expect(home).toEqual(newest.map(({ id }) => `/blog/${id}`));
+    expect(await links.evaluateAll((all) => all.map((link) => link.getAttribute('href')))).toEqual(
+      newest.map(({ id }) => `/blog/${id}`)
+    );
     await expect(page.getByRole('heading', { name: TEXT.recent.title })).toHaveCount(newest.length ? 1 : 0);
+    await expect(page.getByRole('link', { name: TEXT.recent.all })).toHaveCount(newest.length ? 1 : 0);
   });
 
   test('sections and cities are headings for screen readers only, except the one without pictures', async ({ page }) => {
@@ -101,17 +103,6 @@ test('the real fonts load', async ({ page }) => {
   for (const name of ['Cabinet Grotesk', 'Switzer', 'Noto Sans TC', 'JetBrains Mono']) {
     expect(loaded.some((family) => family.includes(name)), `${name} in ${loaded}`).toBe(true);
   }
-});
-
-test('the preview is hidden from search engines and has a social image', async ({ page, request }) => {
-  await page.goto(PAGE);
-  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', /noindex/);
-  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://jasonhong.me/');
-  const image = await page.locator('meta[property="og:image"]').getAttribute('content');
-  expect((await request.get(new URL(image!).pathname)).headers()['content-type']).toBe('image/jpeg');
-  const sitemap = await (await request.get('/sitemap-0.xml')).text();
-  expect(sitemap).toContain('/about');
-  expect(sitemap).not.toContain('landing');
 });
 
 test("Cat's headline does not flash while 3D loads, and shows when it cannot", async ({ page }) => {

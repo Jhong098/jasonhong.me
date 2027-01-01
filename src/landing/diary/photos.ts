@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import sharp from 'sharp';
 
 /** Where astro.config.mjs serves this folder. */
-export const DIARY_PATH = '/landing-preview/diary';
+export const DIARY_PATH = '/diary';
 /** Longest width of each copy in pixels, for phones and for large screens. */
 export const WIDTHS = [800, 1500] as const;
 /** Of the projects' pictures, in their windows on the laptop. */

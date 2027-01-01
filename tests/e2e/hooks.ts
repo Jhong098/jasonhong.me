@@ -7,7 +7,7 @@ declare global {
   }
 }
 
-export const PAGE = '/landing-preview';
+export const PAGE = '/';
 /** Drawing without a graphics card is slow, so waiting for the first picture is too. */
 export const STARTS = { timeout: 30_000 };
 

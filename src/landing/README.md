@@ -2,7 +2,7 @@
 
 One continuous scroll: landing, Engineer, Cat, Painter, Traveller, Contact. A single 3D scene and a single camera path run through all of it, and the avatar is there from the first screen.
 
-The page is built at `/landing-preview` until the owner approves it. The prototype (PoC) lives outside this repo in `tools/`; read it, port from it, do not import it.
+It is the home page, `src/pages/index.astro`. The prototype (PoC) lives outside this repo in `tools/`; read it, port from it, do not import it.
 
 ## Common edits
 
@@ -174,12 +174,12 @@ An easel unfolds, a canvas drops onto it, and we look through his eyes. The visi
 - **Reduced motion** shows finished pictures, with nothing to paint. **Without 3D or JavaScript** the pictures are a plain list (`Painter.astro`). The 3D scene reads the pictures from that list.
 - The section's camera move is `view.move`, set by `sections/painter/view.ts`. Another section can take the camera along in the same way.
 
-## From preview to home page
+## As the home page
 
-`/landing-preview` is added by `landingPreview` in `astro.config.mjs`. It is `noindex`, left out of the sitemap, and skipped when `VERCEL_ENV` is `production`, so an early merge does not publish it. That needs Vercel's system environment variables to be exposed to builds; check it before any merge.
-
-- **To go live (step 14):** make `src/pages/index.astro` render `<LandingPage />` without `hidden`, then delete `src/landing/preview.astro` and its route. Keep the two diary routes, but at `/diary`: change `DIARY_PATH` in `astro.config.mjs` and in `diary/photos.ts`, and let the sitemap filter leave out that path.
-- **To drop it:** delete those same pieces, `src/landing/`, `src/components/landing/`, `LandingLayout.astro`, `landing.css` and `fonts` in the config.
+- `src/pages/index.astro` renders `<LandingPage />`. `astro.config.mjs` adds the blog posts for the passport's dialog and all small photos under `/diary`. Those posts are `noindex` and not in the sitemap.
+- The other pages have their own layout, themes and shortcuts. Going between them and this page is a full page load, so nothing is carried over; `landing-neighbours.spec.ts` holds that.
+- The `?stats` readout is left out when `VERCEL_ENV` is `production`. A build on your own machine has it.
+- **To bring the old home page back:** revert the commit named "Make the landing page the home page". It puts the old page at `/` and this one back at `/landing-preview`, out of production builds.
 
 ## Rules between modules
 

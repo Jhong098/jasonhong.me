@@ -27,6 +27,8 @@ export const PICTURES: {
 }[] = read('pictures');
 export const PAGE: {
   name: string;
+  title: string;
+  description: string;
   recent: Record<'title' | 'all' | 'card', string>;
   headlines: Record<'engineer' | 'cat' | 'painter' | 'traveller' | 'contact', string>;
   menu: Record<'top' | 'engineer' | 'cat' | 'painter' | 'traveller' | 'contact', string>;

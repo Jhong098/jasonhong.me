@@ -8,10 +8,6 @@ import { PALETTE } from '@/landing/palette';
 import '@styles/landing.css';
 import '@styles/landing-menu.css';
 
-interface Props {
-  hidden?: boolean;
-}
-
 const { title, description, pictureAlt } = await getPage();
 const url = new URL('/', Astro.site).href;
 const socialImage = new URL(social.src, Astro.site).href;
@@ -31,7 +27,6 @@ const colours = Object.entries(PALETTE)
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content={PALETTE.paper} />
-    {Astro.props.hidden && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={url} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={url} />
@@ -42,6 +37,10 @@ const colours = Object.entries(PALETTE)
     <meta property="og:image:height" content={String(social.height)} />
     <meta property="og:image:alt" content={pictureAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImage} />
+    <meta name="twitter:image:alt" content={pictureAlt} />
     <link rel="icon" type="image/x-icon" href="/static/favicons/favicon.ico" />
     <Font cssVariable="--font-display" preload={[{ weight: 900 }]} />
     <Font cssVariable="--font-text" />
