@@ -9,8 +9,8 @@ import { createSpring } from './spring';
 
 /** CSS pixels. landing-menu.css has the same sizes for the page without scripts. */
 export const MENU_SIZE = {
-  closed: { width: 18, height: 196 },
-  open: { width: 168, height: 258 },
+  closed: { width: 18, height: 235 },
+  open: { width: 168, height: 306 },
   corner: 26
 } as const;
 const CLOSES_AFTER = { leaving: 300, choosing: 260 };
@@ -30,7 +30,7 @@ const NONE = -1;
 
 interface Options {
   /** Where each section starts, in the measure given to `update`, and where the last one ends */
-  bounds: readonly number[];
+  bounds(): readonly number[];
   /** Sections that need white text */
   dark: readonly boolean[];
   /** `byKeyboard`: or with a screen reader */
@@ -308,10 +308,11 @@ export function createMenu(nav: HTMLElement, { bounds, dark, go, bends, calm, si
     /** `where`: how far down the page, in the same measure as `bounds`. */
     update(where: number) {
       let now = 0;
+      const starts = bounds();
       rows.forEach((row, i) => {
-        const done = clamp((where - bounds[i]) / (bounds[i + 1] - bounds[i]), 0, 1);
+        const done = clamp((where - starts[i]) / (starts[i + 1] - starts[i]), 0, 1);
         const progress = Math.round(done * PROGRESS_STEPS) / PROGRESS_STEPS;
-        if (where >= bounds[i]) now = i;
+        if (where >= starts[i]) now = i;
         if (progress === row.progress) return;
         row.progress = progress;
         row.bar.style.setProperty('--done', String(progress));

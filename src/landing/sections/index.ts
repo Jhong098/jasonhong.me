@@ -17,6 +17,8 @@ const active = ({ time, cursor, visitor }: Frame) =>
 /** On the timeline: early enough to be ready at normal scrolling speed. */
 const LOADS_FROM = { painter: 4, traveller: 7 };
 
+const TRAVELLER = 3;
+
 const SECTIONS = {
   Engineer: { load: () => import('./engineer'), wanted: () => true },
   // On the first screen one click brings the cat
@@ -28,6 +30,11 @@ const SECTIONS = {
     load: () => import('./traveller'),
     // A link can open the diary straight away
     wanted: ({ goal }) => goal > LOADS_FROM.traveller || location.hash.startsWith('#diary')
+  },
+  // The tags hang on the suitcase all the way, and also when it is tried on
+  Contact: {
+    load: () => import('./contact'),
+    wanted: ({ goal, visitor }) => goal > LOADS_FROM.traveller || visitor.chosen === TRAVELLER
   }
 } satisfies Record<string, Entry>;
 
@@ -89,7 +96,8 @@ export function createSections(context: SectionContext) {
     },
     update(frame: Frame) {
       for (const name of names) if (SECTIONS[name].wanted(frame)) start(name);
-      for (const layer of ready.values()) layer.update(frame);
+      // In the order above: the tags hang on the suitcase, so they come after it
+      for (const name of names) ready.get(name)?.update(frame);
     },
     dispose() {
       for (const layer of ready.values()) layer.dispose();

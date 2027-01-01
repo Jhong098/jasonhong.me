@@ -1,5 +1,5 @@
 // Scroll position to timeline and back. Scroll positions are in screens (viewport heights).
-import { restPoints, stretches, TIMELINE_END, type Counts, type Stretch } from './config/timeline';
+import { restPoints, stretches, timelineEnd, type Counts, type Stretch } from './config/timeline';
 import { clamp } from './math';
 
 /** Screens this stretch adds before `time`, compared with one screen per unit. */
@@ -8,9 +8,11 @@ function extra({ from, to, screens }: Stretch, time: number) {
   return (clamp((time - from) / length, 0, 1)) * (screens - length);
 }
 
-export function createScroll(counts: Counts) {
+/** The ending is shorter on tall screens. */
+export function createScroll(counts: Counts, tall: boolean) {
   const parts = stretches(counts);
-  const rests = restPoints(counts);
+  const rests = restPoints(counts, tall);
+  const end = timelineEnd(tall);
 
   const toScroll = (time: number) => parts.reduce((sum, part) => sum + extra(part, time), time);
 
@@ -28,11 +30,11 @@ export function createScroll(counts: Counts) {
     counts,
     toScroll,
     toTimeline,
-    /** Screens to scroll before the closing section arrives. */
-    length: toScroll(TIMELINE_END),
+    /** Screens to scroll to the end. */
+    length: toScroll(end),
     /** Where the timeline should be for a scroll position. */
     goalFor(screens: number, calm: boolean) {
-      const time = clamp(toTimeline(screens), 0, TIMELINE_END);
+      const time = clamp(toTimeline(screens), 0, end);
       if (!calm) return time;
       return rests.reduce(
         (best, rest) => (Math.abs(rest - time) < Math.abs(best - time) ? rest : best),

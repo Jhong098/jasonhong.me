@@ -2,7 +2,7 @@
 // to that stop's page. A click on it opens the trip's blog post as a diary.
 import { Group } from 'three';
 import { createTrip } from '../../backdrops/trip';
-import { FIRST_PAGE_FROM, stopTime, WALK } from '../../config/timeline';
+import { ENDING, FIRST_PAGE_FROM, stopTime, WALK } from '../../config/timeline';
 import { stopAt } from '../../page';
 import type { Frame } from '../../types';
 import type { CreateSection } from '../types';
@@ -49,7 +49,7 @@ export const create: CreateSection = async ({ camera, calm, compositor, page, si
     cover.className = 'button open-cover';
     cover.href = first.href.replace(/#.*/, '');
     cover.textContent = 'Open the travel diary';
-    section.append(cover);
+    section.insertBefore(cover, passport.book); // before the stamps, for the keyboard
   }
   const openAt = (from: Element, photo?: string) => {
     if (shown < 0) {
@@ -63,6 +63,7 @@ export const create: CreateSection = async ({ camera, calm, compositor, page, si
     'click',
     (event) => {
       const target = event.target as Element;
+      if (target.closest('.link-stamp')) return;
       if (target.closest('a')) {
         if (!plainClick(event) || (shown >= 0 && !stops[shown])) return;
         event.preventDefault();
@@ -82,8 +83,11 @@ export const create: CreateSection = async ({ camera, calm, compositor, page, si
     root: new Group(),
     inspect: () => ({ ...trip.inspect(), page: shown }),
     update({ time, snap, story, viewport }: Frame) {
-      visible = story.panel === TRAVELLER;
-      const index = time < FIRST_PAGE_FROM ? -1 : stopAt(story.walked, items.length);
+      visible = story.passport;
+      const index =
+        time < FIRST_PAGE_FROM ? -1
+        : viewport.tall && time > ENDING.stamps ? items.length
+        : stopAt(story.walked, items.length);
       if (index !== shown || snap) {
         shown = index;
         passport.show(index, snap);

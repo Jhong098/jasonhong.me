@@ -186,7 +186,7 @@ export function createAvatar({ scene: model, animations }: GLTF) {
     catLook = mix(catLook, turning ? 1 : watching, rate(5));
 
     // Half the orbit on phones, like the camera
-    const orbit = cameraAt(time).orbit * (viewport.tall ? 0.5 : 1) * RADIANS;
+    const orbit = cameraAt(time, viewport.tall).orbit * (viewport.tall ? 0.5 : 1) * RADIANS;
     const wanted = calm
       ? { yaw: 0, pitch: 0 }
       : {

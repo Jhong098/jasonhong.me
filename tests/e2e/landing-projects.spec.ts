@@ -36,7 +36,8 @@ async function openFolder(page: Page) {
 test('the folder has every project, and each opens in its own window', async ({ page }) => {
   const pictures: string[] = [];
   page.on('request', (request) => {
-    if (request.url().includes('/diary/photos/images/')) pictures.push(request.url());
+    const { pathname } = new URL(request.url());
+    if (PROJECTS.some(({ image }) => image && pathname.includes(image.replace('/static/', '/')))) pictures.push(pathname);
   });
   await page.setViewportSize({ width: 960, height: 600 });
   await start(page);

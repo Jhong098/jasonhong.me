@@ -14,7 +14,7 @@ function lookFrom(time: number, width: number, height: number) {
   const view = createCamera();
   const { camera } = view;
   view.move = createCanvasView(camera, WIDEST);
-  const story = createStory(6).advance({ time, goal: time, dt: 0, snap: true, calm: false });
+  const story = createStory(6).advance({ time, goal: time, dt: 0, snap: true, calm: false, tall: false });
   const viewport = {
     width, height, bufferWidth: width, bufferHeight: height, tall: width < height
   };

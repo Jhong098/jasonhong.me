@@ -1,17 +1,21 @@
 // What should be true at each point of the page: his pose, outfit, section colour and text.
 import {
   BACKTRACK,
+  BACKTRACK_CAT,
   BACKTRACK_SIT,
   BACKTRACK_TURN,
+  ENDING,
   PANELS,
-  TIMELINE_END,
   TRIGGERS,
+  TRIP_END,
+  type PanelId,
   WALK,
   walkDistance
 } from './config/timeline';
 import { approach, clamp, mix } from './math';
-import type { OutfitId } from './outfits';
 import type { StoryState } from './types';
+
+const TRAVELLER = 3;
 
 export interface StoryStep {
   time: number;
@@ -19,6 +23,7 @@ export interface StoryStep {
   dt: number;
   snap: boolean;
   calm: boolean;
+  tall: boolean;
 }
 
 export function createStory(stops: number) {
@@ -38,9 +43,10 @@ export function createStory(stops: number) {
 
   function walk({ time, goal, dt, snap, calm }: StoryStep) {
     const before = walked;
-    walked = clamp((time - WALK.from) / (TIMELINE_END - WALK.from), 0, 1) * walkDistance(stops);
+    walked = clamp((time - WALK.from) / (TRIP_END - WALK.from), 0, 1) * walkDistance(stops);
     const speed = dt ? (walked - before) / dt : 0;
-    const scrolling = Math.abs(goal - time) > 0.02 && time > WALK.readyFrom;
+    const scrolling =
+      Math.abs(goal - time) > 0.02 && time > WALK.readyFrom && time < ENDING.letsGo.to;
     restingFor = scrolling && !snap ? 0 : restingFor + dt;
     if (scrolling) {
       const target = clamp(Math.abs(speed) / WALK.naturalSpeed, WALK.minPace, WALK.maxPace);
@@ -52,7 +58,7 @@ export function createStory(stops: number) {
   return {
     advance(next: StoryStep): StoryState {
       step = next;
-      const { time, snap } = next;
+      const { time, snap, tall } = next;
       if (snap) passed.delete('turnToCat');
       const walking = walk(next);
 
@@ -65,8 +71,10 @@ export function createStory(stops: number) {
       const beret = past('beret');
       const travelGear = past('travelGear');
       const [blue, yellow, pink] = [past('blue'), past('yellow'), past('pink')];
+      const home = past('home');
 
       const [catHere, catGone] = [past('catComes'), past('catLeaves')];
+      const catBack = past('catReturns', BACKTRACK_CAT);
 
       const panel = PANELS.findIndex(({ from, to }) => time > from && time < to);
       return {
@@ -76,11 +84,12 @@ export function createStory(stops: number) {
         outfit: !leftHero ? 'visitor'
           : !headphones ? 'none'
           : !away ? 0 : !beret ? 1 : !travelGear ? 2 : 3,
-        backdrop: !blue ? null : !away ? 0 : !yellow ? 1 : !pink ? 2 : 3,
-        panel: panel < 0 ? null : (panel as OutfitId),
+        backdrop: !blue || home ? null : !away ? 0 : !yellow ? 1 : !pink ? 2 : 3,
+        panel: panel < 0 ? null : (panel as PanelId),
+        passport: panel === TRAVELLER || (tall && time > PANELS[TRAVELLER].from),
         hero: time <= TRIGGERS.leaveHero,
         away,
-        cat: catHere && !catGone,
+        cat: (catHere && !catGone) || catBack,
         walked,
         pace
       };

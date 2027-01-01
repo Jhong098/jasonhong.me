@@ -10,6 +10,9 @@ const HALF_FOV = Math.tan((STAGE.fov / 2) * RADIANS);
 /** Screens narrower than this (width by height) step back so he still fits. */
 const FITS_FROM = 0.75;
 const MARGIN = 1.08;
+/** On tall screens the last picture steps back further, until all of them fit side by side. */
+const GOODBYE = { from: 13.95, to: 14.95 };
+const GOODBYE_WIDTH = 1.66;
 /** Radians the camera drifts with the cursor. */
 const DRIFT = 0.035;
 
@@ -47,11 +50,14 @@ export function createCamera() {
   const degrees = (halfHeight: number) => (2 * Math.atan(halfHeight)) / RADIANS;
 
   function alongPath({ time, calm, pointer, story, viewport }: Frame) {
-    const key = cameraAt(time);
     const { tall } = viewport;
+    const key = cameraAt(time, tall);
     const nearCat = tall && story.away ? 1 - ease(time, 6.65, 7.4) : 0;
     const fit = Math.max(1, FITS_FROM / camera.aspect);
-    const view = key.view * fit * (1 + 0.2 * nearCat);
+    const goodbye = tall
+      ? mix(1, Math.max(1, GOODBYE_WIDTH / fit), ease(time, GOODBYE.from, GOODBYE.to))
+      : 1;
+    const view = key.view * fit * (1 + 0.2 * nearCat) * goodbye;
     const distance = (view / (2 * HALF_FOV)) * MARGIN;
     const angle = key.orbit * (tall ? 0.5 : 1) * RADIANS + (calm ? 0 : pointer.x * DRIFT);
 

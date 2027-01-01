@@ -2,7 +2,5 @@
 
 export const OPTIONS = {
   /** Drawn world behind the Engineer section. false leaves the plain section colour */
-  seattleBackdrop: true,
-  /** The last screen, with ways to get in touch */
-  closing: true
+  seattleBackdrop: true
 } as const;

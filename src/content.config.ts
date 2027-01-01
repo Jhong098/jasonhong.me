@@ -1,6 +1,6 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
-import { landingCollections, onLaptop, projectImage } from './landing/content/schema';
+import { landingCollections, onLaptop, pictureInPublic } from './landing/content/schema';
 
 const blog = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/blog' }),
@@ -26,7 +26,7 @@ const projects = defineCollection({
     url: z.string().url().optional(),
     github: z.string().url().optional(),
     /** A picture in public/, for its window on the landing page. */
-    image: projectImage.optional(),
+    image: pictureInPublic.optional(),
     featured: z.boolean().default(false),
   }),
 });

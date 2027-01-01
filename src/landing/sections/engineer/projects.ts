@@ -180,7 +180,10 @@ export function createProjects(screen: HTMLElement, home: HTMLElement, contents:
     [...contents.querySelectorAll('article')].forEach((project, i) => {
       const name = project.querySelector('h3')!.textContent!;
       const icon = element('button', 'project-icon');
-      icon.append(fileIcon(FILE_COLOURS[i % FILE_COLOURS.length]), element('span', '', name));
+      const label = element('span');
+      // A web address breaks before its dots, not in the middle of "com"
+      name.split(/(?=\.)/).forEach((part, k) => label.append(...(k ? [element('wbr')] : []), part));
+      icon.append(fileIcon(FILE_COLOURS[i % FILE_COLOURS.length]), label);
       icon.addEventListener('click', () =>
         show(project.dataset.project!, name, 'project', icon, () => project.cloneNode(true))
       );

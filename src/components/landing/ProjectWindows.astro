@@ -2,11 +2,11 @@
 // What the project windows on the laptop show: src/landing/sections/engineer/projects.ts. In a
 // <template>, so nothing here loads or can be read before. Without 3D the link to /projects does it.
 import { getProjects } from '@/landing/content';
-import { copiesOf, DIARY_PATH } from '@/landing/diary/photos';
+import { copiesOf, DIARY_PATH, PROJECT_WIDTHS } from '@/landing/diary/photos';
 
 const projects = await Promise.all(
   (await getProjects()).map(async (project) => {
-    const copies = project.image ? await copiesOf(project.image, project.id) : [];
+    const copies = project.image ? await copiesOf(project.image, project.title, PROJECT_WIDTHS) : [];
     return {
       ...project,
       largest: copies.at(-1),

@@ -19,7 +19,8 @@ const screenText = (longest: number) =>
   });
 /** Added to the site's projects, for their windows on the laptop. */
 export const onLaptop = (longest = 1000) => screenText(longest);
-export const projectImage = z
+/** A picture in public/, by its address. */
+export const pictureInPublic = z
   .string()
   .regex(/^\/static\/.+\.(jpe?g|png|webp|avif)$/i, 'must look like /static/images/name.jpg')
   .refine((src) => existsSync(`public${src}`), {
@@ -50,6 +51,10 @@ const postFile = (id: string) =>
   [`${POSTS}/${id}.mdx`, `${POSTS}/${id}.md`].find((path) => existsSync(path));
 const postIds = () => readdirSync(POSTS).map((name) => name.replace(/\.mdx?$/, ''));
 
+const postId = z.string().refine((id) => postFile(id), {
+  error: ({ input }) => `there is no post "${input}" in ${POSTS}. Posts: ${postIds().join(', ')}`
+});
+
 export const dayHeading = (day: number, city: string) => `Day ${day} - ${city}`;
 
 const stop = ({ image }: SchemaContext) =>
@@ -69,13 +74,7 @@ const stop = ({ image }: SchemaContext) =>
       country: text(16),
       year: z.number().int().min(1990).max(2100),
       day: z.number().int().positive().optional(),
-      post: z
-        .string()
-        .refine((id) => postFile(id), {
-          error: ({ input }) =>
-            `there is no post "${input}" in ${POSTS}. Posts: ${postIds().join(', ')}`
-        })
-        .optional(),
+      post: postId.optional(),
       stamp: z
         .strictObject({
           shape: z.enum(STAMP_SHAPES),
@@ -131,14 +130,15 @@ const page = z.strictObject({
   title: text(70),
   description: text(200),
   pictureAlt: text(200),
-  headlines: bySection(60),
-  menu: bySection(14).extend({ top: text(14) }),
+  headlines: bySection(60).extend({ contact: text(60) }),
+  menu: bySection(14).extend({ top: text(14), contact: text(14) }),
   outfits: bySection(14),
   hint: text(60),
-  recent: z.strictObject({ title: text(30), all: text(30) }),
+  recent: z.strictObject({ title: text(30), all: text(30), card: text(14), covers: z.record(postId, pictureInPublic).default({}) }),
   links: z.strictObject({
     work: z.array(link).max(3),
-    contact: z.array(link).min(1).max(6)
+    /** As many as there is room for on the suitcase's handle and in the passport */
+    contact: z.array(link.extend({ label: text(12) })).min(1).max(6)
   }),
   colouredWords: z.strictObject({ products: words, tools: words, verbs: words })
 });

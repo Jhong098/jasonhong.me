@@ -9,7 +9,7 @@
   top: 50%;
   right: 0;
   width: 40px;
-  height: 236px;
+  height: 275px;
   color: var(--text);
   touch-action: none;
   user-select: none;
@@ -33,7 +33,7 @@
   grid-auto-rows: minmax(0, 1fr);
   box-sizing: border-box;
   width: 18px;
-  height: 196px;
+  height: 235px;
   padding: 5px 0;
   border-radius: 9px;
   transform: translateY(-50%);
@@ -145,12 +145,12 @@
 /* --- open. Without scripts, pointing at it or the keyboard opens it --- */
 .menu:is(.open, :not(.live):hover, :not(.live):has(:focus-visible)) {
   width: 196px;
-  height: 290px;
+  height: 338px;
 }
 
 .menu:not(.live):is(:hover, :has(:focus-visible)) .glass {
   width: 168px;
-  height: 258px;
+  height: 306px;
   padding: 8px 0;
   border-radius: 26px;
 }

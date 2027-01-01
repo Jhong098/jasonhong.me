@@ -5,9 +5,9 @@ import { lowestContrast } from './contrast';
 import { at, open, PAGE, scrollTo, STARTS } from './hooks';
 
 const NAMES = Object.values(TEXT.menu);
-const [TOP, ENGINEER, CAT, PAINTER, TRAVELLER] = [0, 1, 2, 3, 4];
+const [TOP, ENGINEER, CAT, PAINTER, TRAVELLER, CONTACT] = [0, 1, 2, 3, 4, 5];
 /** One place in each part. */
-const PLACES = [0.1, 3.4, 6.3, 9.1, 12.1];
+const PLACES = [0.1, 3.4, 6.3, 9.1, 12.1, 16.2];
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 /** An open row is at least this big, so a finger hits it. */
 const TOUCH_SIZE = 44;
@@ -50,7 +50,7 @@ test.describe('the menu', () => {
       expect(bars.slice(0, index), 'parts before it are full').toEqual(Array(index).fill(1));
       expect(bars[index], 'this part is under way').toBeGreaterThan(0);
       expect(bars[index]).toBeLessThan(1);
-      expect(bars.slice(index + 1), 'parts after it are empty').toEqual(Array(4 - index).fill(0));
+      expect(bars.slice(index + 1), 'parts after it are empty').toEqual(Array(CONTACT - index).fill(0));
     }
   });
 

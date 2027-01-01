@@ -65,6 +65,8 @@ export function createGear(avatar: Avatar) {
   return {
     add,
     hang,
+    /** The suitcase, once it has loaded. Its origin is on the floor between the wheels */
+    suitcase: null as { holder: Object3D; lean(): number } | null,
     addHeadphones(model: Object3D) {
       const holder = hang('Head', model);
       add(0, 0, (amount) => {

@@ -7,6 +7,10 @@ import sharp from 'sharp';
 export const DIARY_PATH = '/landing-preview/diary';
 /** Longest width of each copy in pixels, for phones and for large screens. */
 export const WIDTHS = [800, 1500] as const;
+/** Of the projects' pictures, in their windows on the laptop. */
+export const PROJECT_WIDTHS = [500, 900] as const;
+/** Of the newest post's picture, on the last screen. */
+export const COVER_WIDTHS = [480] as const;
 const TALLEST = 1300 / 1500;
 const QUALITY = 80;
 
@@ -31,12 +35,12 @@ export interface Copy extends Size {
 const pathOf = (src: string, box: number) => `${src.slice('/static/'.length)}/${box}.webp`;
 
 /** The sizes of a photo's copies, smallest first. */
-export async function copiesOf(src: string, post: string): Promise<Copy[]> {
+export async function copiesOf(src: string, post: string, widths: readonly number[] = WIDTHS): Promise<Copy[]> {
   if (!existsSync(fileOf(src))) {
-    throw new Error(`The post "${post}" shows ${src}, but there is no file ${fileOf(src)}.`);
+    throw new Error(`"${post}" shows ${src}, but there is no file ${fileOf(src)}.`);
   }
   const { autoOrient } = await sharp(fileOf(src)).metadata();
-  return WIDTHS.map((box) => ({
+  return widths.map((box) => ({
     ...fit(autoOrient, box),
     path: pathOf(src, box)
   }));
@@ -48,10 +52,10 @@ const PHOTO = /\/static\/[^\s"'()<>]+\.(?:jpe?g|png|webp|avif)/gi;
 export const photosNamedIn = (source: string) => [...new Set(source.match(PHOTO) ?? [])];
 
 /** All copies to make for some posts. */
-export const copiesToMake = (sources: string[]) =>
+export const copiesToMake = (sources: string[], widths: readonly number[] = WIDTHS) =>
   [...new Set(sources.flatMap(photosNamedIn))]
     .filter((src) => existsSync(fileOf(src)))
-    .flatMap((src) => WIDTHS.map((box) => ({ src, box, path: pathOf(src, box) })));
+    .flatMap((src) => widths.map((box) => ({ src, box, path: pathOf(src, box) })));
 
 export async function makeCopy(src: string, box: number) {
   const image = sharp(fileOf(src)).autoOrient();

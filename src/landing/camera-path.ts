@@ -2,11 +2,12 @@ import { CAMERA_PATH, type CameraKey } from './config/timeline';
 import { easeSoft, mix, mixScale } from './math';
 
 /** The camera keys blended at a position on the timeline. */
-export function cameraAt(time: number): CameraKey {
+export function cameraAt(time: number, tall = false): CameraKey {
+  const path: readonly CameraKey[] = tall ? CAMERA_PATH.tall : CAMERA_PATH.wide;
   let i = 0;
-  while (i < CAMERA_PATH.length - 2 && time > CAMERA_PATH[i + 1].at) i++;
-  const a = CAMERA_PATH[i];
-  const b = CAMERA_PATH[i + 1];
+  while (i < path.length - 2 && time > path[i + 1].at) i++;
+  const a = path[i];
+  const b = path[i + 1];
   const t = easeSoft(time, a.at, b.at);
   return {
     at: time,

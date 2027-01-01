@@ -2,7 +2,8 @@
 // itself, because one click on the first screen puts them on.
 import { CapsuleGeometry, Color, Group, Mesh, MeshStandardMaterial, type MeshPhysicalMaterial } from 'three';
 import { disposeTree } from '../../dispose';
-import { clamp, mix } from '../../math';
+import { ENDING } from '../../config/timeline';
+import { clamp, ease, mix } from '../../math';
 import travelUrl from '../../models/travel.glb?url';
 import { floorShadow } from '../../scene/avatar';
 import { popIn } from '../../scene/gear';
@@ -33,6 +34,7 @@ export const create: CreateSection = async ({ avatar, gear, load }) => {
   const { scene: model } = await load(travelUrl);
   const trolley = createTrolley(avatar, model);
   trolley.holder.add(...createStickers(stopIds()));
+  gear.suitcase = trolley;
 
   const cap = popIn(gear.hang('Head', model.getObjectByName('cap')!));
   gear.add(TRAVELLER, 0, (amount) => {
@@ -66,7 +68,8 @@ export const create: CreateSection = async ({ avatar, gear, load }) => {
         size: shown,
         rolling: story.pose === 'walk',
         pace: story.pace,
-        holds: time > TAKES_HANDLE,
+        holds: time > TAKES_HANDLE ? 1 - ease(time, ENDING.letsGo.from, ENDING.letsGo.to) : 0,
+        parked: ease(time, ENDING.parks.from, ENDING.parks.to),
         now
       });
       shadow.visible = trolley.root.visible;
@@ -74,6 +77,9 @@ export const create: CreateSection = async ({ avatar, gear, load }) => {
       shadow.scale.setScalar(SHADOW.size * clamp(shown, 0.001, 1));
     },
     inspect: () => ({ suitcase: trolley.root.visible, leaning: trolley.leaning, tucked: avatar.tuck.value }),
-    dispose: () => disposeTree(root)
+    dispose() {
+      gear.suitcase = null;
+      disposeTree(root);
+    }
   };
 };

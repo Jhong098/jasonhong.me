@@ -13,6 +13,8 @@ const PARTS = ['case', 'wheel0', 'wheel1', 'wheel2', 'wheel3'];
 const ROLLING = 2;
 const STANDS = { x: -0.36, z: -0.22 };
 const ROLLS = { x: -0.29, z: -0.5, tip: 0.385 };
+/** In front of him and to his left. It gets there in a curve, so it does not run into him */
+const PARKS = { x: 0.72, z: 0.02, turn: -0.16, curve: 0.42 };
 const TIP_RATE = 6;
 /** Metres a second at a pace of 1. */
 const SPEED = 1.15;
@@ -28,7 +30,10 @@ export interface TrolleyState {
   rolling: boolean;
   /** Below zero he walks backwards */
   pace: number;
-  holds: boolean;
+  /** 0 to 1: how much of his hand is on the handle */
+  holds: number;
+  /** 0 to 1: on its way to its place for the goodbye */
+  parked: number;
   /** Seconds of animation */
   now: number;
 }
@@ -71,11 +76,13 @@ export function createTrolley(avatar: Avatar, model: Object3D) {
     root,
     /** Where stickers go. */
     holder,
+    /** Radians it is tipped back by. */
+    lean: () => tip.rotation.x,
     /** 0 standing, 1 tipped onto two wheels. */
     get leaning() {
       return leaning;
     },
-    update(dt: number, snap: boolean, { size, rolling, pace, holds, now }: TrolleyState) {
+    update(dt: number, snap: boolean, { size, rolling, pace, holds, parked, now }: TrolleyState) {
       leaning = mix(leaning, rolling ? 1 : 0, snap ? 1 : 1 - Math.exp(-TIP_RATE * dt));
       root.visible = size > 0.01;
       if (!root.visible) return;
@@ -83,14 +90,15 @@ export function createTrolley(avatar: Avatar, model: Object3D) {
       turned += (dt * pace * SPEED * leaning) / AXLE.y;
       for (const wheel of wheels.slice(0, ROLLING)) wheel.rotation.x = turned;
       root.position.set(
-        mix(STANDS.x, ROLLS.x, tipped),
+        mix(mix(STANDS.x, ROLLS.x, tipped), PARKS.x, parked),
         Math.sin(now * BUMPS.rate) * BUMPS.height * tipped,
-        mix(STANDS.z, ROLLS.z, tipped)
+        mix(mix(STANDS.z, ROLLS.z, tipped), PARKS.z, parked) + Math.sin(parked * Math.PI) * PARKS.curve
       );
+      root.rotation.y = PARKS.turn * parked;
       root.scale.setScalar(size);
       tip.rotation.x = tipped * ROLLS.tip;
       root.updateMatrixWorld(true);
-      const grip = holds ? MathUtils.smoothstep(size, 0.6, 1) : 0;
+      const grip = holds * MathUtils.smoothstep(size, 0.6, 1);
       if (grip > 0.002) grab(grip);
     }
   };

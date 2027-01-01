@@ -1,5 +1,6 @@
 // Contracts between the landing page modules. See README.md for who implements what.
 import type { Object3D } from 'three';
+import type { PanelId } from './config/timeline';
 import type { OutfitId } from './outfits';
 import type { Quality } from './quality';
 
@@ -28,7 +29,9 @@ export interface StoryState {
   /** Section colour; null is paper */
   backdrop: OutfitId | null;
   /** Panel of text on show; null between sections */
-  panel: OutfitId | null;
+  panel: PanelId | null;
+  /** The passport can be seen. On tall screens it stays for the links on its last page */
+  passport: boolean;
   /** On the landing page, where a click changes his outfit */
   hero: boolean;
   /** He has put the laptop down and turned to the cat */

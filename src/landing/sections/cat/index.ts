@@ -20,6 +20,8 @@ import { createYarn } from './yarn';
 const CAT = 1;
 const SHOULDER = { x: 0.36, y: 0.8, z: 0.1, turn: -0.3 };
 const FLOOR = { x: 0.54, y: 0, z: 0.1 };
+/** Between him and the suitcase, for the goodbye */
+const GOODBYE = { from: 13, x: 0.37, y: 0, z: 0.26, turn: 0.12 };
 /** The cat turns to the camera as we leave his eyes, and to the yarn once it rolls. */
 const TURNS = { from: 5.5, to: 5.95, before: -0.95, after: -0.1, toYarn: 0.12 };
 const LOOKS_AT_HIM_UNTIL = 5.75;
@@ -103,11 +105,12 @@ export const create: CreateSection = async (context) => {
 
   function place({ dt, snap, time, story, calm, outfit }: Frame) {
     const near = story.hero || time < 1;
-    if (near) cat.position.set(SHOULDER.x, SHOULDER.y, SHOULDER.z);
-    else cat.position.set(FLOOR.x, FLOOR.y, FLOOR.z);
+    const last = !near && time > GOODBYE.from;
+    const { x, y, z } = near ? SHOULDER : last ? GOODBYE : FLOOR;
+    cat.position.set(x, y, z);
     const turned = calm ? 1 : ease(time, TURNS.from, TURNS.to);
-    cat.rotation.y = near
-      ? SHOULDER.turn
+    cat.rotation.y = near || last
+      ? (near ? SHOULDER : GOODBYE).turn
       : mix(mix(TURNS.before, TURNS.after, turned), TURNS.toYarn, yarn.watched);
     shadow.visible = !near;
     const size = advance(pop, (story.hero ? outfit === CAT : story.cat) ? 1 : 0, dt, snap);

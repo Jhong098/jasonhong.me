@@ -27,11 +27,11 @@ export const PICTURES: {
 }[] = read('pictures');
 export const PAGE: {
   name: string;
-  recent: Record<'title' | 'all', string>;
-  headlines: Record<'engineer' | 'cat' | 'painter' | 'traveller', string>;
-  menu: Record<'top' | 'engineer' | 'cat' | 'painter' | 'traveller', string>;
+  recent: Record<'title' | 'all' | 'card', string>;
+  headlines: Record<'engineer' | 'cat' | 'painter' | 'traveller' | 'contact', string>;
+  menu: Record<'top' | 'engineer' | 'cat' | 'painter' | 'traveller' | 'contact', string>;
   outfits: Record<'engineer' | 'cat' | 'painter' | 'traveller', string>;
-  links: Record<'top' | 'work' | 'contact', Link[]>;
+  links: Record<'work' | 'contact', Link[]>;
   colouredWords: { products: string[]; tools: string[]; verbs: string[] };
 } = read('page');
 

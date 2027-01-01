@@ -1,6 +1,6 @@
 # Landing page modules
 
-One continuous scroll: landing, Engineer, Cat, Painter, Traveller, closing links. A single 3D scene and a single camera path run through all of it, and the avatar is there from the first screen.
+One continuous scroll: landing, Engineer, Cat, Painter, Traveller, Contact. A single 3D scene and a single camera path run through all of it, and the avatar is there from the first screen.
 
 The page is built at `/landing-preview` until the owner approves it. The prototype (PoC) lives outside this repo in `tools/`; read it, port from it, do not import it.
 
@@ -15,7 +15,9 @@ The page is built at `/landing-preview` until the owner approves it. The prototy
 | A picture on the easel | `src/content/landing/pictures.yaml`; the image in `pictures/` beside it |
 | The landmark behind him at a stop | `NEW_PLACES` in `scripts/trip-layers.mjs`: see [Landmarks](#landmarks) |
 | Headlines, links, outfit names and every other text | `src/content/landing/page.yaml` |
-| Recent posts on the last screen | Nothing: `src/lib/posts.ts` picks the three newest published ones, for the home page too |
+| A contact link: on the tags, the stamps and the plain page | `links.contact` in `src/content/landing/page.yaml` |
+| A project in the laptop's folder | Nothing but its file in `src/content/projects/`; a picture with `image` |
+| The post on the last screen | Nothing: the newest published one, from `src/lib/posts.ts`. Its picture is its first photo, or the one `recent.covers` in `page.yaml` names. The plain page lists the three newest |
 | How long a job, a stop or a section takes to scroll | `PACE` in `config/timeline.ts` |
 | When something happens, or the camera path | `config/timeline.ts`. `tests/unit/fixtures/poc.json` holds the PoC's values, so update the affected test on purpose |
 | Something undecided on or off | `config/options.ts` |
@@ -57,7 +59,8 @@ Everything the owner edits is in `src/content/landing/`, as Astro content collec
 | `sections/painter/` | `studio.ts` (which canvas stands where, painting), `board.ts` (ink that turns into the picture), `brushwork.ts`, `easels.ts`, `hands.ts` (brush, palette, leaning), `view.ts` (camera), `viewer.ts` (full size). Loads after Engineer | `studio.js`, `avatar-scroll.js`, `viewer.js` | 9 | Here |
 | `backdrops/layers.ts`, `backdrops/atelier.ts`, `backdrops/trip.ts` | What the layered backdrops share; his studio behind Painter; the trip behind Traveller | `world-studio.js`, `world-trip.js` | 10 | Here |
 | `sections/traveller/` | `passport.ts` (the book), `diary.ts` (the dialog), `gear.ts` (cap, camera, backpack, sunglasses), `trolley.ts` (suitcase) with `stickers.ts`. The gear loads with the first movement, the rest during Painter | `passport.js`, `diary.js`, `trolley.js`, `scroll-gear.js` | 10 | Here |
-| `diary/` | Turns a stop's blog post into the diary while building: `structure.ts` (days, rows of photos), `photos.ts` (small copies) | `make_diary.py` | 10 | Here |
+| `sections/contact/` | `tags.ts` (the luggage tags and the links laid over them) with `leather.ts` and `places.ts` (where each hangs, from how many there are), `wave.ts` (he waves). `link-icons.ts` and `stamp-outlines.ts` are shared with the HTML. Loads with Traveller | `ending.js`, `ending.css`, `avatar-scroll.js` | 11 | Here |
+| `diary/` | Turns a stop's blog post into the diary while building: `structure.ts` (days, rows of photos), `photos.ts` (small copies), `cover.ts` (the picture on the newest post's card) | `make_diary.py` | 10 | Here |
 
 ## Models
 
@@ -113,12 +116,12 @@ Everything the owner edits is in `src/content/landing/`, as Astro content collec
 
 ## Menu
 
-- Five links in the HTML, named in `page.yaml` under `menu`. Without scripts, pointing at it or the keyboard opens it.
-- `MENU_BOUNDS` in `config/timeline.ts` says where each part starts. Its text is white where the section's text is.
+- Six links in the HTML, named in `page.yaml` under `menu`. Without scripts, pointing at it or the keyboard opens it.
+- `menuBounds` in `config/timeline.ts` says where each part starts. Its text is white where the section's text is.
 - It runs only while something moves. At the lowest quality, and for visitors who ask for less transparency or more contrast, it is solid (`.solid`).
 - Only Chromium can bend what is behind the rim. Safari and Firefox show the same menu as frosted glass.
 - After choosing with the keyboard, the focus moves to the section, so Tab carries on from there.
-- There is no row of page links at the top: the owner had it removed. Projects and Resume are on the laptop, Resume, the newest posts and the blog on the last screen. Nothing here links to About.
+- There is no row of page links at the top: the owner had it removed. Projects and Resume are on the laptop, Resume and the newest post on the last screen. The link to all posts is on the plain page. Nothing here links to About.
 
 ## Landmarks
 
@@ -153,6 +156,14 @@ Two stops can share a landmark: `'taipei-again':'taipei'`.
 - A stop without a post has no link and its pages cannot be clicked. If the diary cannot be fetched, the link leads to the blog post.
 - The suitcase has stickers for some stops (`sections/traveller/stickers.ts`, by stop id). They are decoration: a stop does not need one.
 
+## Contact, the last section
+
+- **Wide screens:** he parks the suitcase, the camera goes close to the tags on its handle, then out to him, waving, with the cat. **Tall screens** have no tags and no close-up: the passport turns to a last page with the same links as stamps, and the timeline is shorter. `ENDING` and `CAMERA_PATH` in `config/timeline.ts` have both. `afterTurning` keeps the place when a phone is turned.
+- **The links** are `links.contact` in `page.yaml`: one to six, up to 12 letters each. Colours and places follow from their number. The icon comes from the address (`link-icons.ts`): mail, GitHub, LinkedIn, a PDF, and a globe for anything else.
+- The links are ordinary HTML links laid over the tags every frame. They can be pressed only while the tags show their cards; a tag smaller than a finger brings the camera closer first. Keyboard focus moves the page to them.
+- He waves once on arrival and again after a click on him. Then the page rests.
+- **The card** is the newest post (`LatestPost.astro`). Without any post there is no card.
+
 ## Painter's easel
 
 An easel unfolds, a canvas drops onto it, and we look through his eyes. The visitor paints with his hand; the other two pictures wait on small easels.
@@ -185,13 +196,13 @@ An easel unfolds, a canvas drops onto it, and we look through his eyes. The visi
 
 The PoC may change while it is ported. Before each step, compare its files with these hashes, port any difference, then update the table.
 
-Copied 2026-12-27 17:47; the easel files 19:17; the Seattle files 19:35; `avatar-scroll.html`, `avatar-scroll.js`, the menu 23:54; the laptop's desktop 2026-12-28 02:06; the other two backdrops 22:56. SHA-256, first 12 characters.
+Copied 2026-12-27 17:47; the easel files 19:17; the Seattle files 19:35; `avatar-scroll.html`, `avatar-scroll.js`, the menu 23:54; the laptop's desktop, the easel and the ending 2026-12-28 02:06; the other two backdrops 2026-12-27 22:56. SHA-256, first 12 characters.
 
 | PoC file | Hash | Goes to |
 |---|---|---|
-| `avatar-scroll.html` | `215a518a64cb` | layout, components, `landing.css` |
-| `nav.js`, `nav.css` | `570bc87464cf`, `a6e61a5a139a` | `menu/`, `Menu.astro`, `landing-menu.css` |
-| `avatar-scroll.js` | `50c833837f12` | split as above |
+| `avatar-scroll.html` | `accc9d1c13ff` | layout, components, `landing.css` |
+| `nav.js`, `nav.css` | `7419c56e66cd`, `83b732da8096` | `menu/`, `Menu.astro`, `landing-menu.css` |
+| `avatar-scroll.js` | `efba281e3f13` | split as above |
 | `scroll-sections.js` | `3278e6d77404` | `sections/cat/yarn.ts`; the gallery is not ported |
 | `scroll-gear.js` | `b10b34b31824` | `scene/gear.ts`, `sections/traveller/gear.ts` |
 | `desktop.js`, `desktop.css` | `6606a122b7da`, `c400b1a9afb4` | `sections/engineer/desktop.ts`, `desktop.css`, `projects.ts`, `projects.css`, `fit.ts`, `icons.ts`, `fonts/`, `job-stops.ts`, `typing.ts`; the jobs in `jobs.yaml` |
@@ -199,7 +210,8 @@ Copied 2026-12-27 17:47; the easel files 19:17; the Seattle files 19:35; `avatar
 | `cat-live.js` | `1e314236ad56` | `sections/cat/puppet.ts` |
 | `pet.js` | `8d24cae7e7d9` | `scene/arm.ts`, `sections/cat/petting.ts` |
 | `trolley.js` | `e6f6bd7b8dae` | `sections/traveller/trolley.ts`, `stickers.ts` |
-| `passport.js` | `33cf5756fd86` | `stops.yaml`, `sections/traveller/passport.ts`. Its 3D landmarks are not ported: `world-trip.js` replaced them |
+| `passport.js` | `887daedf1b0d` | `stops.yaml`, `sections/traveller/passport.ts`. Its 3D landmarks are not ported: `world-trip.js` replaced them |
+| `ending.js`, `ending.css` | `f026002dd2ee`, `ba8abe2bdca7` | `sections/contact/`, `link-icons.ts`, `stamp-outlines.ts`, `LinkStamps.astro`, `LatestPost.astro`, `passport.css` |
 | `diary.js` | `8db562e3bcab` | `sections/traveller/diary.ts` |
 | `make_diary.py` | `8c09c8ec0b4f` | `diary/` |
 | `studio.js` | `5a7834b9da45` | `sections/painter/` |

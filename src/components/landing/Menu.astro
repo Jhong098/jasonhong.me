@@ -6,7 +6,8 @@ import { OUTFITS } from '@/landing/outfits';
 const { menu } = await getPage();
 const entries = [
   { id: 'top', name: menu.top },
-  ...OUTFITS.map(({ key }) => ({ id: key, name: menu[key] }))
+  ...OUTFITS.map(({ key }) => ({ id: key, name: menu[key] })),
+  { id: 'contact', name: menu.contact }
 ];
 ---
 

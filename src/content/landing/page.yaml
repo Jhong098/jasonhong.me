@@ -9,6 +9,7 @@ headlines: # read aloud by screen readers, not shown. Cat's is shown where 3D do
   cat: I answer to cats.
   painter: I paint and draw.
   traveller: I travel to eat and look around.
+  contact: Say hello.
 
 # The menu on the right edge
 menu:
@@ -17,6 +18,7 @@ menu:
   cat: Cat
   painter: Painter
   traveller: Traveller
+  contact: Contact
 
 # The buttons on the first screen
 outfits:
@@ -26,17 +28,20 @@ outfits:
   traveller: Traveller
 hint: Click anywhere to change my outfit.
 
-# The newest blog posts, on the last screen
+# The newest blog posts. Where 3D runs, the last screen shows only the newest, as a card
 recent:
   title: Recent writing
   all: All posts
+  card: Blog # above its title
+  covers: # its picture by post, if not the first photo in it
+    asia-trip-19: /static/images/asia_19/kinkakuji.jpg
 
 # external: true opens a new tab
 links:
   work: # icons on the laptop in Engineer: a sheet of paper for files, a folder for the rest
     - { label: Projects, href: /projects }
     - { label: Résumé, href: /resume.pdf, external: true }
-  contact:
+  contact: # 1 to 6: tags on the suitcase, and stamps in the passport on phones
     - { label: Email, href: 'mailto:jhong098@gmail.com' }
     - { label: GitHub, href: 'https://github.com/Jhong098', external: true }
     - { label: LinkedIn, href: 'https://linkedin.com/in/jasonhong098', external: true }

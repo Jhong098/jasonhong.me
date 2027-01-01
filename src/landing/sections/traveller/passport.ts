@@ -1,5 +1,6 @@
 // The passport: one spread per stop, photos left and stamp right. Built from the list of stops in
-// the page, which stays there for its headings and links.
+// the page, which stays there for its headings and links. After the last stop comes a page with the
+// contact links as stamps, for tall screens.
 import './passport.css';
 
 /** Pages are 34% of the screen wide on phones and 17% on wide screens. */
@@ -40,14 +41,27 @@ export function createPassport(section: HTMLElement, items: HTMLElement[], name:
     number.textContent = String(i + 1);
     return make('page front', number, item.querySelector('.stamp')!.cloneNode(true));
   };
+  const contact = document.querySelector<HTMLElement>('.panel.contact')!;
+  const linkStamps = [...document.importNode(contact.querySelector<HTMLTemplateElement>('.link-stamps')!.content, true).children];
+  const perPage = Math.ceil(linkStamps.length / 2);
+  const linkPage = (side: string, stamps: Element[]) => {
+    const page = make(`page ${side} links`, ...stamps);
+    page.style.setProperty('--rows', String(Math.max(2, perPage)));
+    return page;
+  };
   const albums = items.map(photosOf);
   // Leaf 0 has the cover in front. Each leaf's back holds the photos for the next one's stamp.
-  const fronts = [cover, ...items.map(stampPage)];
-  const backs = [...items.map(() => make('page back')), make('page back cover')];
+  const fronts = [cover, ...items.map(stampPage), linkPage('front', linkStamps.slice(perPage))];
+  const backs = [
+    ...items.map(() => make('page back')),
+    linkPage('back', linkStamps.slice(0, perPage)),
+    make('page back cover')
+  ];
   const leaves = fronts.map((front, i) => make('leaf', front, backs[i]));
   const book = make('book', ...leaves);
-  section.prepend(book);
+  section.append(book);
   section.classList.add('has-passport');
+  contact.classList.add('has-stamps');
 
   /** Photos load when their page is next, not all at once. */
   const fill = (index: number) => {
@@ -61,7 +75,7 @@ export function createPassport(section: HTMLElement, items: HTMLElement[], name:
 
   return {
     book,
-    /** The spread on show; -1 is the closed cover. */
+    /** The spread on show; -1 is the closed cover, and one after the last stop has the links. */
     show(index: number, snap: boolean) {
       if (index === open) return;
       const before = open;
@@ -69,13 +83,15 @@ export function createPassport(section: HTMLElement, items: HTMLElement[], name:
       for (const near of [index - 1, index, index + 1]) fill(near);
       book.classList.toggle('snap', snap);
       section.classList.toggle('shut', index < 0);
+      section.classList.toggle('hello', index === items.length);
       leaves.forEach((leaf, i) => {
         const turned = i <= index;
         const moves = !snap && (before === null || i <= before !== turned);
         leaf.classList.toggle('turned', turned);
         leaf.classList.toggle('open', index >= 0 && i === index + 1);
-        fronts[i].ariaHidden = String(i !== index + 1);
-        backs[i].ariaHidden = String(i !== index);
+        // The links can always be reached: focusing one brings its page into view
+        fronts[i].ariaHidden = String(i !== index + 1 && !fronts[i].matches('.links'));
+        backs[i].ariaHidden = String(i !== index && !backs[i].matches('.links'));
         place(leaf, i);
         if (!moves) return;
         leaf.style.zIndex = String(3 * leaves.length + (turned ? i : -i));
@@ -84,7 +100,8 @@ export function createPassport(section: HTMLElement, items: HTMLElement[], name:
     },
     dispose() {
       book.remove();
-      section.classList.remove('has-passport', 'shut');
+      section.classList.remove('has-passport', 'shut', 'hello');
+      contact.classList.remove('has-stamps');
     }
   };
 }

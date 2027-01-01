@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { TIMELINE_END, WALK, walkDistance } from '../../src/landing/config/timeline';
+import { TRIP_END, WALK, walkDistance } from '../../src/landing/config/timeline';
 import trip from '../../src/landing/images/trip-layers.json' with { type: 'json' };
 import { PICTURES, STOPS } from '../content';
 import { at, open } from './hooks';
@@ -15,15 +15,20 @@ interface Trip {
 /** The moment he passes a stop. */
 const passing = (stop: number) =>
   WALK.from +
-  ((WALK.firstStop + stop * WALK.stopSpacing) / walkDistance(STOPS.length)) * (TIMELINE_END - WALK.from);
-const tripAt = async (page: Page, time: number) => {
-  await at(page, time);
-  return (await page.evaluate(() => window.__landing.inspect('Traveller'))) as unknown as Trip;
-};
-const roomAt = async (page: Page, time: number) => {
-  await at(page, time);
-  return (await page.evaluate(() => window.__landing.inspect('Painter')?.room)) as Pans;
-};
+  ((WALK.firstStop + stop * WALK.stopSpacing) / walkDistance(STOPS.length)) * (TRIP_END - WALK.from);
+/** In one go: between two calls the page may draw a frame of its own, a pixel further on. */
+const lookAt = (page: Page, time: number, section: 'Traveller' | 'Painter') =>
+  page.evaluate(
+    ([t, name]) => {
+      window.__landing.at(t);
+      return window.__landing.inspect(name);
+    },
+    [time, section] as const
+  );
+const tripAt = async (page: Page, time: number) =>
+  (await lookAt(page, time, 'Traveller')) as unknown as Trip;
+const roomAt = async (page: Page, time: number) =>
+  (await lookAt(page, time, 'Painter'))?.room as Pans;
 const sideways = (from: Pans, to: Pans) => to.map(([x], i) => x - from[i][0]);
 
 for (const [name, viewport, beside] of [

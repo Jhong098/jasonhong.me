@@ -2,12 +2,12 @@
 // A passport stamp. Decoration: the city and the link beside it carry the meaning.
 import type { Stop } from '@/landing/content';
 import { STAMP_SHAPES } from '@/landing/content/schema';
+import { OUTLINES } from '@/landing/stamp-outlines';
 import { PALETTE } from '@/landing/palette';
 
 interface Props {
   stop: Stop;
 }
-type Shape = (typeof STAMP_SHAPES)[number];
 const { city, native, country, year, day, position, stamp } = Astro.props.stop;
 
 /** For a stop that does not say how its stamp looks: the next one in line. */
@@ -25,24 +25,6 @@ const sizeFor = (text: string, size: number, fits: number) =>
   Math.round(size * Math.min(1, fits / text.length) * 10) / 10;
 const date = day ? `DAY ${day}, ${year}` : String(year);
 
-/** Corners of a regular polygon, as an SVG points list. */
-const polygon = (corners: number, radius: number, turn = 0) =>
-  Array.from({ length: corners }, (_, i) => {
-    const angle = (i / corners) * Math.PI * 2 + turn;
-    return `${(Math.cos(angle) * radius).toFixed(1)},${(Math.sin(angle) * radius).toFixed(1)}`;
-  }).join(' ');
-
-const rect = (w: number, h: number, more = '') =>
-  `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" ${more}/>`;
-
-const OUTLINES: Record<Shape, (scale: number) => string> = {
-  circle: (k) => `<circle r="${92 * k}"/>`,
-  oval: (k) => `<ellipse rx="${106 * k}" ry="${72 * k}"/>`,
-  rect: (k) => rect(204 * k, 152 * k, 'rx="8"'),
-  hex: (k) => `<polygon points="${polygon(6, 102 * k)}"/>`,
-  octagon: (k) => `<polygon points="${polygon(8, 100 * k, Math.PI / 8)}"/>`,
-  diamond: (k) => rect(160 * k, 160 * k, 'rx="6" transform="rotate(45)"')
-};
 const outline = OUTLINES[shape];
 ---
 

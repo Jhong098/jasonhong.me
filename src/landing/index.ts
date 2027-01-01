@@ -84,7 +84,7 @@ export async function mount(canvas: HTMLCanvasElement): Promise<'animated' | 'st
       if (Math.abs(goal - time) < 0.0005) time = goal;
       pointer.x = mix(pointer.x, cursor.x, rate(STAGE.pointerRate));
       pointer.y = mix(pointer.y, cursor.y, rate(STAGE.pointerRate));
-      const state = story.advance({ time, goal, dt, snap, calm });
+      const state = story.advance({ time, goal, dt, snap, calm, tall: viewport.tall });
       const frame: Frame = {
         dt, now, time, goal, snap, calm, pointer, cursor, visitor, viewport,
         story: state,
@@ -121,6 +121,7 @@ export async function mount(canvas: HTMLCanvasElement): Promise<'animated' | 'st
       moving: () => cutting > 0 || time !== page.goal(),
       onResize(next, quality) {
         viewport = next;
+        page.resize(next);
         compositor.resize(next, quality);
         for (const layer of layers) layer.resize?.(next);
       },
@@ -152,7 +153,7 @@ export async function mount(canvas: HTMLCanvasElement): Promise<'animated' | 'st
         const nav = document.querySelector<HTMLElement>('nav.menu')!;
         const menu = createMenu(nav, {
           bounds: page.menuBounds,
-          dark: [false, ...OUTFITS.map(({ text }) => text === PALETTE.white)],
+          dark: [false, ...OUTFITS.map(({ text }) => text === PALETTE.white), false],
           go: page.openPart,
           bends: !device.touch,
           calm,

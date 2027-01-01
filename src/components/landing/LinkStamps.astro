@@ -1,0 +1,69 @@
+---
+// The contact links as passport stamps, for phones. In a <template> until
+// src/landing/sections/traveller/passport.ts puts them on the last page.
+import type { Link } from '@/landing/content';
+import type { STAMP_SHAPES } from '@/landing/content/schema';
+import { iconFor } from '@/landing/link-icons';
+import { OUTLINES } from '@/landing/stamp-outlines';
+
+interface Props {
+  links: readonly Link[];
+}
+type Shape = (typeof STAMP_SHAPES)[number];
+/** Outline, ink and tilt of each stamp, in the order of the links. */
+const LOOKS: [Shape, string, number][] = [
+  ['circle', '#C81E3A', -9],
+  ['octagon', '#1E3CAA', 7],
+  ['rect', '#17694A', 8],
+  ['hex', '#A83A06', -7],
+  ['circle', '#5B3A8C', 6],
+  ['octagon', '#1C1A17', -8]
+];
+/** Names longer than this get smaller letters. */
+const FITS = 8;
+---
+
+<template class="link-stamps">
+  {
+    Astro.props.links.map(({ label, href, external }, i) => {
+      const [shape, ink, tilt] = LOOKS[i % LOOKS.length];
+      const { path, line } = iconFor(href);
+      const outline = OUTLINES[shape];
+      return (
+        <a
+          class="link-stamp"
+          href={href}
+          target={external ? '_blank' : undefined}
+          rel={external ? 'noopener' : undefined}
+          aria-label={label}
+          style={`color:${ink};--tilt:${tilt}deg;--order:${i}`}
+        >
+          <svg viewBox="-112 -112 224 224" aria-hidden="true">
+            <g fill="none" stroke="currentColor">
+              <g stroke-width="6" set:html={outline(1)} />
+              <g stroke-width="2.5" set:html={outline(0.88)} />
+              <path
+                d={path}
+                transform="translate(-27 -56) scale(2.25)"
+                stroke-width={line ? 2.2 : 0}
+                stroke-linejoin="round"
+                fill={line ? 'none' : 'currentColor'}
+                fill-rule="evenodd"
+              />
+            </g>
+            <text
+              y="38"
+              text-anchor="middle"
+              fill="currentColor"
+              font-size={Math.round(36 * Math.min(1, FITS / label.length))}
+              font-weight="900"
+              letter-spacing="-.5"
+            >
+              {label}
+            </text>
+          </svg>
+        </a>
+      );
+    })
+  }
+</template>
