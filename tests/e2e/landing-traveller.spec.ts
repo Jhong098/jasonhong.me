@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { stopTime } from '../../src/landing/config/timeline';
+import { DIARY_PATH } from '../../src/landing/diary/photos';
 import { STOPS } from '../content';
 import { animated, at, open, PAGE, STARTS } from './hooks';
 
@@ -45,6 +46,22 @@ test('the passport opens at the page of each stop, and closes on the way back', 
   await expect(page.locator('.open-cover')).toBeVisible();
 });
 
+test('the large photos wait until the diary looks like it will be opened', async ({ page }) => {
+  const asked: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/diary/photos/') && !request.url().endsWith('/480.webp')) asked.push(request.url());
+  });
+  await open(page);
+  for (const i of STOPS.keys()) await turnTo(page, i);
+  await expect(diary(page).locator('img').first()).toBeAttached();
+  await page.waitForTimeout(300);
+  expect(asked, 'on the way past every stop').toEqual([]);
+  await turnTo(page, READ);
+  const book = (await page.locator('.leaf.open').first().boundingBox())!;
+  await page.mouse.move(book.x + book.width / 2, book.y + book.height / 2);
+  await expect.poll(() => asked.length, STARTS).toBeGreaterThan(0);
+});
+
 test('a photo opens the diary at that photo, and closing returns to the same stop', async ({ page }) => {
   await open(page);
   await turnTo(page, READ);
@@ -61,6 +78,26 @@ test('a photo opens the diary at that photo, and closing returns to the same sto
   await closed(page);
   expect(new URL(page.url()).hash).toBe('');
   expect(await shownPage(page)).toBe(READ);
+});
+
+test('the diary does not move while its photos load', async ({ page }) => {
+  const { promise: loading, resolve: load } = Promise.withResolvers<void>();
+  await page.route('**/diary/photos/**', (route) => loading.then(() => route.continue()));
+  await open(page);
+  await turnTo(page, LAST);
+  await clickOn(page, '.leaf.open .front');
+  await opened(page);
+  const heights = () =>
+    diary(page).locator('.part').evaluateAll((parts) => parts.map((part) => Math.round(part.getBoundingClientRect().height)));
+  const before = await heights();
+  load();
+  await diary(page).locator('img').evaluateAll((images) =>
+    Promise.all(images.map((image) => {
+      (image as HTMLImageElement).loading = 'eager';
+      return (image as HTMLImageElement).decode();
+    }))
+  );
+  expect(await heights()).toEqual(before);
 });
 
 test('the stamp opens the day, Back closes, and the passport follows the reader', async ({ page }) => {
@@ -166,7 +203,7 @@ for (const post of posts) {
           .filter((photo) => !photos.has(photo)),
         broken
       };
-    }, `${PAGE}/diary/${post}/`);
+    }, `${DIARY_PATH}/${post}/`);
     expect(missing).toEqual({ blocks: expect.any(Number), text: [], photos: [], broken: [] });
     expect(missing.blocks).toBeGreaterThan(10);
   });

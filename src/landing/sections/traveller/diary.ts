@@ -205,15 +205,19 @@ export function createDiary(
 
   return {
     open,
-    /** Fetches a stop's post, and its first pictures, before they are asked for. */
+    /** Fetches a stop's post before it is asked for, without its pictures. */
     async warm(stop: DiaryStop) {
       if (dialog.open) return;
       try {
         await show(stop.diary);
-        if (!dialog.open) loadNow(partOf(stop));
       } catch {
         // The link still works, and opening tries again
       }
+    },
+    /** Loads a stop's pictures too. They are large, so only once it looks like it will be opened. */
+    async warmPictures(stop: DiaryStop) {
+      await this.warm(stop);
+      if (!dialog.open && shown === stop.diary) loadNow(partOf(stop));
     },
     /** Covers the whole page, so nothing behind it needs drawing. */
     get covers() {

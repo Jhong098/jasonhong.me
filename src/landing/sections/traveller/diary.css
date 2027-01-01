@@ -189,6 +189,15 @@
   max-height: 82vh;
 }
 
+/* Their size before they have loaded, so that nothing moves when they do */
+.photo-row img[width] {
+  aspect-ratio: var(--aspect);
+}
+
+.photo-row.single img[width] {
+  width: min(100%, 980px, calc(82vh * var(--aspect)));
+}
+
 @media (max-width: 760px) {
   .diary {
     font-size: 17px;

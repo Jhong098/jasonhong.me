@@ -9,7 +9,7 @@ const WINDOW = 240;
 /** Milliseconds between updates. */
 const REFRESH = 500;
 const MB = 1e6;
-const SECTIONS = ['top', 'engineer', 'cat', 'painter', 'traveller'];
+const SECTIONS = ['top', 'engineer', 'cat', 'painter', 'traveller', 'contact'];
 
 const at = (sorted: number[], share: number) =>
   sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * share))];

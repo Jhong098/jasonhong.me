@@ -30,16 +30,17 @@ const nameOf = (src: string) => src.split('/').at(-1)!.replace(/\.\w+$/, '');
 /** Alt texts come from the post's HTML, so they are already escaped. */
 function photo(src: string, alt: string, share: number) {
   const sizes = copies.get(src);
-  const common = `alt="${alt}" loading="lazy" decoding="async" style="--aspect:${aspect(src).toFixed(3)}"`;
-  if (!sizes) return `<img src="${src}" ${common}>`;
+  // "loading" before "src": the browser copies them in this order, and would load at once
+  const common = `loading="lazy" decoding="async" alt="${alt}" style="--aspect:${aspect(src).toFixed(3)}"`;
+  if (!sizes) return `<img ${common} src="${src}">`;
   const [small, large] = [sizes[0], sizes.at(-1)!];
   const address = (path: string) => `${DIARY_PATH}/photos/${path}`;
   const different = sizes.filter(({ width }, i) => width !== sizes[i - 1]?.width);
   const srcset = different.map(({ path, width }) => `${address(path)} ${width}w`).join(', ');
   const room = `(max-width: 760px) ${Math.ceil(92 * share)}vw, ${Math.ceil(980 * share)}px`;
   return (
-    `<img src="${address(small.path)}" srcset="${srcset}" sizes="${room}" width="${large.width}" ` +
-    `height="${large.height}" data-photo="${nameOf(src)}" ${common}>`
+    `<img ${common} src="${address(small.path)}" srcset="${srcset}" sizes="${room}" width="${large.width}" ` +
+    `height="${large.height}" data-photo="${nameOf(src)}">`
   );
 }
 const { hero, opening, parts } = structureDiary(html, aspect, photo);

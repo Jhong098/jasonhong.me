@@ -79,6 +79,15 @@ export const create: CreateSection = async ({ camera, calm, compositor, page, si
     { signal }
   );
 
+  // A mouse or the keyboard gets there first; a finger only passes by while scrolling
+  const expect = (event: Event) => {
+    const stop = stops[shown];
+    const finger = event instanceof PointerEvent && event.pointerType !== 'mouse';
+    if (stop && !finger && (event.target as Element).closest('.book, a')) diary.warmPictures(stop);
+  };
+  section.addEventListener('pointerover', expect, { signal });
+  section.addEventListener('focusin', expect, { signal });
+
   return {
     root: new Group(),
     inspect: () => ({ ...trip.inspect(), page: shown }),
