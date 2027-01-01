@@ -17,6 +17,15 @@ const screenText = (longest: number) =>
       `has letters the laptop fonts lack: ${missingLetters(String(input)).join(' ')}. ` +
       'src/landing/content/letters.ts lists the ones they have'
   });
+/** Added to the site's projects, for their windows on the laptop. */
+export const onLaptop = (longest = 1000) => screenText(longest);
+export const projectImage = z
+  .string()
+  .regex(/^\/static\/.+\.(jpe?g|png|webp|avif)$/i, 'must look like /static/images/name.jpg')
+  .refine((src) => existsSync(`public${src}`), {
+    error: ({ input }) => `there is no file public${input}`
+  });
+
 const colour = z.string().regex(/^#[0-9a-f]{6}$/i, 'must look like #1E3CAA');
 /** Place in the file. The loader adds it. */
 const position = z.number();

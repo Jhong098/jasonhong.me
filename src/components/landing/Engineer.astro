@@ -2,6 +2,7 @@
 import { getJobs, getPage } from '@/landing/content';
 import { createHighlighter } from '@/landing/content/highlight';
 import Links from './Links.astro';
+import ProjectWindows from './ProjectWindows.astro';
 
 const { colouredWords, headlines, links } = await getPage();
 const jobs = await getJobs();
@@ -29,4 +30,5 @@ const highlight = createHighlighter(colouredWords);
     }
   </ol></div></div>
   <template class="work-links"><Links links={links.work} /></template>
+  <ProjectWindows />
 </section>

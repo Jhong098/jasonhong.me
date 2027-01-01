@@ -18,6 +18,13 @@ export const getPictures = async (): Promise<Picture[]> =>
   inOrder(await getCollection('pictures'));
 export const getPage = async (): Promise<Page> => (await getEntry('landing', 'page'))!.data;
 
+export type Project = CollectionEntry<'projects'>['data'] & { id: string };
+/** In the order of the Projects page. */
+export const getProjects = async (): Promise<Project[]> =>
+  (await getCollection('projects'))
+    .map(({ id, data }) => ({ ...data, id }))
+    .sort((a, b) => b.year - a.year);
+
 /** Astro's own ids for headings: lower case, spaces to dashes, other signs dropped. */
 const headingId = (heading: string) =>
   heading.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').replace(/\s/g, '-');

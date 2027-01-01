@@ -17,7 +17,7 @@ const INTO_EYES = { from: 1.26, to: 1.78 };
 const OUT_OF_EYES = { from: 5.52, to: 5.98 };
 const TURN_TO_CAT = { from: 5.2, to: 5.43 };
 /** Share of the screen the laptop's lid fills. */
-const SCREEN_FILL = { wide: { height: 0.72, width: 0.88 }, tall: { height: 0.56, width: 9 } };
+const SCREEN_FILL = { wide: { height: 0.82, width: 0.93 }, tall: { height: 0.63, width: 9 } };
 /** How far ahead of the eyes the camera looks while it turns to the cat, in metres. */
 const LOOK_AHEAD = 0.72;
 /** Raises the picture on phones, where the text covers the lower part. */

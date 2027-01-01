@@ -1,6 +1,6 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
-import { landingCollections } from './landing/content/schema';
+import { landingCollections, onLaptop, projectImage } from './landing/content/schema';
 
 const blog = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/blog' }),
@@ -19,12 +19,14 @@ const blog = defineCollection({
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/projects' }),
   schema: z.object({
-    title: z.string(),
-    description: z.string(),
+    title: onLaptop(),
+    description: onLaptop(),
     year: z.number(),
-    tags: z.array(z.string()).default([]),
+    tags: z.array(onLaptop()).default([]),
     url: z.string().url().optional(),
     github: z.string().url().optional(),
+    /** A picture in public/, for its window on the landing page. */
+    image: projectImage.optional(),
     featured: z.boolean().default(false),
   }),
 });

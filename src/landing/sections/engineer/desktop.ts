@@ -6,6 +6,9 @@ import type { Page } from '../../page';
 import { clamp, ease } from '../../math';
 import type { Frame } from '../../types';
 import { jobAt, jobStops } from './job-stops';
+import { shrinkToFit } from './fit';
+import { FILE_COLOURS, fileIcon, PAPER } from './icons';
+import { createProjects } from './projects';
 import { createCaret, createTyping, element } from './typing';
 import './desktop.css';
 
@@ -25,27 +28,12 @@ const APART = { wide: 1.1, tall: 1.46 };
 const SHRINKS = 0.07;
 /** This many windows away nothing of it is in view. */
 const GONE = 1.7;
-/** Share of its normal size a long text may shrink to. */
-const SMALLEST = 0.55;
 const NONE = -2;
 const CLOCK_EVERY = 20_000;
-/** Each job's file has the next of these colours. */
-const FILE_COLOURS = [
-  ['#FFB340', '#FF8A00'],
-  ['#5AC8FA', '#0A84FF'],
-  ['#63E6BE', '#12A57C'],
-  ['#FF8FA3', '#FF375F'],
-  ['#C9A7FF', '#7D5CFF']
-];
-const PAPER = ['#fff', '#d5dbea'];
-
-function fileIcon([from, to]: string[]) {
-  const icon = element('i', 'file');
-  icon.style.setProperty('--from', from);
-  icon.style.setProperty('--to', to);
-  return icon;
-}
-
+/** Scrolling this share of the way to another job puts the visitor's windows away. */
+const PUTS_AWAY = 0.45;
+/** The link that opens the folder instead of its page. */
+const PROJECTS_PAGE = /^\/projects\/?$/;
 export function createDesktop(section: HTMLElement, page: Page, calm: boolean) {
   const screen = section.querySelector<HTMLElement>('.log')!;
   const list = screen.querySelector<HTMLElement>('.jobs')!;
@@ -105,6 +93,23 @@ export function createDesktop(section: HTMLElement, page: Page, calm: boolean) {
   }
   screen.prepend(bar);
   screen.append(index, icons);
+  const projectsLink = [...icons.querySelectorAll('a')].find((a) => PROJECTS_PAGE.test(a.pathname));
+  const contents = section.querySelector<HTMLTemplateElement>('.project-list')!.content;
+  const projects =
+    projectsLink && !calm && contents.querySelector('article')
+      ? createProjects(screen, projectsLink, contents)
+      : null;
+  let openedAt = 0;
+  if (projects) {
+    projectsLink!.setAttribute('aria-haspopup', 'dialog');
+    projectsLink!.addEventListener('click', (event) => {
+      // Opening it in a new tab or window still works
+      if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      openedAt = place;
+      projects.openFolder();
+    });
+  }
   section.classList.add('has-desktop');
   screen.classList.toggle('calm', calm);
 
@@ -128,15 +133,10 @@ export function createDesktop(section: HTMLElement, page: Page, calm: boolean) {
     if (calm || !items[0].offsetHeight) return;
     const tall = screen.offsetWidth < screen.offsetHeight;
     apart = items[0].offsetHeight * (tall ? APART.tall : APART.wide);
-    // Long texts get smaller until they fit their window
-    for (const { item, body } of windows) {
-      item.style.removeProperty('--fit');
-      for (let size = 1; size > SMALLEST && body.scrollHeight > body.clientHeight + 1; size -= 0.05) {
-        item.style.setProperty('--fit', size.toFixed(2));
-      }
-    }
+    for (const { item, body } of windows) shrinkToFit(item, body);
     drawn = null;
     front = NONE;
+    projects?.resize();
   }
   const watcher = new ResizeObserver(measure);
 
@@ -219,6 +219,7 @@ export function createDesktop(section: HTMLElement, page: Page, calm: boolean) {
         screen.classList.toggle('idle', !visible); // nothing blinks out of sight
       }
       move(dt, time, snap);
+      if (projects?.open && (!visible || Math.abs(place - openedAt) > PUTS_AWAY)) projects.closeAll();
       const now = Math.round(place);
       for (const { typing } of windows.slice(0, Math.max(0, now))) if (!typing.done) typing.finish();
       const typing = windows[now]?.typing;
@@ -239,6 +240,7 @@ export function createDesktop(section: HTMLElement, page: Page, calm: boolean) {
       clearInterval(ticking);
       watcher.disconnect();
       document.fonts.removeEventListener('loadingdone', measure);
+      projects?.dispose();
       list.innerHTML = original;
       for (const part of [bar, index, icons]) part.remove();
       section.classList.remove('has-desktop');

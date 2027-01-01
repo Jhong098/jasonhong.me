@@ -37,7 +37,9 @@
   left: 3.5vw;
   width: 64vw;
   padding-bottom: 7vh;
-  transform: translateY(calc(-50% + 26px));
+  transform: translateY(-50%);
+  /* No slide: monitor.ts measures this box, and the windows must be on the lid from the start */
+  transition: opacity 0.35s;
 }
 
 .has-desktop.engineer.on {
@@ -513,7 +515,7 @@
   }
 
   .has-desktop .monitor {
-    height: 50vh;
+    height: 56vh;
   }
 
   .has-desktop .log {

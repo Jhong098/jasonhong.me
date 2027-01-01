@@ -50,7 +50,7 @@ Everything the owner edits is in `src/content/landing/`, as Astro content collec
 | `render/liquid.ts`, `render/name.ts` | Liquid, name behind him | `:88-107` | 6 | Here |
 | `input.ts`, `scene/gear.ts`, `scene/hair-tuck.ts`, `scene/arm.ts` | Cursor and tried-on outfit; gear on its springs; hair under the cap; arms that reach | `:114-122`, `:136-139`, `scroll-gear.js`, `pet.js:2-11` | 6 | Here |
 | `sections/index.ts` | Loads the sections one by one, each in its own file, once the avatar is live | | 7 | Here |
-| `sections/engineer/` | `laptop.ts`, `opening.ts` (headphones on, lid open and shut), `desktop.ts` (the windows), `job-stops.ts` (which job is in the middle, from the scroll position), `typing.ts`, `monitor.ts` (puts the HTML on the laptop's screen), `reflection.ts` (code in his glasses) | `:49-56`, `:148-170`, `desktop.js`, `lens-code.js` | 7 | Here |
+| `sections/engineer/` | `laptop.ts`, `opening.ts` (headphones on, lid open and shut), `desktop.ts` (the windows), `projects.ts` (the Projects folder and its windows), `icons.ts`, `job-stops.ts` (which job is in the middle, from the scroll position), `fit.ts` (makes a long text smaller until it fits), `typing.ts`, `monitor.ts` (puts the HTML on the laptop's screen), `reflection.ts` (code in his glasses) | `:49-56`, `:148-170`, `desktop.js`, `lens-code.js` | 7 | Here |
 | `backdrops/pixels.ts`, `backdrops/seattle.ts` | The pixel style of all backdrops; Seattle | `world-city.js` | 7 | Here |
 | `sections/cat/` | `puppet.ts` (moves the cat's bones), `petting.ts`, `yarn.ts`. Loads once the visitor moves, clicks or scrolls | `cat-live.js`, `pet.js:12-24`, `scroll-sections.js:29-46` | 8 | Here |
 | `backdrops/cafe/` | The room: `room.ts` (drawings), `toys.ts` (feather and mouse), `pen.ts`, `index.ts` (places them in 3D) | `world-cafe.js` | 8 | Here |
@@ -101,8 +101,11 @@ Everything the owner edits is in `src/content/landing/`, as Astro content collec
 - Every job in `jobs.yaml` is a file in its own window. Scrolling brings the next one up from below and pushes the last one off the top. It is the same list the plain page shows, so all of it is there for screen readers, in order.
 - A list at the side shows the place and jumps. On phones it runs along the bottom, with years for names.
 - **Any number of jobs.** With more than fit, the list scrolls and keeps the current job in view. Long texts shrink until they fit their window, long names end in dots.
-- **A new job needs no icon.** The file icon is drawn in CSS, and each job gets the next of the five colour pairs in `FILE_COLOURS` (`desktop.ts`).
+- **A new job needs no icon.** The file icon is drawn in CSS, and each job gets the next of the five colour pairs in `FILE_COLOURS` (`icons.ts`).
 - Windows follow the scrolling and settle on the nearest job once it rests. Only the windows settle: the page is never scrolled for the visitor. With reduced motion all windows are written out, one under another.
+- **Projects** opens a folder window with an icon for each file in `src/content/projects/`, newest first, and each icon opens a window of its own (`projects.ts`, `projects.css`, content from `ProjectWindows.astro`). **A new project needs nothing but its file.** For a picture, put it in `public/static/images/` and name it in the project: `image: '/static/images/name.jpg'`. Without `image`, `tags`, `url` or `github` that part is left out.
+- The windows can be dragged by the title bar or moved with Shift and the arrow keys, and Escape closes the front one. They go away when the visitor scrolls on to another job. Ctrl- or cmd-click, reduced motion and the page without 3D open `/projects` instead.
+- Project pictures are copied to WebP in two sizes while building, together with the diary photos, and load when their window opens.
 - **To adjust it:** layout and the list's place are the names at the top of `.log` in `desktop.css`, once for wide screens and once for phones. Timing is `JOBS` and `PACE.perJob` in `config/timeline.ts`; distances, springs and typing speed are at the top of `desktop.ts`.
 - **Fonts** are Inter and JetBrains Mono, loaded with this section. A letter neither has stops the build with the job and the letter: `content/letters.ts` lists what they have, `sections/engineer/fonts/README.md` says where they come from.
 - The caret blinks with CSS alone, and only in Engineer.
@@ -182,7 +185,7 @@ An easel unfolds, a canvas drops onto it, and we look through his eyes. The visi
 
 The PoC may change while it is ported. Before each step, compare its files with these hashes, port any difference, then update the table.
 
-Copied 2026-12-27 17:47; the easel files 19:17; the Seattle files 19:35; `avatar-scroll.html`, `avatar-scroll.js`, the menu 23:54; the laptop's desktop 2026-12-28 00:13; the other two backdrops 22:56. SHA-256, first 12 characters.
+Copied 2026-12-27 17:47; the easel files 19:17; the Seattle files 19:35; `avatar-scroll.html`, `avatar-scroll.js`, the menu 23:54; the laptop's desktop 2026-12-28 02:06; the other two backdrops 22:56. SHA-256, first 12 characters.
 
 | PoC file | Hash | Goes to |
 |---|---|---|
@@ -191,7 +194,7 @@ Copied 2026-12-27 17:47; the easel files 19:17; the Seattle files 19:35; `avatar
 | `avatar-scroll.js` | `50c833837f12` | split as above |
 | `scroll-sections.js` | `3278e6d77404` | `sections/cat/yarn.ts`; the gallery is not ported |
 | `scroll-gear.js` | `b10b34b31824` | `scene/gear.ts`, `sections/traveller/gear.ts` |
-| `desktop.js`, `desktop.css` | `76687f289033`, `f66ed416af64` | `sections/engineer/desktop.ts`, `desktop.css`, `fonts/`, `job-stops.ts`, `typing.ts`; the jobs in `jobs.yaml` |
+| `desktop.js`, `desktop.css` | `6606a122b7da`, `c400b1a9afb4` | `sections/engineer/desktop.ts`, `desktop.css`, `projects.ts`, `projects.css`, `fit.ts`, `icons.ts`, `fonts/`, `job-stops.ts`, `typing.ts`; the jobs in `jobs.yaml` |
 | `lens-code.js` | `6f8d6e227cc3` | `sections/engineer/reflection.ts` |
 | `cat-live.js` | `1e314236ad56` | `sections/cat/puppet.ts` |
 | `pet.js` | `8d24cae7e7d9` | `scene/arm.ts`, `sections/cat/petting.ts` |

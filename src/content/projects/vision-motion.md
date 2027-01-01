@@ -4,4 +4,5 @@ description: 'Android app that uses the camera to track a moving object and grap
 year: 2019
 tags: ['Android', 'OpenCV', 'Java']
 url: 'https://visionmotion.williamqin.com'
+image: '/static/images/vision-motion.jpg'
 ---

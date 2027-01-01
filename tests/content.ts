@@ -45,3 +45,19 @@ export const POSTS: { id: string; title: string; date: string }[] = readdirSync(
   }))
   .filter(({ status = 'published' }) => status === 'published')
   .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+
+const projects = new URL('../src/content/projects/', import.meta.url);
+/** In the order of the Projects page: newest first, then by file name. */
+export const PROJECTS: {
+  title: string;
+  description: string;
+  year: number;
+  tags?: string[];
+  url?: string;
+  github?: string;
+  image?: string;
+}[] = readdirSync(projects)
+  .filter((file) => /\.mdx?$/.test(file))
+  .sort()
+  .map((file) => parse(readFileSync(new URL(file, projects), 'utf8').split(/^---$/m)[1]))
+  .sort((a, b) => b.year - a.year);
