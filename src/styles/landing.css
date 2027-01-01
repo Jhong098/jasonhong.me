@@ -1,0 +1,760 @@
+/* The landing page. Colours come from src/landing/palette.ts through LandingLayout.astro.
+   "Tall" means taller than wide: phones and narrow windows. */
+
+/* Shared with the rest of the site, so it is usually cached already. */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-display: swap;
+  font-weight: 100 800;
+  src: url('/fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2-variations');
+}
+
+:root {
+  --font-code: 'JetBrains Mono', monospace;
+  --navy: #0d1a52;
+  --page-edge: 5vw;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--paper);
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 500 16px/1.5 var(--font-text);
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul,
+figure {
+  margin: 0;
+  padding: 0;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Read aloud, not shown */
+.sr,
+:is(.starting, .animated) .until-3d {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* --- small white bars and buttons --- */
+.bar {
+  position: fixed;
+  z-index: 4;
+  display: flex;
+  gap: 3px;
+  padding: 5px;
+  background: var(--paper-raised);
+  border-radius: 12px;
+}
+
+.button {
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  color: var(--paper-raised);
+  background: var(--ink);
+}
+
+.button:hover {
+  background: #17305f;
+}
+
+/* --- hero: the name keeps the prototype's position, measured from the font --- */
+.hero {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.hero h1 {
+  position: absolute;
+  inset: calc(8.5vh + 0.0925em) 0 auto;
+  font: 900 min(18.76vw, 39.07vh) / 0.825 var(--font-display);
+  letter-spacing: -0.035em;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--pink);
+}
+
+/* A still of the avatar, exactly where the live one appears */
+.poster img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: block;
+  width: auto;
+  height: 100%;
+  transform: translate(-50%, -50%);
+}
+
+@media (max-aspect-ratio: 3/4) {
+  .poster img {
+    width: 100%;
+    height: auto;
+  }
+}
+
+/* --- sections --- */
+.panel {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 11vh var(--page-edge) 9vh;
+}
+
+.engineer {
+  color: var(--white);
+  background: var(--blue);
+}
+
+.cat {
+  color: var(--white);
+  background: var(--green);
+}
+
+.painter {
+  background: var(--yellow);
+}
+
+/* Only a headline until the 3D page starts, so half a screen is enough */
+.cat {
+  min-height: 50vh;
+}
+
+.until-3d {
+  font: 900 clamp(34px, 4.6vw, 80px) / 1 var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+.traveller {
+  background: var(--pink);
+}
+
+.engineer :focus-visible,
+.cat :focus-visible {
+  outline-color: var(--white);
+}
+
+/* --- work history --- */
+.jobs {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2vh 28px;
+  border-radius: 18px;
+  font-family: var(--font-code);
+  background: var(--navy);
+}
+
+.jobs li {
+  padding: 20px 0;
+}
+
+.jobs p {
+  max-width: 62em;
+  font-size: clamp(15px, 1.28vw, 20px);
+  line-height: 1.55;
+}
+
+.jobs .years {
+  font-size: clamp(13px, 1vw, 16px);
+  color: #a9b9ff;
+}
+
+.jobs .years::before {
+  content: '// ';
+}
+
+.jobs h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em;
+  margin: 0.15em 0 0.4em;
+  font: 800 clamp(22px, 2vw, 34px) / 1.1 var(--font-code);
+  letter-spacing: -0.06em;
+}
+
+.jobs .role {
+  padding: 0.5em 0.8em;
+  border-radius: 99px;
+  font-size: clamp(12px, 0.95vw, 15px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--navy);
+  background: var(--yellow);
+}
+
+.jobs .product {
+  color: #ffd65c;
+}
+
+.jobs .tool {
+  color: #8ff0c4;
+}
+
+.jobs .number {
+  font-weight: 800;
+  color: #ffc6cc;
+}
+
+.jobs .verb {
+  color: #d3dbff;
+}
+
+/* --- pictures --- */
+.pictures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  align-items: end;
+  gap: 32px;
+  margin-top: 6vh;
+}
+
+.pictures img {
+  display: block;
+  width: 100%;
+  height: auto;
+  box-shadow: 0 8px 26px #0003;
+}
+
+.pictures figcaption {
+  margin-top: 12px;
+}
+
+/* --- trips: one passport page each --- */
+.stops {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 28px;
+  margin-top: 6vh;
+}
+
+.stops li {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  padding: 20px;
+  border-radius: 12px;
+  background:
+    repeating-linear-gradient(115deg, #0000 0 11px, #1e3caa0f 11px 12px),
+    repeating-linear-gradient(65deg, #0000 0 13px, #ff4f5e12 13px 14px),
+    #fbf4e4;
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.photos img {
+  display: block;
+  width: 100%;
+  height: clamp(110px, 20vw, 170px);
+  padding: 7px 7px 20px;
+  object-fit: cover;
+  background: var(--white);
+  box-shadow: 0 3px 9px #0003;
+}
+
+.photos picture:first-child img {
+  transform: rotate(-3deg);
+}
+
+.photos picture:last-child img {
+  transform: rotate(4deg);
+}
+
+.stamp {
+  justify-self: center;
+  width: min(100%, 240px);
+  font-family: var(--font-display);
+  opacity: 0.92;
+  transform: rotate(var(--tilt));
+}
+
+.stamp g {
+  filter: url('#stamp-ink');
+}
+
+.stamp .native {
+  font-family: var(--font-native);
+}
+
+/* --- contact --- */
+.contact nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 0.8em;
+  font: 900 clamp(34px, 6vw, 96px) / 1.05 var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+.contact a {
+  color: var(--blue);
+  text-decoration: none;
+}
+
+.contact :is(nav, .recent) a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.1em;
+}
+
+/* The newest post. Only where 3D runs, which does not show the whole list */
+.card {
+  display: none;
+}
+
+.recent {
+  max-width: 46rem;
+  margin-top: 12vh;
+  font-size: clamp(17px, 1.35vw, 21px);
+}
+
+.recent h2 {
+  margin-bottom: 0.6em;
+  font: 900 clamp(24px, 2.4vw, 36px) / 1.1 var(--font-display);
+}
+
+.recent li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5em;
+  padding: 0.7em 0;
+}
+
+.recent li a {
+  overflow-wrap: anywhere;
+}
+
+.recent time {
+  flex: none;
+  font: 500 0.8em / 1.9 var(--font-code);
+}
+
+.recent > a {
+  display: inline-block;
+  margin-top: 0.7em;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .hero h1 {
+    top: calc(9vh + 0.0925em);
+    font-size: min(35.14vw, 18.38vh);
+  }
+
+  .hero h1 span {
+    display: block;
+  }
+
+  .jobs {
+    padding: 1vh 18px;
+  }
+}
+
+/* --- 3D: src/landing/page.ts adds .animated when the first picture is ready.
+   Layers from back to front: name, picture, text. --- */
+.stage {
+  position: fixed;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 0.15s;
+}
+
+.animated .stage {
+  visibility: visible;
+}
+
+.animated .poster {
+  display: none;
+}
+
+/* The canvas covers the page and draws these colours itself. They show only during a cut. */
+.animated[data-backdrop='0'] {
+  background: var(--blue);
+}
+
+.animated[data-backdrop='1'] {
+  background: var(--green);
+}
+
+.animated[data-backdrop='2'] {
+  background: var(--yellow);
+}
+
+.animated[data-backdrop='3'] {
+  background: var(--pink);
+}
+
+.animated .hero {
+  position: fixed;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 100lvh;
+}
+
+/* The picture shows the same name. This one is for screen readers. */
+.animated .hero h1 {
+  opacity: 0;
+}
+
+.outfits,
+.hint {
+  display: none;
+}
+
+.animated :is(.outfits, .hint) {
+  transition:
+    opacity 0.3s,
+    visibility 0.3s;
+}
+
+.animated:not(.on-hero) :is(.outfits, .hint) {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.animated .outfits {
+  bottom: 3.4vh;
+  left: 50%;
+  display: flex;
+  transform: translateX(-50%);
+}
+
+.outfits button {
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 8px;
+  font: 500 15px / 1.2 var(--font-text);
+  white-space: nowrap;
+  color: var(--ink);
+  background: none;
+  cursor: pointer;
+}
+
+.outfits button:hover {
+  background: #ede5d5;
+}
+
+.outfits button[aria-pressed='true'] {
+  color: var(--paper-raised);
+  background: var(--ink);
+}
+
+.hint {
+  position: fixed;
+  z-index: 4;
+  right: 2vw;
+  bottom: 4.4vh;
+  padding: 7px 11px;
+  border-radius: 8px;
+  font-size: 15px;
+  background: var(--paper-raised);
+}
+
+@media (min-width: 1041px) {
+  .animated .hint {
+    display: block;
+  }
+}
+
+/* Text waits in place and fades in. It stays readable to screen readers all the time. */
+.animated .panel {
+  position: fixed;
+  z-index: 3;
+  top: 11vh;
+  left: 5vw;
+  width: 90vw;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(20px);
+  transition:
+    opacity 0.35s,
+    transform 0.7s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+.animated .panel.on {
+  opacity: 1;
+  transform: none;
+}
+
+.animated .panel.on :is(a, button, .jobs) {
+  pointer-events: auto;
+}
+
+.animated .engineer .jobs {
+  max-height: 78vh;
+  overflow: auto;
+}
+
+/* A row beside him until the easel is there, and if it never comes. Otherwise the list stays for
+   screen readers: the captions say what the pictures show, so those need not load. */
+.animated .painter:is(.has-easel, :not(.on)) .pictures {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.animated .painter:is(.has-easel, :not(.on)) .pictures img {
+  display: none;
+}
+
+.animated .painter.on:not(.has-easel) .pictures {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  width: min(40vw, 640px);
+}
+
+.animated .painter:not(.has-easel) figcaption {
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+/* One passport page at a time. Placed from the panel, which moves while it fades in. */
+.animated .stops {
+  position: absolute;
+  top: 13vh;
+  right: 0;
+  display: grid;
+  align-items: start;
+  width: min(36vw, 420px);
+  margin: 0;
+}
+
+.animated .stops li {
+  grid-area: 1 / 1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.animated .on .stops li.on {
+  opacity: 1;
+}
+
+/* They lie on top of each other: only the one on show may be clicked */
+.animated .panel.on .stops li:not(.on) a {
+  pointer-events: none;
+}
+
+/* Until the tags and stamps are there, and if they never come, the links are a plain list */
+.animated .contact .recent {
+  display: none;
+}
+
+.animated .contact nav {
+  font-size: clamp(28px, 3.6vw, 60px);
+}
+
+.animated .card {
+  position: absolute;
+  bottom: 13vh;
+  left: 3.6vw;
+  display: block;
+  width: clamp(150px, 15.5vw, 240px);
+  padding: 8px 8px 12px;
+  border-radius: 4px;
+  color: var(--ink);
+  background: #fffdf7;
+  box-shadow: 0 2px 10px #1c1a1726;
+  transform: rotate(-3deg);
+}
+
+.card:hover {
+  transform: rotate(0) scale(1.04);
+}
+
+.card:active {
+  transform: rotate(0) scale(0.97);
+}
+
+/* Its section is fixed to the screen, so the browser would load this at once */
+.animated .contact:not(.is-live) .card img {
+  display: none;
+}
+
+.card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3/2;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+.card span {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  padding: 10px 4px 0;
+}
+
+.card :is(small, time) {
+  font: 500 14px/1.2 var(--font-text);
+  color: #5f584d;
+}
+
+.card b {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font: 900 clamp(18px, 1.5vw, 24px) / 1.05 var(--font-display);
+  letter-spacing: -0.02em;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+@media (min-aspect-ratio: 1001/1000) {
+  .animated .stops .photos img {
+    height: min(20vh, 170px);
+  }
+
+  .animated .stops .stamp {
+    width: min(100%, 24vh);
+  }
+
+  .animated .cat {
+    top: 14vh;
+    left: 4.4vw;
+    width: 22vw;
+  }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .animated .panel {
+    top: auto;
+    bottom: 5vh;
+    left: 6vw;
+    width: 88vw;
+  }
+
+  .animated .outfits {
+    right: 12px;
+    left: 12px;
+    transform: none;
+  }
+
+  .outfits button {
+    flex: 1;
+    padding: 11px 6px;
+    font-size: 14px;
+  }
+
+  .animated .engineer {
+    bottom: 2vh;
+  }
+
+  .animated .engineer .jobs {
+    max-height: 70vh;
+  }
+
+  .animated .painter.on:not(.has-easel) .pictures {
+    width: 100%;
+    margin-top: 2vh;
+  }
+
+  .animated .painter:not(.has-easel) figcaption {
+    display: none;
+  }
+
+  .animated .stops {
+    position: static;
+    width: 100%;
+  }
+
+  .animated .traveller {
+    bottom: 10vh;
+  }
+
+  /* No room for both. The button names the city too. */
+  .animated .stops li:has(a) .stamp {
+    display: none;
+  }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .animated .card {
+    right: 44px;
+    bottom: 16px;
+    left: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: auto;
+    padding: 7px;
+    transform: rotate(-0.8deg);
+  }
+
+  .card img {
+    flex: none;
+    width: 92px;
+    height: 64px;
+    aspect-ratio: auto;
+  }
+
+  .card span {
+    gap: 2px;
+    padding: 0;
+  }
+
+  .card b {
+    font-size: 18px;
+    -webkit-line-clamp: 2;
+  }
+
+  .card small {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animated .panel,
+  .animated .stops li {
+    transition-duration: 0.01s;
+  }
+}

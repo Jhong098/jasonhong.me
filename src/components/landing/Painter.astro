@@ -1,0 +1,38 @@
+---
+// The pictures as a plain list. src/landing/sections/painter puts them on easels in 3D and reads
+// what it needs from here.
+import { getImage, Picture } from 'astro:assets';
+import { getPage, getPictures } from '@/landing/content';
+
+const { headlines } = await getPage();
+/** Widest picture sent to anyone. The canvas in 3D and the full-size view use this one. */
+const LARGEST = 1200;
+
+const pictures = await Promise.all(
+  (await getPictures()).map(async ({ file, ...picture }) => {
+    const width = Math.min(LARGEST, file.width);
+    return { ...picture, file, full: await getImage({ src: file, format: 'webp', width, quality: 82 }) };
+  })
+);
+---
+
+<section class="panel painter" id="painter" aria-labelledby="painter-title">
+  <h2 class="sr" id="painter-title">{headlines.painter}</h2>
+  <ul class="pictures">
+    {pictures.map(({ file, name, alt, kind, wall, full }) => (
+      <li data-name={name} data-wall={wall} data-full={full.src}>
+        <figure>
+          <Picture
+            src={file}
+            {alt}
+            formats={['avif', 'webp']}
+            widths={[360, 560, 720]}
+            sizes="(max-width: 760px) 88vw, 30vw"
+            quality={55}
+          />
+          <figcaption>{alt}. {kind}.</figcaption>
+        </figure>
+      </li>
+    ))}
+  </ul>
+</section>

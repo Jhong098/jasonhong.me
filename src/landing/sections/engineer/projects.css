@@ -1,0 +1,375 @@
+/* The windows a visitor opens on the laptop: the Projects folder and one per project. projects.ts
+   sets --from-x and --from-y (where it grows from), --moved-x and --moved-y (dragged) and --step. */
+
+.apps {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  pointer-events: none;
+}
+
+.has-desktop .window.app {
+  top: calc(10cqh + var(--step) * 4.2cqh);
+  left: calc(15cqw + var(--step) * 3.6cqw);
+  width: 60cqw;
+  height: 66cqh;
+  opacity: 0;
+  visibility: hidden;
+  outline: none;
+  transform: translate(var(--from-x, 0), var(--from-y, 0)) scale(0.06);
+  transition:
+    transform 0.32s cubic-bezier(0.5, 0, 0.8, 0.4),
+    opacity 0.12s 0.2s,
+    visibility 0s 0.32s;
+}
+
+.has-desktop .app.up {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(var(--moved-x, 0), var(--moved-y, 0));
+  transition:
+    transform 0.75s var(--spring, cubic-bezier(0.2, 1.2, 0.35, 1)),
+    opacity 0.1s,
+    visibility 0s;
+}
+
+.animated .panel.on .app.up {
+  pointer-events: auto;
+}
+
+.has-desktop .app.dragged {
+  transition: none;
+}
+
+.app:focus-visible {
+  box-shadow: inset 0 0 0 2px #fff, 0 1.4cqw 3.4cqw #00000073;
+}
+
+.app .titlebar {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.app.dragged .titlebar {
+  cursor: grabbing;
+}
+
+/* The red light closes it */
+.shut {
+  position: relative;
+  width: 1.55cqw;
+  height: 1.55cqw;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #5b5d69;
+  cursor: pointer;
+}
+
+.front .shut {
+  background: #ff5f57;
+}
+
+.shut::before {
+  content: '';
+  position: absolute;
+  inset: -14px; /* easier to hit */
+}
+
+.shut::after {
+  content: '';
+  position: absolute;
+  inset: 28%;
+  opacity: 0;
+  background:
+    linear-gradient(45deg, #0000 40%, #5b0d08 40% 60%, #0000 60%),
+    linear-gradient(-45deg, #0000 40%, #5b0d08 40% 60%, #0000 60%);
+}
+
+.shut:is(:hover, :focus-visible)::after {
+  opacity: 1;
+}
+
+.apps :is(button, a):focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.app.front .lights i:nth-of-type(1) {
+  background: #febc2e;
+}
+
+.app.front .lights i:nth-of-type(2) {
+  background: #28c840;
+}
+
+/* The job behind an open window is not the front one any more */
+.has-apps .jobs .lights i:nth-child(n) {
+  background: #5b5d69;
+}
+
+/* Whatever does not fit can be scrolled; at its end the page scrolls on */
+.app .body {
+  overflow: hidden auto;
+}
+
+/* --- the folder --- */
+.app.folder-window .body {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-content: safe center;
+  gap: 4cqh 1cqw;
+  padding: 1cqh 2.4cqw;
+}
+
+.project-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2cqh;
+  min-width: 0;
+  padding: 1.6cqh 0.4cqw;
+  border: 0;
+  border-radius: 1cqw;
+  font: 500 max(9px, 1.55cqw) / 1.2 var(--ui);
+  text-align: center;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.project-icon:hover {
+  background: #ffffff1f;
+}
+
+.project-icon:active {
+  background: #0a63d8;
+}
+
+.apps .project-icon:focus-visible {
+  outline-offset: -3px;
+}
+
+.project-icon .file {
+  width: 5.2cqw;
+}
+
+.project-icon span {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* --- a project: projects.ts lowers --fit until a long text fits --- */
+.app.project .body {
+  display: block;
+  padding: 0 3.4cqw;
+}
+
+.project article {
+  display: flex;
+  align-items: center;
+  gap: 3cqw;
+  box-sizing: border-box;
+  min-height: 100%;
+  padding: 3cqh 0;
+}
+
+.project img {
+  flex: none;
+  width: 21cqw;
+  height: 42cqh;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 0.8cqw;
+  background: #fff;
+}
+
+.project .words {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.has-desktop .app h3 {
+  font: 700 calc(3.6cqw * var(--fit, 1)) / 1.08 var(--ui);
+}
+
+.has-desktop .app img + .words h3 {
+  font-size: calc(3cqw * var(--fit, 1));
+}
+
+.project .year {
+  margin: 0.8cqh 0 2cqh;
+  font-size: calc(2.05cqw * var(--fit, 1));
+  font-weight: 500;
+  color: #ffd60a;
+}
+
+.has-desktop .app .words p {
+  max-width: none;
+  margin: 0;
+  font: 500 calc(2.05cqw * var(--fit, 1)) / 1.45 var(--ui);
+}
+
+.project small {
+  display: block;
+  margin-top: 1.8cqh;
+  font: 500 calc(1.65cqw * var(--fit, 1)) / 1.4 var(--font-code);
+  color: #7ce8c4;
+}
+
+.project .go {
+  display: flex;
+  gap: 1.2cqw;
+  margin-top: 3cqh;
+}
+
+.project .go a {
+  padding: 0.6em 1.25em;
+  border-radius: 0.62em;
+  font-size: 1.9cqw;
+  font-weight: 600;
+  text-decoration: none;
+  color: #fff;
+  background: linear-gradient(#5b5d69, #4b4d59);
+  box-shadow: inset 0 1px 0 #ffffff40;
+}
+
+.project .go a:first-child {
+  background: linear-gradient(#1a70dd, #0a63d8);
+}
+
+.project .go a:hover {
+  filter: brightness(1.12);
+}
+
+.project .go a:active {
+  transform: scale(0.96);
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .has-desktop .window.app {
+    top: calc(28px + var(--step) * 8px);
+    left: calc(8px + var(--step) * 3px);
+    width: calc(100cqw - 46px);
+    height: calc(100cqh - 160px);
+  }
+
+  .shut {
+    width: 13px;
+    height: 13px;
+  }
+
+  .shut::before {
+    inset: -16px;
+  }
+
+  .app.folder-window .body {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px 4px;
+    padding: 4px 10px;
+  }
+
+  .project-icon {
+    gap: 7px;
+    min-height: 44px;
+    padding: 8px 2px;
+    border-radius: 9px;
+    font-size: calc(12px * var(--fit, 1));
+  }
+
+  .project-icon .file {
+    width: 34px;
+  }
+
+  .has-desktop .window.app:has(article img) {
+    height: calc(100cqh - 78px);
+  }
+
+  .app.project .body {
+    padding: 0 16px;
+  }
+
+  .project article {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 12px;
+    padding: 10px 0;
+  }
+
+  .project .words {
+    flex: none;
+  }
+
+  .project img {
+    width: 100%;
+    height: clamp(60px, 20cqh, 110px);
+    border-radius: 8px;
+  }
+
+  .has-desktop .app h3,
+  .has-desktop .app img + .words h3 {
+    font-size: calc(23px * var(--fit, 1));
+  }
+
+  .project .year {
+    margin: 3px 0 7px;
+    font-size: calc(13px * var(--fit, 1));
+  }
+
+  .has-desktop .app .words p {
+    font-size: calc(14.5px * var(--fit, 1));
+    line-height: 1.4;
+  }
+
+  .project small {
+    margin-top: 8px;
+    font-size: calc(12px * var(--fit, 1));
+  }
+
+  .project .go {
+    gap: 9px;
+    margin-top: 12px;
+  }
+
+  .project .go a {
+    flex: 1;
+    padding: 12px 0;
+    border-radius: 10px;
+    font-size: 15px;
+    text-align: center;
+  }
+}
+
+/* Short phones: no room for the picture */
+@container (max-width: 500px) and (max-height: 430px) {
+  .has-desktop .window.app,
+  .has-desktop .window.app:has(article img) {
+    height: calc(100cqh - 78px);
+  }
+
+  .project img {
+    display: none;
+  }
+
+  .app.folder-window .body {
+    gap: 2px 4px;
+  }
+
+  .project-icon {
+    gap: 5px;
+    padding: 4px 2px;
+    font-size: 11.5px;
+  }
+
+  .project-icon .file {
+    width: 24px;
+  }
+}

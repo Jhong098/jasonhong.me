@@ -1,0 +1,55 @@
+---
+// What the project windows on the laptop show: src/landing/sections/engineer/projects.ts. In a
+// <template>, so nothing here loads or can be read before. Without 3D the link to /projects does it.
+import { getProjects } from '@/landing/content';
+import { copiesOf, DIARY_PATH, PROJECT_WIDTHS } from '@/landing/diary/photos';
+
+const projects = await Promise.all(
+  (await getProjects()).map(async (project) => {
+    const copies = project.image ? await copiesOf(project.image, project.title, PROJECT_WIDTHS) : [];
+    return {
+      ...project,
+      largest: copies.at(-1),
+      srcset: copies.map(({ path, width }) => `${DIARY_PATH}/photos/${path} ${width}w`).join(', '),
+      links: [
+        { label: 'Visit', href: project.url },
+        { label: 'GitHub', href: project.github }
+      ].filter(({ href }) => href)
+    };
+  })
+);
+---
+
+<template class="project-list">
+  {
+    projects.map(({ id, title, year, description, tags, links, largest, srcset }) => (
+      <article data-project={id}>
+        {largest && (
+          <img
+            srcset={srcset}
+            sizes="(max-aspect-ratio: 1/1) 85vw, 30vw"
+            src={`${DIARY_PATH}/photos/${largest.path}`}
+            width={largest.width}
+            height={largest.height}
+            alt=""
+          />
+        )}
+        <div class="words">
+          <h3>{title}</h3>
+          <div class="year">{year}</div>
+          <p>{description}</p>
+          {tags.length > 0 && <small>{tags.join(', ')}</small>}
+          {links.length > 0 && (
+            <div class="go">
+              {links.map(({ label, href }) => (
+                <a href={href} target="_blank" rel="noopener" aria-label={`${label}: ${title}, opens a new tab`}>
+                  {label}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      </article>
+    ))
+  }
+</template>

@@ -5,4 +5,5 @@ year: 2019
 tags: ['React', 'TypeScript', 'Styled Components']
 url: 'https://2019.hackthenorth.com'
 github: 'https://github.com/hackthenorth/hackthenorth.com'
+image: '/static/images/htn.png'
 ---

@@ -1,0 +1,36 @@
+---
+// The newest post as a card for the last screen. Nothing without posts, and no picture for a post
+// without one. Chosen like the list in RecentPosts.astro, which the page without 3D shows instead.
+import { recentPosts } from '@lib/posts';
+import { getPage } from '@/landing/content';
+import { coverOf } from '@/landing/diary/cover';
+import { copiesOf, COVER_WIDTHS, DIARY_PATH } from '@/landing/diary/photos';
+
+const { recent } = await getPage();
+const [post] = await recentPosts();
+const cover = post && (await coverOf(post));
+const [copy] = cover ? await copiesOf(cover, post.id, COVER_WIDTHS) : [];
+const month = (date: Date) =>
+  date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', timeZone: 'UTC' });
+---
+
+{
+  post && (
+    <a class="card" href={`/blog/${post.id}`}>
+      {copy && (
+        <img
+          src={`${DIARY_PATH}/photos/${copy.path}`}
+          width={copy.width}
+          height={copy.height}
+          alt=""
+          loading="lazy"
+        />
+      )}
+      <span>
+        <small>{recent.card}</small>
+        <b>{post.data.title}</b>
+        <time datetime={post.data.date.toISOString().slice(0, 10)}>{month(post.data.date)}</time>
+      </span>
+    </a>
+  )
+}

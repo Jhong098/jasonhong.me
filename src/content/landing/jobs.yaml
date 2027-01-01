@@ -1,0 +1,33 @@
+# Work history, newest first. Used by the landing page and the About page.
+# How to add one: src/landing/README.md, "Common edits".
+- id: amazon
+  company: Amazon
+  role: SDE
+  years: 2021 to now
+  summary: Building finance systems for Amazon FP&A. Previously built LLM-powered microservices for Amazon Connect at AWS.
+
+- id: aws
+  company: AWS
+  role: SDE Intern
+  years: '2020'
+  summary: Built a scalable fault-tolerant backend monitoring system in Node.js and TypeScript for Amazon Connect Contact Lens.
+
+- id: canoo
+  company: Canoo
+  role: Software Tools Intern
+  years: '2019'
+  summary: Built a software release management tool in React, TypeScript, Python, and Flask for 10+ vehicle components.
+
+- id: htn
+  company: Hack the North
+  role: Organizer
+  years: '2019'
+  summary: Built web experiences with React and TypeScript for one of the world's largest hackathons. 30k visitors, 3M requests a month.
+  # Only when the About page says it differently
+  aboutSummary: Built web experiences with React and TypeScript for one of the world's largest hackathons — 30k visitors, 3M req/month.
+
+- id: stackadapt
+  company: StackAdapt
+  role: SWE Intern
+  years: '2019'
+  summary: Implemented customization features on an ad platform managing 3000+ campaigns with Ruby on Rails, React, and Redux.

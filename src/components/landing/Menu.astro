@@ -1,0 +1,20 @@
+---
+// The menu on the right edge. Plain links here; src/landing/menu makes it move.
+import { getPage } from '@/landing/content';
+import { OUTFITS } from '@/landing/outfits';
+
+const { menu } = await getPage();
+const entries = [
+  { id: 'top', name: menu.top },
+  ...OUTFITS.map(({ key }) => ({ id: key, name: menu[key] })),
+  { id: 'contact', name: menu.contact }
+];
+---
+
+<nav class="menu" aria-label="Sections">
+  <div class="glass">
+    <div class="back"></div>
+    <div class="drop"></div>
+    {entries.map(({ id, name }) => <a href={`#${id}`}><i></i><span>{name}</span></a>)}
+  </div>
+</nav>

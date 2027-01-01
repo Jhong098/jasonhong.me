@@ -1,0 +1,49 @@
+---
+// A passport stamp. Decoration: the city and the link beside it carry the meaning.
+import type { Stop } from '@/landing/content';
+import { STAMP_SHAPES } from '@/landing/content/schema';
+import { OUTLINES } from '@/landing/stamp-outlines';
+import { PALETTE } from '@/landing/palette';
+
+interface Props {
+  stop: Stop;
+}
+const { city, native, country, year, day, position, stamp } = Astro.props.stop;
+
+/** For a stop that does not say how its stamp looks: the next one in line. */
+const INKS = [PALETTE.blue, PALETTE.green, '#8A2BA8', '#C2410C', '#C81E3A', PALETTE.ink];
+const TILTS = [-11, 8, -6, 10, -8, 7];
+const next = <T,>(from: readonly T[]) => from[position % from.length];
+const { shape, ink, tilt } = stamp ?? {
+  shape: next(STAMP_SHAPES), ink: next(INKS), tilt: next(TILTS)
+};
+
+/** Which form of a shared character to draw. */
+const LANGUAGES: Record<string, string> = { Japan: 'ja', China: 'zh-Hans' };
+/** Letter size that keeps a line inside the stamp. `fits`: letters at full size */
+const sizeFor = (text: string, size: number, fits: number) =>
+  Math.round(size * Math.min(1, fits / text.length) * 10) / 10;
+const date = day ? `DAY ${day}, ${year}` : String(year);
+
+const outline = OUTLINES[shape];
+---
+
+<svg
+  class="stamp"
+  viewBox="-124 -124 248 248"
+  style={`color:${ink};--tilt:${tilt}deg`}
+  aria-hidden="true"
+>
+  <g fill="none" stroke="currentColor">
+    <g stroke-width="5" set:html={outline(1)} />
+    <g stroke-width="2" set:html={outline(0.88)} />
+  </g>
+  <g fill="currentColor" text-anchor="middle">
+    <text y="-33" font-size="15" font-weight="800" letter-spacing="2">{country.toUpperCase()}</text>
+    {native && (
+      <text class="native" y="16" font-size={sizeFor(native, 44, 3)} font-weight="900" lang={LANGUAGES[country] ?? 'zh-Hant'}>{native}</text>
+    )}
+    <text y={native ? 42 : 18} font-size={sizeFor(city, native ? 20 : 30, native ? 10 : 7)} font-weight="900" letter-spacing="1">{city.toUpperCase()}</text>
+    <text y="59" font-size="12" font-weight="800" letter-spacing="1.5">{date}</text>
+  </g>
+</svg>

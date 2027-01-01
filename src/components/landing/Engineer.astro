@@ -1,0 +1,34 @@
+---
+import { getJobs, getPage } from '@/landing/content';
+import { createHighlighter } from '@/landing/content/highlight';
+import Links from './Links.astro';
+import ProjectWindows from './ProjectWindows.astro';
+
+const { colouredWords, headlines, links } = await getPage();
+const jobs = await getJobs();
+const highlight = createHighlighter(colouredWords);
+---
+
+<section class="panel engineer" id="engineer" aria-labelledby="engineer-title">
+  <h2 class="sr" id="engineer-title">{headlines.engineer}</h2>
+  <!-- The boxes round the list become the laptop's screen: src/landing/sections/engineer -->
+  <div class="monitor"><div class="log"><ol class="jobs">
+    {
+      jobs.map((job) => (
+        <li data-job={job.id}>
+          <p class="years">{job.years}</p>
+          <h3>
+            {job.company} <span class="role">{job.role}</span>
+          </h3>
+          <p>
+            {highlight(job.summary).map(({ kind, text }) =>
+              kind === 'plain' ? text : <span class={kind}>{text}</span>
+            )}
+          </p>
+        </li>
+      ))
+    }
+  </ol></div></div>
+  <template class="work-links"><Links links={links.work} /></template>
+  <ProjectWindows />
+</section>

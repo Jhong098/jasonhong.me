@@ -1,0 +1,53 @@
+---
+import { Picture } from 'astro:assets';
+import { getPage, getStops, stopLink } from '@/landing/content';
+import { DIARY_PATH } from '@/landing/diary/photos';
+import Stamp from './Stamp.astro';
+
+const { headlines } = await getPage();
+const stops = await getStops();
+/** The photo's name, which finds the same photo in the blog post. */
+const nameOf = ({ src }: ImageMetadata) => src.split('/').at(-1)!.split('.')[0];
+---
+
+<section class="panel traveller" id="traveller" aria-labelledby="traveller-title">
+  <h2 class="sr" id="traveller-title">{headlines.traveller}</h2>
+  <!-- Uneven ink for the stamps -->
+  <svg class="sr" width="0" height="0" aria-hidden="true">
+    <filter id="stamp-ink" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" result="rough" />
+      <feDisplacementMap in="SourceGraphic" in2="rough" scale="2.4" result="edge" />
+      <feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="3" seed="4" />
+      <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -6 4.5" />
+      <feComposite in="edge" operator="in" />
+    </filter>
+  </svg>
+  <ol class="stops">
+    {
+      stops.map((stop) => (
+        <li data-stop={stop.id} data-day={stop.day} data-diary={stop.post && `${DIARY_PATH}/${stop.post}`}>
+          <h3 class="sr">{stop.city}</h3>
+          <div class="photos">
+            {stop.photos.map(({ file, alt }) => (
+              <Picture
+                src={file}
+                alt={alt}
+                pictureAttributes={{ 'data-photo': nameOf(file) }}
+                formats={['avif', 'webp']}
+                widths={[240, 360, 540, 800]}
+                sizes="(max-width: 760px) 45vw, 200px"
+                quality={55}
+              />
+            ))}
+          </div>
+          <Stamp stop={stop} />
+          {stopLink(stop) && (
+            <a class="button" href={stopLink(stop)}>
+              Read about {stop.city}
+            </a>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</section>

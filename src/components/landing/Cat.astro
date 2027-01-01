@@ -1,0 +1,10 @@
+---
+import { getPage } from '@/landing/content';
+
+const { headlines } = await getPage();
+---
+
+<section class="panel cat" id="cat" aria-labelledby="cat-title">
+  <!-- The only thing here until the 3D page starts, so it can be seen until then -->
+  <h2 class="until-3d" id="cat-title">{headlines.cat}</h2>
+</section>

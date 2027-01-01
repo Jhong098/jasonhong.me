@@ -1,0 +1,75 @@
+---
+import { copiesOf, DIARY_PATH, isOurs, photosNamedIn, type Copy } from './photos';
+import { photosIn, structureDiary } from './structure';
+
+interface Props {
+  id: string;
+  /** The post as written */
+  source: string;
+  title: string;
+  description: string;
+}
+const { id, source, title, description } = Astro.props;
+const html = await Astro.slots.render('default');
+
+const copies = new Map<string, Copy[]>();
+const named = photosNamedIn(source);
+for (const src of new Set(photosIn(html).filter(isOurs))) {
+  if (!named.includes(src)) {
+    throw new Error(`The post "${id}" shows ${src}. Photo names may not hold spaces, quotes or brackets.`);
+  }
+  copies.set(src, await copiesOf(src, id));
+}
+
+const aspect = (src: string) => {
+  const largest = copies.get(src)?.at(-1);
+  return largest ? largest.width / largest.height : 1.5;
+};
+const nameOf = (src: string) => src.split('/').at(-1)!.replace(/\.\w+$/, '');
+
+/** Alt texts come from the post's HTML, so they are already escaped. */
+function photo(src: string, alt: string, share: number) {
+  const sizes = copies.get(src);
+  // "loading" before "src": the browser copies them in this order, and would load at once
+  const common = `loading="lazy" decoding="async" alt="${alt}" style="--aspect:${aspect(src).toFixed(3)}"`;
+  if (!sizes) return `<img ${common} src="${src}">`;
+  const [small, large] = [sizes[0], sizes.at(-1)!];
+  const address = (path: string) => `${DIARY_PATH}/photos/${path}`;
+  const different = sizes.filter(({ width }, i) => width !== sizes[i - 1]?.width);
+  const srcset = different.map(({ path, width }) => `${address(path)} ${width}w`).join(', ');
+  const room = `(max-width: 760px) ${Math.ceil(92 * share)}vw, ${Math.ceil(980 * share)}px`;
+  return (
+    `<img ${common} src="${address(small.path)}" srcset="${srcset}" sizes="${room}" width="${large.width}" ` +
+    `height="${large.height}" data-photo="${nameOf(src)}">`
+  );
+}
+const { hero, opening, parts } = structureDiary(html, aspect, photo);
+---
+
+<meta name="robots" content="noindex" />
+<header class:list={['diary-top', { pictured: hero }]}>
+  {hero && <Fragment set:html={hero.replace(/sizes="[^"]*"/, 'sizes="100vw"')} />}
+  <div>
+    <h1 id="diary-title" tabindex="-1">{title}</h1>
+    <p>{description}</p>
+  </div>
+</header>
+{opening && <section class="part opening"><div class="text" set:html={opening} /></section>}
+{
+  parts.map(({ id, title, day, place, html }) => (
+    <section class="part" id={id} data-place={place} data-day={day}>
+      <h2 tabindex="-1">
+        {day ? (
+          <>
+            <b aria-hidden="true">{day}</b>
+            <span class="sr">Day {day} </span>
+            {place}
+          </>
+        ) : (
+          title
+        )}
+      </h2>
+      <div class="text" set:html={html} />
+    </section>
+  ))
+}

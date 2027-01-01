@@ -1,0 +1,29 @@
+---
+// The whole landing page. Readable as it is; src/landing/index.ts turns it into the animated one.
+import LandingLayout from '@layouts/LandingLayout.astro';
+import Cat from './Cat.astro';
+import Contact from './Contact.astro';
+import Engineer from './Engineer.astro';
+import Hero from './Hero.astro';
+import Menu from './Menu.astro';
+import Outfits from './Outfits.astro';
+import Painter from './Painter.astro';
+import Traveller from './Traveller.astro';
+---
+
+<LandingLayout>
+  <Menu />
+  <canvas class="stage" aria-hidden="true"></canvas>
+  <Outfits />
+  <main>
+    <Hero />
+    <Engineer />
+    <Cat />
+    <Painter />
+    <Traveller />
+    <Contact />
+  </main>
+  <script>
+    import '@/landing/start';
+  </script>
+</LandingLayout>

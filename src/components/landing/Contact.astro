@@ -1,0 +1,19 @@
+---
+// The last section: ways to get in touch and the newest posts. Where 3D runs, the links lie over
+// luggage tags, or are stamps in the passport on phones, and only the newest post is shown.
+import { getPage } from '@/landing/content';
+import LatestPost from './LatestPost.astro';
+import Links from './Links.astro';
+import LinkStamps from './LinkStamps.astro';
+import RecentPosts from './RecentPosts.astro';
+
+const { headlines, links } = await getPage();
+---
+
+<section class="panel contact" id="contact" aria-labelledby="contact-title">
+  <h2 class="sr" id="contact-title">{headlines.contact}</h2>
+  <nav aria-label="Contact"><Links links={links.contact} /></nav>
+  <LinkStamps links={links.contact} />
+  <RecentPosts />
+  <LatestPost />
+</section>

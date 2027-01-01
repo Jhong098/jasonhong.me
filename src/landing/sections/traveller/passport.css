@@ -1,0 +1,371 @@
+/* The passport. index.ts adds .has-passport to the section, and .shut while the book is closed. */
+
+.animated .has-passport {
+  top: 25vh;
+  right: 5vw;
+  left: auto;
+  width: min(46vw, 88vh);
+  aspect-ratio: 1.42;
+  perspective: 1800px;
+  transform: translateY(60px) rotate(4deg);
+  transition:
+    opacity 0.3s,
+    transform 0.7s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+.animated .has-passport.on {
+  transform: rotate(-1.5deg);
+}
+
+.book {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+
+.on .book.readable {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.shut .book {
+  transform: translateX(-25%);
+}
+
+.leaf {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 50%;
+  height: 100%;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  transition: transform 0.75s cubic-bezier(0.45, 0.05, 0.25, 1);
+}
+
+.leaf.turned {
+  transform: rotateY(-180deg);
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 0 12px 12px 0;
+  backface-visibility: hidden;
+  background:
+    repeating-linear-gradient(115deg, #0000 0 11px, #1e3caa0f 11px 12px),
+    repeating-linear-gradient(65deg, #0000 0 13px, #ff4f5e12 13px 14px),
+    #fbf4e4;
+}
+
+.page.back {
+  transform: rotateY(180deg);
+  border-radius: 12px 0 0 12px;
+}
+
+.page.cover {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.1em;
+  font: 900 clamp(20px, 2.2vw, 36px) / 1 var(--font-display);
+  color: var(--yellow);
+  background: #17305f;
+}
+
+/* A globe */
+.cover i {
+  width: 3.2em;
+  height: 3.2em;
+  border: 4px solid;
+  border-radius: 50%;
+  background:
+    linear-gradient(currentColor, currentColor) 50% / 100% 4px no-repeat,
+    radial-gradient(ellipse 34% 100% at 50% 50%, #0000 92%, currentColor 94% 100%, #0000 101%);
+}
+
+.cover small {
+  font-size: 0.5em;
+}
+
+.page > b {
+  position: absolute;
+  right: 16px;
+  bottom: 12px;
+  font: 800 15px var(--font-display);
+}
+
+.page .stamp {
+  position: absolute;
+  inset: 6% 2%;
+  width: 96%;
+  height: 88%;
+  opacity: 0;
+  transform: scale(1.9) rotate(calc(var(--tilt) + 14deg));
+}
+
+/* Comes down once the page has turned */
+.open .stamp {
+  opacity: 0.92;
+  transform: rotate(var(--tilt));
+  transition:
+    transform 0.2s cubic-bezier(0.5, 0, 1, 0.6) 0.72s,
+    opacity 0.06s 0.74s;
+}
+
+.leaf.open .front {
+  animation: thud 0.22s 0.92s;
+}
+
+@keyframes thud {
+  30% {
+    transform: translate(2px, 4px) rotate(0.6deg);
+  }
+}
+
+.book.snap,
+.snap .leaf,
+.snap .stamp {
+  transition: none;
+}
+
+.snap .leaf.open .front {
+  animation: none;
+}
+
+/* --- photos --- */
+.album {
+  position: absolute;
+  inset: 0;
+}
+
+.album figure {
+  position: absolute;
+  padding: 7px 7px 20px;
+  background: var(--white);
+  box-shadow: 0 3px 9px #0003;
+  transform: rotate(var(--turn));
+  transition:
+    transform 0.3s cubic-bezier(0.2, 0.9, 0.25, 1),
+    box-shadow 0.3s;
+}
+
+.album picture {
+  display: contents;
+}
+
+.album img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.album figure:nth-child(odd) {
+  --turn: -4deg;
+}
+
+.album figure:nth-child(even) {
+  --turn: 5deg;
+}
+
+.album[data-photos='1'] figure {
+  inset: 20% 11%;
+}
+
+.album[data-photos='2'] figure:first-child {
+  top: 8%;
+  left: 8%;
+  width: 74%;
+  height: 46%;
+}
+
+.album[data-photos='2'] figure:last-child {
+  right: 9%;
+  bottom: 7%;
+  width: 48%;
+  height: 40%;
+}
+
+/* Three or more: two to a row, and an odd last one across both */
+.album[data-photos='3'] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 10px;
+  padding: 7%;
+}
+
+.album[data-photos='3'] figure {
+  --turn: -2.5deg;
+
+  position: static;
+  min-width: 0;
+  padding: 5px 5px 12px;
+}
+
+.album[data-photos='3'] figure:nth-child(3n + 2) {
+  --turn: 3deg;
+}
+
+.album[data-photos='3'] figure:last-child:nth-child(odd) {
+  grid-column: span 2;
+  margin: 0 12%;
+}
+
+.readable .album figure:hover {
+  box-shadow: 0 10px 24px #0004;
+  transform: rotate(calc(var(--turn) * 0.45)) scale(1.06);
+}
+
+/* --- the page's own list keeps its headings and links; the link sits under the book --- */
+.animated .has-passport .stops {
+  top: calc(100% + 16px);
+  width: max-content;
+  justify-items: end;
+}
+
+.animated .has-passport .stops li {
+  display: block;
+  padding: 0;
+  background: none;
+}
+
+/* The links can always be reached with the keyboard, which brings their page into view */
+.animated .has-passport.shut .stops li {
+  opacity: 0;
+}
+
+.animated .has-passport.shut .stops a {
+  pointer-events: none;
+}
+
+.has-passport .stops :is(.photos, .stamp),
+.has-passport .open-cover {
+  display: none;
+}
+
+.has-passport .stops a,
+.has-passport.on.shut .open-cover {
+  display: block;
+  padding: 12px 18px;
+}
+
+.has-passport .open-cover {
+  position: absolute;
+  top: calc(100% + 16px);
+  right: 0;
+}
+
+/* --- the page with the contact links, for tall screens --- */
+.page.links {
+  display: grid;
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+  place-items: center;
+  box-sizing: border-box;
+  padding: 5% 4%;
+}
+
+.link-stamp {
+  display: block;
+  height: 100%;
+  min-height: 0;
+  max-width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(1.9) rotate(calc(var(--tilt) + 14deg));
+  -webkit-tap-highlight-color: transparent;
+}
+
+.link-stamp svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-display);
+  transition: transform 0.16s;
+}
+
+.link-stamp svg g {
+  filter: url('#stamp-ink');
+}
+
+/* Or Chrome keeps the letters at the size they had while the stamp was coming down */
+.link-stamp text,
+.page .stamp text {
+  text-rendering: geometricPrecision;
+}
+
+.link-stamp:active svg {
+  transform: scale(0.92);
+}
+
+.link-stamp:focus-visible {
+  outline: 3px solid var(--blue);
+}
+
+/* One after another, once the page has turned */
+.hello .link-stamp {
+  opacity: 0.95;
+  transform: rotate(var(--tilt));
+  transition:
+    transform 0.2s cubic-bezier(0.5, 0, 1, 0.6) calc(0.7s + var(--order) * 0.15s),
+    opacity 0.06s calc(0.72s + var(--order) * 0.15s);
+}
+
+.snap .link-stamp {
+  transition: none;
+}
+
+.animated .panel.on:not(.hello) .link-stamp {
+  pointer-events: none;
+}
+
+.animated .has-passport.hello :is(.stops, .open-cover) {
+  opacity: 0;
+}
+
+.animated .panel.has-passport.on.hello .stops a {
+  pointer-events: none;
+}
+
+@media (min-aspect-ratio: 1001/1000) {
+  .link-stamp {
+    display: none;
+  }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .animated .has-passport {
+    right: 5vw;
+    bottom: 10vh;
+    left: 5vw;
+    top: auto;
+    width: min(90vw, 42vh); /* on short phones it would hide his feet and the suitcase */
+    margin-inline: auto;
+    transition:
+      opacity 0.3s,
+      transform 0.7s cubic-bezier(0.2, 0.9, 0.25, 1),
+      bottom 0.7s cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+
+  /* Up, to leave room for the newest post */
+  .animated .has-passport.hello {
+    bottom: 112px;
+  }
+
+  .animated .has-passport .stops {
+    position: absolute;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animated .has-passport,
+  .has-passport * {
+    transition-duration: 0.01s;
+    transition-delay: 0s;
+    animation: none;
+  }
+}

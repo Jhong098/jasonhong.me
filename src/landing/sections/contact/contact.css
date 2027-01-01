@@ -1,0 +1,62 @@
+/* The last section. index.ts adds .is-live, .reachable while the tags can be pressed, and .far for
+   the goodbye. On wide screens the links are see-through: the tags below them are drawn in 3D. */
+
+.animated .contact.is-live {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: auto;
+  transform: none;
+  transition: opacity 0.3s;
+}
+
+.contact.is-live nav {
+  display: block;
+}
+
+@media (min-aspect-ratio: 1001/1000) {
+  .contact.is-live nav a {
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: hidden;
+    border-radius: 12px;
+    font-size: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .animated .contact.is-live.on:not(.reachable) nav a {
+    pointer-events: none;
+  }
+}
+
+.contact.is-live a:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 4px;
+}
+
+.animated .contact.is-live .card {
+  transition:
+    opacity 0.4s,
+    transform 0.5s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+
+.animated .contact.is-live:not(.far) .card {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The passport has the links */
+@media (max-aspect-ratio: 1/1) {
+  .contact.has-stamps nav {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animated .contact.is-live,
+  .animated .contact.is-live .card {
+    transition: none;
+  }
+}
