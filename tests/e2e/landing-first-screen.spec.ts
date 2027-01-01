@@ -4,8 +4,11 @@ import { at, open, STARTS } from './hooks';
 
 const worn = (page: Page) => page.locator('.outfits [aria-pressed=true]');
 /** Share of a part of the screen that is close to a colour. */
-async function share(page: Page, colour: [number, number, number]) {
-  const clip = { x: 150, y: 260, width: 160, height: 120 };
+async function share(
+  page: Page,
+  colour: [number, number, number],
+  clip = { x: 150, y: 260, width: 160, height: 120 }
+) {
   const png = (await page.screenshot({ clip })).toString('base64');
   return page.evaluate(
     async ([data, [r, g, b]]) => {
@@ -58,6 +61,19 @@ test('the liquid follows the cursor in the colour of the outfit, and nowhere els
   await page.evaluate(() => window.__landing.stroke([0.1, 0.45], [0.3, 0.45], 12));
   await at(page, 8);
   expect(await share(page, blue)).toBeLessThan(0.02);
+});
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('no liquid, but a tap still changes the outfit', async ({ page }) => {
+    await open(page);
+    await page.evaluate(() => window.__landing.pinQuality('low'));
+    await page.evaluate(() => window.__landing.stroke([0.1, 0.2], [0.9, 0.2], 12));
+    expect(await share(page, [30, 60, 170], { x: 40, y: 110, width: 310, height: 120 })).toBeLessThan(0.02);
+    await page.touchscreen.tap(195, 500);
+    await expect(worn(page)).toHaveText(TEXT.outfits.cat);
+  });
 });
 
 test.describe('reduced motion', () => {

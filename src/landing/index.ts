@@ -62,7 +62,7 @@ export async function mount(canvas: HTMLCanvasElement): Promise<'animated' | 'st
     const prepare = createPreparer(
       stage.renderer, view.camera, () => stage.quality.samples, stage.spare, signal
     );
-    const compositor = createCompositor(stage.renderer, prepare, page.name);
+    const compositor = createCompositor(stage.renderer, prepare, page.name, !device.touch);
     const story = createStory(page.counts.stops);
     const layers: Layer[] = [avatar, gear];
     signal.addEventListener('abort', () => {

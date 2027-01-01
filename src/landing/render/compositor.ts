@@ -114,7 +114,8 @@ const inks = (key: 'bg' | 'nameColor' | 'edge' | 'shadowInk' | 'midInk') => ({
   value: OUTFITS.map((outfit) => new Color(outfit[key]))
 });
 
-export function createCompositor(renderer: WebGLRenderer, prepare: Preparer, nameText: string) {
+/** `pours`: the liquid follows the cursor. Not where a finger is the way to point. */
+export function createCompositor(renderer: WebGLRenderer, prepare: Preparer, nameText: string, pours: boolean) {
   const pass = createPass(renderer);
   const liquid = createLiquid(pass);
   const name = createName(nameText);
@@ -199,7 +200,7 @@ export function createCompositor(renderer: WebGLRenderer, prepare: Preparer, nam
     compile,
     /** Everything the first frame needs. */
     start: (scene: Scene, camera: Camera) =>
-      Promise.all([compile(scene, camera, scene), pass.compile(material, null), liquid.compile()]),
+      Promise.all([compile(scene, camera, scene), pass.compile(material, null), pours && liquid.compile()]),
 
     resize(viewport: Viewport, { samples }: Quality) {
       if (picture.samples !== samples) {
@@ -236,7 +237,7 @@ export function createCompositor(renderer: WebGLRenderer, prepare: Preparer, nam
       uniforms.uCentre.value.x = centre;
       uniforms.uTime.value = now;
       if (!frame.calm) uniforms.uNow.value = now;
-      uniforms.uLiquidOn.value = 1 - ease(time, LIQUID_LEAVES.from, LIQUID_LEAVES.to);
+      uniforms.uLiquidOn.value = pours ? 1 - ease(time, LIQUID_LEAVES.from, LIQUID_LEAVES.to) : 0;
       if (uniforms.uLiquidOn.value > 0) liquid.update(frame);
       uniforms.uLiquid.value = liquid.texture;
       name.update(time, viewport);
